@@ -1,0 +1,141 @@
+`default_nettype none
+module uart_analyzer 
+    #( 
+        parameter int unsigned OS = 16,
+        parameter int unsigned BAUD_RATE = 115_200,
+        parameter int unsigned CLOCK_FREQUENCY_HZ = 100_000_000
+    )
+    (
+    input wire logic clk,
+    input wire logic rst_n,
+    input wire logic rx,
+    output logic valid,
+    output logic[7:0] out);
+
+typedef enum logic [1:0] {IDLE, START, DATA, STOP} state_type;
+localparam int unsigned MID_POINT = OS/2;
+initial assert ((OS % 2) == 0 && OS >= 8) else $error("OS must be even and >=8");
+state_type state, state_next;
+logic [7:0] data_nxt;
+logic [7:0] out_nxt;
+logic [2:0] data_counter_nxt;
+logic [7:0] data;
+logic valid_nxt;
+
+logic [$clog2(OS)-1:0] sample_counter;
+logic [2:0] data_counter;
+logic current_bit;
+logic sample_left;
+logic sample_mid;
+logic clock_enable;
+
+//2FF syncronizer + fall detector
+ (* ASYNC_REG="TRUE", SHREG_EXTRACT="NO" *) logic rx_d1, rx_sync;
+ logic rx_sync_q;
+always_ff @(posedge clk or negedge rst_n) begin
+    if (!rst_n) begin
+        rx_d1             <= 1'b1;
+        rx_sync           <= 1'b1; 
+        rx_sync_q         <= 1'b1;
+    end else begin
+        rx_d1              <= rx;
+        rx_sync           <= rx_d1;
+        rx_sync_q         <= rx_sync;
+    end
+end
+
+wire rx_fall = (rx_sync_q == 1'b1) && (rx_sync == 1'b0); //implicit continous assignment, will be 1 if we detect a falling edge
+
+fractional_clock_enable #(
+  .STEP_SIZE_HZ(BAUD_RATE * OS),
+  .CLOCK_FREQUENCY_HZ(CLOCK_FREQUENCY_HZ)
+) u_os (
+  .clk, .rst_n, .enable(clock_enable)
+);
+
+logic at_mid_m1,at_mid,at_mid_p1,at_bit_end;
+
+//////////////////////////////////////////////////////////////////////////////////////////oversampling
+assign at_mid_m1 = clock_enable & (sample_counter == MID_POINT-1);
+assign at_mid    = clock_enable & (sample_counter == MID_POINT  );
+assign at_mid_p1 = clock_enable & (sample_counter == MID_POINT+1);
+assign at_bit_end= clock_enable & (sample_counter == OS-1);
+
+always_ff @(posedge clk or negedge rst_n) begin
+    if (!rst_n) begin
+        sample_counter <= '0;
+        sample_left <= 1'b1;
+        sample_mid <= 1'b1;
+        current_bit <= 1'b1;
+    end else if(clock_enable) begin
+        if(state == IDLE || at_bit_end)
+            sample_counter <= 0;
+        else
+            sample_counter <= sample_counter +1;
+        if (at_mid_m1) sample_left <= rx_sync;
+        if (at_mid) sample_mid <= rx_sync;
+        if (at_mid_p1) begin
+            current_bit <= (rx_sync & sample_left) | (rx_sync & sample_mid) | (sample_left & sample_mid); //majority vote
+        end
+    end
+end
+
+/////////////////////////////////////////////////////////////////////////////////////////FSM
+always_ff @(posedge clk or negedge rst_n) begin
+    if(!rst_n) begin
+        state <= IDLE;
+        data <= '0;
+        data_counter <= '0;
+        out <= '0;
+        valid <= '0;
+    end else begin
+        state <= state_next;
+        data <= data_nxt;
+        data_counter <= data_counter_nxt;
+        out <= out_nxt;
+        valid <= valid_nxt;
+    end
+end
+
+always_comb begin
+    state_next = state;
+    data_nxt = data;
+    data_counter_nxt = data_counter;
+    out_nxt = out;
+    valid_nxt = 1'b0;
+    case(state)
+        IDLE: begin
+                if(rx_fall)
+                    state_next = START;
+            end
+            START: begin
+                data_counter_nxt = 0;
+                data_nxt = 0;
+                if(at_bit_end) begin
+                    if(current_bit)
+                        state_next = IDLE;
+                    else
+                        state_next = DATA;
+                end
+            end
+            DATA: begin
+                if(at_bit_end) begin
+                    data_nxt = {data[6:0], current_bit};
+                    if(data_counter == 3'd7) state_next = STOP;
+                    data_counter_nxt = data_counter + 3'b1;
+                end
+            end
+            STOP: begin
+                if(at_bit_end) begin
+                    state_next = IDLE;
+                    out_nxt = data;
+                    valid_nxt = 1'b1;
+                end
+            end
+        default: state_next = IDLE;
+    endcase
+end
+
+endmodule
+
+`default_nettype wire

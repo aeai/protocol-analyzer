@@ -1,0 +1,19 @@
+{
+  "terminal.integrated.profiles.windows": {
+    "Vivado Tcl Console": {
+      "path": "cmd.exe",
+      "args": [
+        "/k",
+        "d:\\Xilinx\\2025.1\\Vivado\\settings64.bat && vivado -mode tcl"
+      ],
+      "icon": "terminal"
+    }
+  },
+  "terminal.integrated.defaultProfile.windows": "Vivado Tcl Console",
+
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+  "[javascript]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "editor.formatOnSave": true
+}

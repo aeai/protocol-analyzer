@@ -1,0 +1,5 @@
+/ESP32/managed_components
+/FPGA/build
+FPGA/*.jou
+FPGA/*.log
+
