@@ -12,7 +12,7 @@ parameter int unsigned LINE_COUNT = 4
     output logic[7:0] data_out
 );
 localparam logic [7:0] LINE_START_TOKEN = 8'h55;
-typedef enum logic [3:0] {IDLE, FILL_HEADER, FRAME_CHECK, SIZE, FILL_LINE, FRAME_CHECK2, BLANK1} state_type;
+typedef enum logic [3:0] {IDLE, FILL_HEADER, FRAME_CHECK, SIZE, FILL_LINE, VBLANK, HBLANK, FILL_HAMMING_UPPER} state_type;
 state_type state, state_next;
 logic [$clog2(LINE_WIDTH+1)-1:0] hPos, hPos_nxt;
 logic [15:0] validDataCount, validDataCount_nxt;
@@ -22,6 +22,11 @@ logic [7:0] data_out_nxt;
 logic ready_nxt;   
 localparam logic [15:0] BLANK_COUNT = 128;
 logic [15:0] blank_counter, blank_counter_nxt;
+logic [15:0] hamming_output, hamming_output_nxt;
+logic [7:0] current_data, current_data_nxt;
+
+hamming_encoder hamming_encoder_inst(.data(inputBus.data), .out(hamming_output_nxt));
+
 always_ff @(posedge dvp_clk or negedge rst_n) begin
     if(!rst_n) begin
         state <= IDLE;
@@ -33,6 +38,8 @@ always_ff @(posedge dvp_clk or negedge rst_n) begin
         hPos <= LINE_WIDTH-3;
         inputBus.ready <= 'b1;
         blank_counter <= BLANK_COUNT;
+        current_data <= 'b0;
+        hamming_output <= 'b0;
     end else begin
         state <= state_next;
         data_out <= data_out_nxt;
@@ -43,6 +50,8 @@ always_ff @(posedge dvp_clk or negedge rst_n) begin
         vPos <= vPos_nxt;
         inputBus.ready <= ready_nxt;
         blank_counter <= blank_counter_nxt;
+        current_data <= current_data_nxt;
+        hamming_output <= hamming_output_nxt;
     end
 end
 
@@ -56,12 +65,13 @@ always_comb begin
     hPos_nxt = hPos -1;
     blank_counter_nxt = blank_counter;
     ready_nxt = inputBus.ready && inputBus.valid;
+    current_data_nxt = inputBus.data;
     case(state)
-        IDLE: begin
+        IDLE: begin //we start here
             state_next = FILL_HEADER;
             hPos_nxt = hPos;
         end
-        FILL_HEADER: begin
+        FILL_HEADER: begin //fill the line header
             data_out_nxt = vPos == LINE_COUNT-1 ? 8'hFF : LINE_START_TOKEN;
             validDataCount_nxt = 'b0;
             state_next = FILL_LINE;
@@ -69,40 +79,49 @@ always_comb begin
             ready_nxt = 1'b1;
             hPos_nxt = hPos;
         end
-        SIZE: begin
+        SIZE: begin //fill the line size(only the top byte)
             data_out_nxt = validDataCount[15:8];
             state_next = FRAME_CHECK;
             hsync_nxt = 1'b1;
-            // if(vPos == 'b0) begin
-            //     vsync_nxt = 1'b1;
-            // end
         end
-        FILL_LINE: begin
+        FILL_LINE: begin //fill the line with data or placeholder
             if(hPos == 'b0) begin
                 state_next = SIZE;
                 data_out_nxt = vPos;//validDataCount[7:0];
             end else begin   
                 if(inputBus.ready == 1'b0 || inputBus.valid == 1'b0)
-                    data_out_nxt =  8'h00;//vPos == LINE_COUNT-1 ? hPos : 8'h00;//8'hFF;
+                    data_out_nxt =  hPos;//8'h00;//vPos == LINE_COUNT-1 ? hPos : 8'h00;//8'hFF;
                 else begin
+                   // data_out_nxt = hamming_output[15:8];
+                  //  state_next = FILL_HAMMING_UPPER;
+                  //  ready_nxt = 1'b0;
                     data_out_nxt = inputBus.data;
                     validDataCount_nxt = validDataCount + 1;
                 end
             end
             hsync_nxt = 1'b1;
         end
-        FRAME_CHECK: begin
+        FILL_HAMMING_UPPER: begin //fill the line with data or placeholder
+            data_out_nxt = hamming_output[7:0];
+            validDataCount_nxt = validDataCount + 1;
+            hsync_nxt = 1'b1;
+            ready_nxt = 1'b1;
+            state_next = FILL_LINE;
+        end
+
+
+        FRAME_CHECK: begin //check for frame end
             if(vPos == 'b0) begin
                 //vsync_nxt = 1'b1;
                 vPos_nxt = LINE_COUNT-1;
-                state_next = FRAME_CHECK2;
+                state_next = VBLANK;
             end else begin
                 vPos_nxt = vPos - 1;
-                state_next = BLANK1;
+                state_next = HBLANK;
             end
             hPos_nxt = LINE_WIDTH-3;
         end
-        BLANK1:begin
+        HBLANK:begin //horizontal blanking
             hPos_nxt = hPos;
             if(blank_counter == 'b0) begin
                 state_next = FILL_HEADER;
@@ -110,8 +129,7 @@ always_comb begin
             end else
                 blank_counter_nxt = blank_counter - 1;
         end
-        FRAME_CHECK2: begin
-            
+        VBLANK: begin //vertical blanking
              vPos_nxt = LINE_COUNT-1;
              hPos_nxt = LINE_WIDTH-3;
              if(blank_counter > BLANK_COUNT - 4)

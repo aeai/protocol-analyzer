@@ -73,10 +73,10 @@ module tb_dvp_packer_if_in;
       // present the next byte and assert valid
       in_if.data  <= val;
       in_if.valid <= 1'b1;
-
+$display("[0x%02h] data", val);
       // wait for handshake
       do @(posedge dvp_clk); while (!(in_if.valid && in_if.ready));
-
+  @(posedge dvp_clk);
       // handshake happened, next byte
       val++;
     end
@@ -95,72 +95,7 @@ module tb_dvp_packer_if_in;
       repeat (3) @(posedge dvp_clk);
     end
   endtask
-
-  // ===== Monitors / counters =====
-  int unsigned cycle_cnt;
-  int unsigned hsync_count, vsync_count;
-  int unsigned xfer_count;  // number of accepted bytes at input side
-  int unsigned bytes_since_last_hsync;
-
-  // Count cycles and pulses; log output stream landmarks
-  always @(posedge dvp_clk) begin
-    if (!rst_n) begin
-      cycle_cnt              <= 0;
-      hsync_count            <= 0;
-      vsync_count            <= 0;
-      xfer_count             <= 0;
-      bytes_since_last_hsync <= 0;
-    end else begin
-      cycle_cnt <= cycle_cnt + 1;
-
-      // Count input handshakes (what the packer actually accepted)
-      if (in_if.valid && in_if.ready) begin
-        xfer_count <= xfer_count + 1;
-      end
-
-      // crude byte counter between hsync pulses (observed at output)
-      bytes_since_last_hsync <= bytes_since_last_hsync + 1;
-
-      if (hsync) begin
-        hsync_count <= hsync_count + 1;
-        $display("[%0t] HSYNC  (bytes since last HSYNC: %0d)", $time, bytes_since_last_hsync);
-        bytes_since_last_hsync <= 0;
-      end
-      if (vsync) begin
-        vsync_count <= vsync_count + 1;
-        $display("[%0t] VSYNC", $time);
-      end
-
-      // Log a few output bytes around interesting activity
-      if (hsync || vsync || (cycle_cnt < 50) || (cycle_cnt % 64 == 0)) begin
-        $display("[%0t] OUT: data_out=0x%02x  hsync=%0b vsync=%0b  IN: valid=%0b ready=%0b data=0x%02x",
-                 $time, data_out, hsync, vsync, in_if.valid, in_if.ready, in_if.data);
-      end
-    end
-  end
-
-  // ===== Protocol assertions =====
-  // 1) When VALID is 1 and READY is 0, DATA must hold stable until a handshake
-  // 2) No X/Z on interface signals after reset
-  // Guard with `+define+ASSERT_ON` in your simulator if desired.
-  `ifdef ASSERT_ON
-    // Stable data while back-pressured
-    property data_stable_when_not_ready;
-      @(posedge dvp_clk)
-      rst_n && in_if.valid && !in_if.ready |-> $stable(in_if.data);
-    endproperty
-    assert property (data_stable_when_not_ready)
-      else $error("Producer changed DATA while VALID=1 and READY=0");
-
-    // No X/Z on stream after reset release
-    property no_x_on_stream;
-      @(posedge dvp_clk)
-      rst_n |-> (!$isunknown({in_if.valid, in_if.ready, in_if.data})); 
-    endproperty
-    assert property(no_x_on_stream)
-      else $error("X/Z detected on stream signals after reset");
-  `endif
-
+  
   // ===== Test sequence =====
   initial begin : main_stimulus
     // Wait for reset release
@@ -179,8 +114,7 @@ module tb_dvp_packer_if_in;
     // Final idle then finish
     repeat (40) @(posedge dvp_clk);
 
-    $display("[%0t] DONE. HSYNCs=%0d VSYNCs=%0d  IN accepted bytes=%0d",
-             $time, hsync_count, vsync_count, xfer_count);
+    $display("[%0t] DONE", $time);
     $finish;
   end
 

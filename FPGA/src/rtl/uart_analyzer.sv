@@ -10,7 +10,10 @@ module uart_analyzer
     input wire logic rst_n,
     input wire logic rx,
     output logic valid,
-    output logic[7:0] out);
+    output logic[7:0] out,
+    output logic sample_enable,
+    output logic [1:0] stateOut,
+    output logic [2:0] data_counter_out);
 
 typedef enum logic [1:0] {IDLE, START, DATA, STOP} state_type;
 localparam int unsigned MID_POINT = OS/2;
@@ -28,7 +31,9 @@ logic current_bit;
 logic sample_left;
 logic sample_mid;
 logic clock_enable;
-
+assign sample_enable = clock_enable;
+assign stateOut = state;
+assign data_counter_out = data_counter;
 //2FF syncronizer + fall detector
  (* ASYNC_REG="TRUE", SHREG_EXTRACT="NO" *) logic rx_d1, rx_sync;
  logic rx_sync_q;
@@ -127,9 +132,22 @@ always_comb begin
             end
             STOP: begin
                 if(at_bit_end) begin
-                    state_next = IDLE;
+                   // state_next = IDLE;
                     out_nxt = data;
-                    valid_nxt = 1'b1;
+                    valid_nxt = 1'b1; //todo framing error if current_bit == 0
+                    if (current_bit == 1'b1) begin
+                        // stop bit good
+                        if (rx_sync == 1'b0) begin
+                            // line already low -> next start bit is here
+                            state_next = START;
+                        end else begin
+                            // line still high -> idle gap
+                            state_next = IDLE;
+                        end
+                    end else begin
+                        // framing error: stop bit was not high
+                        state_next = IDLE; // or ERROR state if you have one
+                    end
                 end
             end
         default: state_next = IDLE;

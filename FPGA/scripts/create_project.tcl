@@ -16,11 +16,13 @@ add_files -fileset constrs_1 [glob -nocomplain ./constr/*.xdc]
 create_ip -name ila -vendor xilinx.com -library ip -module_name ila_0
 
 set_property -dict [list \
-  CONFIG.C_NUM_OF_PROBES {4} \
+  CONFIG.C_NUM_OF_PROBES {6} \
   CONFIG.C_PROBE0_WIDTH {8} \
   CONFIG.C_PROBE1_WIDTH {1} \
-  CONFIG.C_PROBE2_WIDTH {8} \
+  CONFIG.C_PROBE2_WIDTH {1} \
   CONFIG.C_PROBE3_WIDTH {1} \
+  CONFIG.C_PROBE4_WIDTH {2} \
+  CONFIG.C_PROBE5_WIDTH {3} \
   CONFIG.C_DATA_DEPTH {8192} \
   CONFIG.C_EN_STRG_QUAL {1} \
 ] [get_ips ila_0]
@@ -41,17 +43,30 @@ create_ip -name clk_wiz -vendor xilinx.com -library ip -version 6.0 -module_name
 #   CONFIG.PRIM_SOURCE {No_buffer} \
 # ] [get_ips dvp_clock_gen]
 
+# set_property -dict [list \
+#   CONFIG.CLKOUT1_JITTER {290.478} \
+#   CONFIG.CLKOUT1_PHASE_ERROR {133.882} \
+#   CONFIG.CLKOUT1_REQUESTED_OUT_FREQ {10.000} \
+#   CONFIG.MMCM_CLKFBOUT_MULT_F {15.625} \
+#   CONFIG.MMCM_CLKOUT0_DIVIDE_F {78.125} \
+#   CONFIG.MMCM_DIVCLK_DIVIDE {2} \
+#   CONFIG.RESET_PORT {resetn} \
+#   CONFIG.RESET_TYPE {ACTIVE_LOW} \
+#   CONFIG.PRIM_SOURCE {No_buffer} \
+# ] [get_ips dvp_clock_gen]
+
 set_property -dict [list \
-  CONFIG.CLKOUT1_JITTER {290.478} \
-  CONFIG.CLKOUT1_PHASE_ERROR {133.882} \
-  CONFIG.CLKOUT1_REQUESTED_OUT_FREQ {10.000} \
-  CONFIG.MMCM_CLKFBOUT_MULT_F {15.625} \
-  CONFIG.MMCM_CLKOUT0_DIVIDE_F {78.125} \
-  CONFIG.MMCM_DIVCLK_DIVIDE {2} \
+  CONFIG.CLKOUT1_JITTER {631.442} \
+  CONFIG.CLKOUT1_PHASE_ERROR {346.848} \
+  CONFIG.CLKOUT1_REQUESTED_OUT_FREQ {5} \
+  CONFIG.MMCM_CLKFBOUT_MULT_F {32.000} \
+  CONFIG.MMCM_CLKOUT0_DIVIDE_F {128.000} \
+  CONFIG.MMCM_DIVCLK_DIVIDE {5} \
   CONFIG.RESET_PORT {resetn} \
   CONFIG.RESET_TYPE {ACTIVE_LOW} \
   CONFIG.PRIM_SOURCE {No_buffer} \
 ] [get_ips dvp_clock_gen]
+
 
 # Generate IP outputs so the wrapper module exists
 generate_target all [get_ips dvp_clock_gen]

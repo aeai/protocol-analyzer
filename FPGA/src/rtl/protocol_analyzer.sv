@@ -14,18 +14,13 @@ reset_sanitizer reset_sanitizer(.clk(CLK100MHZ), .rst_n(rst_n), .rst_sync_n(rst_
 localparam int unsigned BAUD_RATE = 600;
 (* mark_debug = "true" *) logic[7:0] uart_out;
 (* mark_debug = "true" *) logic uart_valid;
-uart_analyzer  #(.BAUD_RATE(BAUD_RATE)) uart (.clk(CLK100MHZ), .rst_n(rst_sync_n), .rx(rx), .out(uart_out), .valid(uart_valid));
+(* mark_debug = "true" *) logic sample_enable;
+(* mark_debug = "true" *) logic[1:0] uart_state;
+(* mark_debug = "true" *) logic[2:0] uart_counter;
+uart_analyzer  #(.BAUD_RATE(BAUD_RATE)) uart (.clk(CLK100MHZ), .rst_n(rst_sync_n), .rx(rx), .out(uart_out), .valid(uart_valid), .sample_enable(sample_enable), .stateOut(uart_state), .data_counter_out(uart_counter));
 
-
-logic clock_enable;
 logic dvp_locked;
 logic dvp_clk_int;
-fractional_clock_enable #(
-  .STEP_SIZE_HZ(BAUD_RATE * 16),
-  .CLOCK_FREQUENCY_HZ(100_000_000)
-) u_os (
-  .clk(CLK100MHZ), .rst_n(rst_sync_n), .enable(clock_enable)
-);
 
 dvp_clock_gen dvp_clock_gen_i(.resetn(rst_sync_n), .clk_in1(CLK100MHZ), .locked(dvp_locked), .clk_out1(dvp_clk_int));
 ODDR #( //output double data rate register
@@ -82,14 +77,15 @@ dvp_fifo (
 
 
 
-
-// (* DONT_TOUCH = "TRUE" *)
-// ila_0 u_ila (
-//     .clk   (CLK100MHZ),       
-//     .probe0(dvp_out),   
-//     .probe1(in_if.ready),
-//     .probe2(uart_out),
-//     .probe3(in_if.valid)
-// );
+(* DONT_TOUCH = "TRUE" *)
+ila_0 u_ila (
+    .clk   (CLK100MHZ),       
+    .probe0(uart_out),   
+    .probe1(uart_valid),
+    .probe2(rx),
+    .probe3(sample_enable),
+    .probe4(uart_state),
+    .probe5(uart_counter)
+);
 
 endmodule
