@@ -11,8 +11,10 @@ add_files -fileset sim_1 [glob -nocomplain ./src/tb/*.sv]
 add_files -fileset constrs_1 [glob -nocomplain ./constr/*.xdc]
 
 ####################################################IP
-
-#ILA
+set_property -name {xsim.compile.xvlog.more_options} -value {-L uvm} -objects [get_filesets sim_1]
+set_property -name {xsim.elaborate.xelab.more_options} -value {-L uvm} -objects [get_filesets sim_1]
+set_property top tb_uart_analyzer [get_filesets sim_1]
+###################ILA
 create_ip -name ila -vendor xilinx.com -library ip -module_name ila_0
 
 set_property -dict [list \
@@ -30,7 +32,7 @@ set_property -dict [list \
 generate_target all [get_ips ila_0]
 export_ip_user_files -of_objects [get_ips ila_0] -no_script -sync -force
 
-#DVP Clock
+###################DVP Clock
 create_ip -name clk_wiz -vendor xilinx.com -library ip -version 6.0 -module_name dvp_clock_gen
 # set_property -dict [list \
 #   CONFIG.CLKOUT1_JITTER {193.154} \
@@ -71,6 +73,7 @@ set_property -dict [list \
 # Generate IP outputs so the wrapper module exists
 generate_target all [get_ips dvp_clock_gen]
 export_ip_user_files -of_objects [get_ips dvp_clock_gen] -no_script -sync -force
+####################################################IP END
 
 # Set top module
 set_property top protocol_analyzer [get_filesets sources_1]

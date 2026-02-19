@@ -125,7 +125,7 @@ always_comb begin
             end
             DATA: begin
                 if(at_bit_end) begin
-                    data_nxt = {data[6:0], current_bit};
+                    data_nxt = {current_bit, data[7:1]};
                     if(data_counter == 3'd7) state_next = STOP;
                     data_counter_nxt = data_counter + 3'b1;
                 end
