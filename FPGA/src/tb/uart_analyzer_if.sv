@@ -7,15 +7,21 @@ interface uart_analyzer_if( input logic clk, input event baud_tick);
      logic [1:0] stateOut;
      logic [2:0] data_counter_out;
 
-      clocking cb @(baud_tick);
-          default input #1step output #0;
- 		input out;
-          output rx;
-          input valid;     
+      clocking cb_driver @(baud_tick);
+        default output #0;
+        output rx;
       endclocking
 
-     clocking mon_cb @(baud_tick);
-          default input #1step;
-          input rx;
+     clocking cb_monitor @(baud_tick);
+        default input #1step;
+        input rx;
+        input valid;    
+        input out;
+     endclocking
+
+     clocking cb_system @(posedge clk);
+        default input #1step;
+        input valid;    
+        input out;
      endclocking
  endinterface

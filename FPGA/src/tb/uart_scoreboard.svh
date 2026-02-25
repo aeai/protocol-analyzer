@@ -11,13 +11,11 @@ class uart_scoreboard extends uvm_scoreboard;
   endfunction
 
   virtual function write(uart_monitor_data item);
-    `uvm_info   (get_name(), $sformatf("yooooooooooooo "), UVM_LOW)
     if(item.valid) begin
       if(item.in == item.out) 
         `uvm_info("SCBD", $sformatf("Matching %08b=%08b",item.in, item.out), UVM_LOW)
       else
         `uvm_error("SCBD", $sformatf("Output mismatch %08b=%08b",item.out, item.out))
-
     end
   endfunction
 endclass

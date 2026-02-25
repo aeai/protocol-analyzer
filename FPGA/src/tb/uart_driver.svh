@@ -24,16 +24,24 @@ class uart_driver extends uvm_driver #(uart_data);
   endtask
 
   virtual task drive_item(uart_data m_item);
-    //wait(vif.baud_tick.triggered);
-    @(vif.cb);
-    vif.cb.rx <= 0;
+  
+   //start bit
+   @(vif.cb_driver);
+   vif.cb_driver.rx <= 0;
+   //data
     for(int i = 0; i < 8; i++) begin
-     @(vif.cb);
-      vif.cb.rx <= m_item.in[i];
+     @(vif.cb_driver);
+      vif.cb_driver.rx <= m_item.in[i];
     end
-    @(vif.cb);
-    vif.cb.rx <= 1;
-  //  m_item.print();
+
+    //stop bit
+    @(vif.cb_driver);
+    vif.cb_driver.rx <= 1;
+
+    repeat (m_item.idle_cycles) begin
+      @(vif.cb_driver);
+      vif.cb_driver.rx <= 1;
+    end
    `uvm_info("DRV", $sformatf("Contents: %s", m_item.sprint()), UVM_LOW)
   endtask
 endclass
