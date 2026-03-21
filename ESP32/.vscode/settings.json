@@ -1,5 +1,6 @@
 {
   "C_Cpp.intelliSenseEngine": "default",
   "idf.flashType": "UART",
-  "idf.portWin": "COM8"
+  "idf.portWin": "COM4",
+  "idf.currentSetup": "d:\\sdks\\esp-idf\\esp-idf-v5.5.1"
 }

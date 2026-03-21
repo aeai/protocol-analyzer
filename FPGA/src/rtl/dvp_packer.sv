@@ -20,7 +20,7 @@ logic [$clog2(LINE_COUNT+1)-1:0] vPos, vPos_nxt;
 logic vsync_nxt, hsync_nxt;
 logic [7:0] data_out_nxt;
 logic ready_nxt;   
-localparam logic [15:0] BLANK_COUNT = 128;
+localparam logic [15:0] BLANK_COUNT = 512;//128
 logic [15:0] blank_counter, blank_counter_nxt;
 logic [15:0] hamming_output, hamming_output_nxt;
 logic [7:0] current_data, current_data_nxt;
