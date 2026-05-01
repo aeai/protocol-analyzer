@@ -15,6 +15,51 @@
 #define CLK_FREQ         (1*1000*1000) //1Mhz
 
 static const char *TAG = "Control";
+
+ spi_device_handle_t handle;
+static void blinky( void *pvParameters )
+{
+    uint8_t led = 0x01;
+    bool dir_right = true; 
+    while(true)
+    {
+    vTaskDelay(300 / portTICK_PERIOD_MS);
+    uint8_t out = led & 0x0F;
+
+    spi_transaction_t trans3 = {
+            .flags = SPI_TRANS_USE_TXDATA,
+            .cmd = 0x82,
+            .addr = 0x05,
+            .length = 32,
+            .rxlength = 0,
+            .tx_buffer = NULL,
+            .rx_buffer = NULL,
+            .tx_data[0] = 0,
+            .tx_data[1] = 0,
+            .tx_data[2] = 0,
+            .tx_data[3] = out,
+    };
+
+     if (dir_right) {
+        if (led == 0x08) {      // reached bit 3: 0000_1000
+            dir_right = false;
+            led >>= 1;
+        } else {
+            led <<= 1;
+        }
+    } else {
+        if (led == 0x01) {      // reached bit 0: 0000_0001
+            dir_right = true;
+            led <<= 1;
+        } else {
+            led >>= 1;
+        }
+    }
+
+    ESP_ERROR_CHECK(spi_device_transmit(handle, &trans3));
+    }
+}
+
 void init_control()
 {
     spi_bus_config_t buscfg = {
@@ -40,7 +85,7 @@ void init_control()
         .input_delay_ns = 0
     };
 
-    spi_device_handle_t handle;
+   
     ESP_ERROR_CHECK(spi_bus_add_device(SPI2_HOST, &devcfg, &handle));
     uint32_t val = 123;
     spi_transaction_t trans = {
@@ -68,6 +113,16 @@ void init_control()
             .rx_buffer = NULL
     };
     ESP_ERROR_CHECK(spi_device_transmit(handle, &trans2));
+
+
    // printf("%02X ", dataBuffer[i]);
     ESP_LOGI(TAG, "Received: %c %02X %02X %02X %02X" , trans2.rx_data,trans2.rx_data[0],trans2.rx_data[1],trans2.rx_data[2],trans2.rx_data[3]);
+
+    if (xTaskCreate(blinky, "blinky", 4096, NULL, 10, NULL) != pdPASS)
+    {
+        ESP_LOGE(TAG, "Failed to start blinky");
+    }
+
+
 }
+

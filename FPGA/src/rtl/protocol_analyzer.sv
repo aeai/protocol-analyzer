@@ -11,7 +11,8 @@ module protocol_analyzer(
   output logic CLK20MHZ,
   output logic [7:0] dvp_out,
   output logic hSync,
-  output logic vSync
+  output logic vSync,
+  output logic[3:0] led
    );
 
 logic rst_sync_n;
@@ -37,6 +38,18 @@ logic[7:1] debug_byte;
 sync_dual_port_ram registers(.clk(CLK100MHZ),.we_a(we_a),.we_b(we_b), .addr_a(addr_a), .addr_b(addr_b), .din_a(din_a), .din_b(din_b), .dout_a(dout_a), .dout_b(dout_b));
 control_pane control_core(.debug_byte(debug_byte), .clk(CLK100MHZ), .rst_n(rst_sync_n), .cs(ctrl_cs), .sclk(ctrl_sclk), .mosi(ctrl_mosi), .miso(ctrl_miso), .memory_din(dout_a), .memory_write_en(we_a), .memory_addr(addr_a), .memory_dout(din_a), .action_debug(action_debug), .valid(spi_valid_debug), .debug_response_done(debug_response_done),.debug_response_progress(debug_response_progress));
 
+always_comb begin
+  addr_b = 8'h05;
+
+end
+
+always_ff @(posedge CLK100MHZ or negedge rst_sync_n) begin
+  if(!rst_sync_n) begin
+    led <= 4'b0000;
+  end else begin
+    led <= dout_b[3:0];
+  end
+end
 
 logic dvp_locked;
 logic dvp_clk_int;
@@ -101,7 +114,7 @@ ila_0 u_ila (
     .clk   (CLK100MHZ),       
     .probe0(ctrl_sclk),   
     .probe1(din_a),
-    .probe2(action_debug.data),
+    .probe2(dout_b),
     .probe3(debug_byte),
     .probe4(debug_response_done),
     .probe5(we_a)
