@@ -30,17 +30,12 @@ logic we_a, we_b;
 logic [ADDR_WIDTH-1:0] addr_a, addr_b;
 logic [DATA_WIDTH-1:0] din_a, din_b;
 logic [DATA_WIDTH-1:0] dout_a, dout_b;
-ctrl_action_t action_debug;
-logic spi_valid_debug;
-logic debug_response_progress;
-logic debug_response_done;
-logic[7:1] debug_byte;
+
 sync_dual_port_ram registers(.clk(CLK100MHZ),.we_a(we_a),.we_b(we_b), .addr_a(addr_a), .addr_b(addr_b), .din_a(din_a), .din_b(din_b), .dout_a(dout_a), .dout_b(dout_b));
-control_pane control_core(.debug_byte(debug_byte), .clk(CLK100MHZ), .rst_n(rst_sync_n), .cs(ctrl_cs), .sclk(ctrl_sclk), .mosi(ctrl_mosi), .miso(ctrl_miso), .memory_din(dout_a), .memory_write_en(we_a), .memory_addr(addr_a), .memory_dout(din_a), .action_debug(action_debug), .valid(spi_valid_debug), .debug_response_done(debug_response_done),.debug_response_progress(debug_response_progress));
+control_pane control_core( .clk(CLK100MHZ), .rst_n(rst_sync_n), .cs(ctrl_cs), .sclk(ctrl_sclk), .mosi(ctrl_mosi), .miso(ctrl_miso), .memory_din(dout_a), .memory_write_en(we_a), .memory_addr(addr_a), .memory_dout(din_a));
 
 always_comb begin
   addr_b = 8'h05;
-
 end
 
 always_ff @(posedge CLK100MHZ or negedge rst_sync_n) begin
@@ -115,8 +110,8 @@ ila_0 u_ila (
     .probe0(ctrl_sclk),   
     .probe1(din_a),
     .probe2(dout_b),
-    .probe3(debug_byte),
-    .probe4(debug_response_done),
+    .probe3(addr_a),
+    .probe4(we_b),
     .probe5(we_a)
 );
 

@@ -13,28 +13,20 @@ module spi_core(
     //control
     input wire logic response_en,
     input wire ctrl_data_t response_data,
-    output logic ready_to_respond,
     output logic valid,
-    output ctrl_action_t action,
-    output  logic debug_response_progress,
-    output  logic debug_response_done,
-    output  logic[7:1] debug_byte
+    output ctrl_action_t action
     );
 localparam int unsigned WAIT_TIME = 12;
 typedef enum logic [4:0] {CMD, ADDRESS, DATA, WAIT, RESPOND, WAIT_FOR_DATA,WAIT_FOR_RESPONSE} state_type;
 
-
-
-
 state_type state, state_nxt;
-assign debug_byte = state;
 logic valid_nxt;
 ctrl_cmd_t  cmd_nxt;
 ctrl_addr_t addr_nxt;
 ctrl_data_t data_nxt;
 logic[5:0] bit_counter, bit_counter_nxt;
 logic[5:0] bit_counter_neg, bit_counter_neg_nxt;
-logic ready_to_respond_nxt;
+logic ready_to_respond, ready_to_respond_nxt;
 logic miso_nxt;
 ctrl_data_t data_out, data_out_nxt;
 logic response_in_progress,response_in_progress_nxt;
@@ -42,9 +34,7 @@ logic response_done,response_done_nxt;
 
 logic [2:0] sclk_sync;
 logic [1:0] cs_sync;
-logic [2:0] mosi_sync;
-assign debug_response_done = response_done;
-assign debug_response_progress = response_in_progress;
+logic [1:0] mosi_sync;
 always_ff @(posedge sys_clk) begin
     sclk_sync <= {sclk_sync[1:0], sclk};
     cs_sync <= {cs_sync[1:0], cs};

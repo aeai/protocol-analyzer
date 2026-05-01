@@ -8,6 +8,7 @@ input wire logic rst_n,
 output logic enable);
 
 localparam int unsigned W = $clog2(CLOCK_FREQUENCY_HZ);
+localparam logic[W+1:0] CFH = CLOCK_FREQUENCY_HZ;
 
 initial begin
 if (STEP_SIZE_HZ == 0)
@@ -17,7 +18,7 @@ if (STEP_SIZE_HZ >= CLOCK_FREQUENCY_HZ)
 end
 
 
-logic[W:0] counter;
+logic[W+1:0] counter;
 logic[W+1:0] sum; //+1 to deal with overflow
 
 always_ff @(posedge clk or negedge rst_n) begin
@@ -26,9 +27,9 @@ always_ff @(posedge clk or negedge rst_n) begin
         enable <= 0;
     end else begin
         sum = counter + STEP_SIZE_HZ;
-        if(sum >= CLOCK_FREQUENCY_HZ) begin
+        if(sum >= CFH) begin
             enable <= 1;
-            counter <= sum - CLOCK_FREQUENCY_HZ;
+            counter <= sum - CFH;
         end else begin
             enable <= 0;
             counter <= sum[W:0];

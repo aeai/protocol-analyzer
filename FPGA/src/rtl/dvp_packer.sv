@@ -27,6 +27,16 @@ logic [7:0] current_data, current_data_nxt;
 
 hamming_encoder hamming_encoder_inst(.data(inputBus.data), .out(hamming_output_nxt));
 
+
+//fixing DRC violation, inputBus.ready drives a fifo can't async reset
+always_ff @(posedge dvp_clk) begin
+ if(!rst_n) begin
+         inputBus.ready <= 'b1;
+    end else begin
+        inputBus.ready <= ready_nxt;
+    end   
+end
+
 always_ff @(posedge dvp_clk or negedge rst_n) begin
     if(!rst_n) begin
         state <= IDLE;
@@ -36,7 +46,6 @@ always_ff @(posedge dvp_clk or negedge rst_n) begin
         hsync <= 1'b0;
         vPos <= LINE_COUNT-1;
         hPos <= LINE_WIDTH-3;
-        inputBus.ready <= 'b1;
         blank_counter <= BLANK_COUNT;
         current_data <= 'b0;
         hamming_output <= 'b0;
@@ -48,7 +57,6 @@ always_ff @(posedge dvp_clk or negedge rst_n) begin
         hsync <= hsync_nxt;
         hPos <= hPos_nxt;
         vPos <= vPos_nxt;
-        inputBus.ready <= ready_nxt;
         blank_counter <= blank_counter_nxt;
         current_data <= current_data_nxt;
         hamming_output <= hamming_output_nxt;

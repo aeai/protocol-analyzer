@@ -86,19 +86,26 @@ always_ff @(posedge clk or negedge rst_n) begin
 end
 
 /////////////////////////////////////////////////////////////////////////////////////////FSM
+//fixing DRC violation, valid drives a fifo can't async reset
+always_ff @(posedge clk) begin
+ if(!rst_n) begin
+        valid <= '0;
+    end else begin
+        valid <= valid_nxt;
+    end   
+end
+
 always_ff @(posedge clk or negedge rst_n) begin
     if(!rst_n) begin
         state <= IDLE;
         data <= '0;
         data_counter <= '0;
         out <= '0;
-        valid <= '0;
     end else begin
         state <= state_next;
         data <= data_nxt;
         data_counter <= data_counter_nxt;
         out <= out_nxt;
-        valid <= valid_nxt;
     end
 end
 
