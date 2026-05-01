@@ -36,9 +36,7 @@ void init_control()
         .spics_io_num = PIN_CS,
         .queue_size = 1,
         .flags = SPI_DEVICE_HALFDUPLEX,
-        .dummy_bits = 3,
-       // .pre_cb = cs_high,
-       // .post_cb = cs_low,
+        .dummy_bits = 12,
         .input_delay_ns = 0
     };
 
@@ -46,16 +44,30 @@ void init_control()
     ESP_ERROR_CHECK(spi_bus_add_device(SPI2_HOST, &devcfg, &handle));
     uint32_t val = 123;
     spi_transaction_t trans = {
-           // .flags = SPI_TRANS_USE_TXDATA,
-           .flags= SPI_TRANS_USE_RXDATA,
-            .cmd = 45,
-            .addr = 12,
-            .length = 0,
-            .rxlength = 8,
-            .tx_buffer = NULL
-           // .tx_data[0] = 31
+            .flags = SPI_TRANS_USE_TXDATA,
+            .cmd = 0x82,
+            .addr = 0x0C,
+            .length = 32,
+            .rxlength = 0,
+            .tx_buffer = NULL,
+            .rx_buffer = NULL,
+            .tx_data[0] = 0x01,
+            .tx_data[1] = 0x23,
+            .tx_data[2] = 0x45,
+            .tx_data[3] = 0x67,
     };
     ESP_ERROR_CHECK(spi_device_transmit(handle, &trans));
+
+        spi_transaction_t trans2 = {
+            .flags= SPI_TRANS_USE_RXDATA,
+            .cmd = 0x41,
+            .addr = 0x0C,
+            .length = 0,
+            .rxlength = 32,
+            .tx_buffer = NULL,
+            .rx_buffer = NULL
+    };
+    ESP_ERROR_CHECK(spi_device_transmit(handle, &trans2));
    // printf("%02X ", dataBuffer[i]);
-    ESP_LOGI(TAG, "Received: %c %02X %02X %02X %02X" , trans.rx_data,trans.rx_data[0],trans.rx_data[1],trans.rx_data[2],trans.rx_data[3]);
+    ESP_LOGI(TAG, "Received: %c %02X %02X %02X %02X" , trans2.rx_data,trans2.rx_data[0],trans2.rx_data[1],trans2.rx_data[2],trans2.rx_data[3]);
 }

@@ -38,7 +38,7 @@ control_pane control(.clk(CLK100MHZ), .rst_n(rst_n), .cs(ctrl_cs), .sclk(CLK1MHZ
     integer i;
     begin
       for (i = 0; i < 8; i++) begin
-        ctrl_mosi = b[i]; 
+        ctrl_mosi = b[7-i]; 
           @(negedge CLK1MHZ);
       end
     end
@@ -48,7 +48,7 @@ control_pane control(.clk(CLK100MHZ), .rst_n(rst_n), .cs(ctrl_cs), .sclk(CLK1MHZ
     begin
       for (i = 0; i < 32; i++) begin
        
-        ctrl_mosi = b[i]; 
+        ctrl_mosi = b[31-i]; 
           @(negedge CLK1MHZ);
       end
     
