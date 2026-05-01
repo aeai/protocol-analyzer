@@ -3,6 +3,10 @@ module protocol_analyzer(
   input wire logic CLK100MHZ,
   input wire logic rst_n,
   input wire logic rx,
+  input wire logic ctrl_cs,
+  input wire logic ctrl_mosi,
+  input wire logic ctrl_sclk,
+  output wire logic ctrl_miso,
   output logic CLK20MHZ,
   output logic [7:0] dvp_out,
   output logic hSync,
@@ -18,6 +22,15 @@ localparam int unsigned BAUD_RATE = 600;
 (* mark_debug = "true" *) logic[1:0] uart_state;
 (* mark_debug = "true" *) logic[2:0] uart_counter;
 uart_analyzer  #(.BAUD_RATE(BAUD_RATE)) uart (.clk(CLK100MHZ), .rst_n(rst_sync_n), .rx(rx), .out(uart_out), .valid(uart_valid), .sample_enable(sample_enable), .stateOut(uart_state), .data_counter_out(uart_counter));
+
+
+logic we_a, we_b;
+logic [ADDR_WIDTH-1:0] addr_a, addr_b;
+logic [DATA_WIDTH-1:0] din_a, din_b;
+logic [DATA_WIDTH-1:0] dout_a, dout_b;
+sync_dual_port_ram registers(.clk(CLK100MHZ),.we_a(we_a),.we_b(we_b), .addr_a(addr_a), .addr_b(addr_b), .din_a(din_a), .din_b(din_b), .dout_a(dout_a), .dout_b(dout_b));
+control_pane control_core(.clk(CLK100MHZ), .rst_n(rst_sync_n), .cs(ctrl_cs), .sclk(ctrl_sclk), .mosi(ctrl_mosi), .miso(ctrl_miso), .memory_din(dout_a), .memory_write_en(we_a), .memory_addr(addr_a), .memory_dout(din_a));
+
 
 logic dvp_locked;
 logic dvp_clk_int;
@@ -80,12 +93,12 @@ dvp_fifo (
 (* DONT_TOUCH = "TRUE" *)
 ila_0 u_ila (
     .clk   (CLK100MHZ),       
-    .probe0(uart_out),   
-    .probe1(uart_valid),
-    .probe2(rx),
-    .probe3(sample_enable),
-    .probe4(uart_state),
-    .probe5(uart_counter)
+    .probe0(ctrl_sclk),   
+    .probe1(din_a),
+    .probe2(dout_a),
+    .probe3(addr_a),
+    .probe4(we_a),
+    .probe5(ctrl_mosi)
 );
 
 endmodule
