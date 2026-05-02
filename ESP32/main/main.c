@@ -13,9 +13,9 @@ void app_main(void)
 {
     ESP_LOGI(TAG, "Main started");
     ESP_LOGI(TAG, "Core: %d", xPortGetCoreID());
-  //  init_dvp();
-  //  init_server();
-  //  init_packetizer();
+    init_dvp();
+    init_server();
+    init_packetizer();
     init_control();
     while(true)//we can remove this after we start the other tasks
     {

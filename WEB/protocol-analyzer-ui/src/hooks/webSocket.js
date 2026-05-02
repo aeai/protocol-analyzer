@@ -40,7 +40,7 @@ export function useWebSocket(url) {
                 if (!isMounted) return;
                 console.log("WS message:", event.data);
                 setMessages((prev) => [{
-                    id : crypto.randomUUID(),
+                    id : "id-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2),
                     time : 0,
                     channel : 0,
                     protocol : "UART",
