@@ -6,8 +6,19 @@ set proj_dir "./build"
 create_project $proj_name $proj_dir -part xc7a100tcsg324-1 -force
 
 # Add sources
-add_files -fileset sources_1 [glob -nocomplain ./src/rtl/*.sv]
-add_files -fileset sim_1 [glob -nocomplain ./src/tb/*.sv]
+
+proc rglob {dir pattern} {
+    set result [glob -nocomplain -directory $dir $pattern]
+
+    foreach subdir [glob -nocomplain -directory $dir -type d *] {
+        set result [concat $result [rglob $subdir $pattern]]
+    }
+
+    return $result
+}
+
+add_files -fileset sources_1 [rglob  ./src/rtl/ *.sv]
+add_files -fileset sim_1 [rglob  ./src/tb/ *.sv]
 add_files -fileset constrs_1 [glob -nocomplain ./constr/*.xdc]
 
 ####################################################IP
