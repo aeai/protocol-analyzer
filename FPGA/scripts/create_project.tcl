@@ -20,11 +20,11 @@ create_ip -name ila -vendor xilinx.com -library ip -module_name ila_0
 set_property -dict [list \
   CONFIG.C_NUM_OF_PROBES {6} \
   CONFIG.C_PROBE0_WIDTH {1} \
-  CONFIG.C_PROBE1_WIDTH {32} \
-  CONFIG.C_PROBE2_WIDTH {32} \
+  CONFIG.C_PROBE1_WIDTH {1} \
+  CONFIG.C_PROBE2_WIDTH {1} \
   CONFIG.C_PROBE3_WIDTH {8} \
-  CONFIG.C_PROBE4_WIDTH {1} \
-  CONFIG.C_PROBE5_WIDTH {1} \
+  CONFIG.C_PROBE4_WIDTH {8} \
+  CONFIG.C_PROBE5_WIDTH {8} \
   CONFIG.C_DATA_DEPTH {8192} \
   CONFIG.C_EN_STRG_QUAL {1} \
 ] [get_ips ila_0]
@@ -69,10 +69,31 @@ set_property -dict [list \
   CONFIG.PRIM_SOURCE {No_buffer} \
 ] [get_ips dvp_clock_gen]
 
-
 # Generate IP outputs so the wrapper module exists
 generate_target all [get_ips dvp_clock_gen]
 export_ip_user_files -of_objects [get_ips dvp_clock_gen] -no_script -sync -force
+
+##################################i2c sampler clock
+create_ip -name clk_wiz -vendor xilinx.com -library ip -version 6.0 -module_name clk_system_gen
+set_property -dict [list \
+  CONFIG.CLKOUT1_JITTER {130.958} \
+  CONFIG.CLKOUT1_REQUESTED_OUT_FREQ {100.000} \
+  CONFIG.CLKOUT2_JITTER {114.829} \
+  CONFIG.CLKOUT2_PHASE_ERROR {98.575} \
+  CONFIG.CLKOUT2_REQUESTED_OUT_FREQ {200.000} \
+  CONFIG.CLKOUT2_USED {true} \
+  CONFIG.CLK_OUT1_PORT {clk_out_100Mhz} \
+  CONFIG.CLK_OUT2_PORT {clk_out_200Mhz} \
+  CONFIG.MMCM_CLKOUT0_DIVIDE_F {10.000} \
+  CONFIG.MMCM_CLKOUT1_DIVIDE {5} \
+  CONFIG.NUM_OUT_CLKS {2} \
+  CONFIG.RESET_PORT {resetn} \
+  CONFIG.RESET_TYPE {ACTIVE_LOW} \
+  CONFIG.USE_LOCKED {true} \
+] [get_ips clk_system_gen]
+
+generate_target all [get_ips clk_system_gen]
+export_ip_user_files -of_objects [get_ips clk_system_gen] -no_script -sync -force
 ####################################################IP END
 
 # Set top module
