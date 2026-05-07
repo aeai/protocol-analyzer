@@ -71,20 +71,6 @@ counter #(
 );
 
 
-localparam int unsigned BAUD_RATE = 600;
-(* mark_debug = "true" *) logic[7:0] uart_out;
-(* mark_debug = "true" *) logic uart_valid;
-(* mark_debug = "true" *) logic sample_enable;
-(* mark_debug = "true" *) logic[1:0] uart_state;
-(* mark_debug = "true" *) logic[2:0] uart_counter;
-uart_analyzer  #(.BAUD_RATE(BAUD_RATE)) uart (.clk(clk_100Mhz), .rst_n(rst_100_n), .rx(rx), .out(uart_out), .valid(uart_valid), .sample_enable(sample_enable), .stateOut(uart_state), .data_counter_out(uart_counter));
-
-
-logic i2c_valid;
-analyzer_event_t i2c_out;
-logic[1:0] debug_state;
-i2c_analyzer i2c(.clk(clk_200Mhz),.rst_n(rst_200_n), .sda(sda), .scl(scl), .timestamp(timestamp_200_10ns), .valid(i2c_valid), .out(i2c_out), .debug_state(debug_state));
-
 logic we_a, we_b;
 logic [ADDR_WIDTH-1:0] addr_a, addr_b;
 logic [DATA_WIDTH-1:0] din_a, din_b;
@@ -122,12 +108,15 @@ ODDR #( //output double data rate register
   .S (1'b0)         // set
 );
 
-  fifo_interface #(.DWIDTH(8)) in_if();
-  dvp_packer #(
-    .LINE_WIDTH (16),//(127),//160
-    .LINE_COUNT (16)//(129)//120
+logic[7:0] debug_out;
+logic hsync_debug;
+logic vsync_debug;
+  fifo_interface #(.DWIDTH(ANALYZER_EVENT_SIZE)) in_if();
+ event_streamer #(
+    .LINE_WIDTH (32),//(127),//160
+    .LINE_COUNT (32)//(129)//120
   ) dvp_packer (
-    .dvp_clk    (dvp_clk_int),
+    .clk    (dvp_clk_int),
     .rst_n      (rst_n),
     .inputBus  (in_if),     // fifo_interface.consumer_ports inside the module
     .hsync      (hSync),
@@ -135,24 +124,52 @@ ODDR #( //output double data rate register
     .data_out   (dvp_out)
   );
 
-logic dvp_full;
+analyzer_if analyzers [2] ();
+analyzer_event_t orc_out_event;
+logic orc_valid;
+logic[ANALYZER_EVENT_SIZE-1:0] orc_out_bits;
+assign orc_out_bits = orc_out_event;
+analyzer_orchestrator orchestrator(.clk(clk_100Mhz), .rst_n(rst_100_n), .analyzers(analyzers), .out_event(orc_out_event), .valid(orc_valid));
 
+assign analyzers[0].clk   = clk_100Mhz;
+assign analyzers[0].rst_n = rst_100_n;
+assign analyzers[0].timestamp = timestamp_100;
+
+assign analyzers[1].clk   = clk_200Mhz;
+assign analyzers[1].rst_n = rst_200_n;
+assign analyzers[1].timestamp = timestamp_200_10ns;
+
+localparam int unsigned BAUD_RATE = 600;
+(* mark_debug = "true" *) logic[7:0] uart_out;
+(* mark_debug = "true" *) logic uart_valid;
+(* mark_debug = "true" *) logic sample_enable;
+(* mark_debug = "true" *) logic[1:0] uart_state;
+(* mark_debug = "true" *) logic[2:0] uart_counter;
+uart_analyzer  #(.BAUD_RATE(BAUD_RATE)) uart (.rx(rx), .orc_bus(analyzers[0]), .sample_enable(sample_enable), .stateOut(uart_state), .data_counter_out(uart_counter));
+
+logic[1:0] debug_state;
+i2c_analyzer i2c(.sda(sda), .scl(scl), .debug_state(debug_state), .orc_bus(analyzers[1]));
+
+
+
+
+logic dvp_full;
 wire fifo_empty;
 assign in_if.valid = ~fifo_empty;
 xpm_fifo_async #(
     .FIFO_MEMORY_TYPE("auto"),     // String
-    .FIFO_WRITE_DEPTH(2048),       // DECIMAL
-    .READ_DATA_WIDTH(8),          // DECIMAL
+    .FIFO_WRITE_DEPTH(64),       // DECIMAL
+    .READ_DATA_WIDTH(ANALYZER_EVENT_SIZE),          // DECIMAL
     .USE_ADV_FEATURES("0707"),     // String
-    .WRITE_DATA_WIDTH(8),        // DECIMAL
+    .WRITE_DATA_WIDTH(ANALYZER_EVENT_SIZE),        // DECIMAL
     .READ_MODE("fwft")
    // .PROG_EMPTY_THRESH(2048-3-2)  ///Min_Value = 5 Max_Value = (FIFO_WRITE_DEPTH-3) - 2
 )
 dvp_fifo (
     .rst        (~rst_100_n),
     .wr_clk     (clk_100Mhz),
-    .wr_en      (uart_valid),
-    .din        (uart_out),
+    .wr_en      (orc_valid),
+    .din        (orc_out_bits),
     .full       (dvp_full),
 
     .rd_clk     (dvp_clk_int),
@@ -161,18 +178,15 @@ dvp_fifo (
     .empty      (fifo_empty)
 );
 
-
-
-
 (* DONT_TOUCH = "TRUE" *)
 ila_0 u_ila (
     .clk   (clk_200Mhz),       
-    .probe0(sda),   
-    .probe1(scl),
-    .probe2(i2c_valid),
-    .probe3(i2c_out.payload[7:0]),
-    .probe4(i2c_out.payload[15:8]),
-    .probe5(debug_state)
+    .probe0(we_a),   //1
+    .probe1(we_b),   //1
+    .probe2(orc_valid), //1
+    .probe3(orc_out_event.payload[7:0]), //8
+    .probe4(orc_out_event.payload[15:8]),  //8
+    .probe5(orc_out_event.analyzer) //8
 );
 
 endmodule

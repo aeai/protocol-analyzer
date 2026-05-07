@@ -3,3 +3,4 @@
 FPGA/*.jou
 FPGA/*.log
 
+FPGA/dfx_runtime.txt

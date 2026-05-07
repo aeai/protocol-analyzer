@@ -105,7 +105,11 @@ void init_dvp()
     }
 
     messageBuffer = xMessageBufferCreate( DVP_MSG_BUFFER_SIZE );
-
+    if(!messageBuffer)
+    {
+         ESP_LOGE(TAG, "DVP message buffer creation failed");
+         abort();
+    }
     ESP_ERROR_CHECK(esp_cam_ctlr_register_event_callbacks(dvp_handle, &callbacks, NULL));
     ESP_ERROR_CHECK(esp_cam_ctlr_enable(dvp_handle)); // enable
     ESP_ERROR_CHECK(esp_cam_ctlr_start(dvp_handle));  // start capture engine

@@ -2,14 +2,10 @@
 import analyzer_pkg::*;
 module i2c_analyzer 
     (
-    input wire logic clk,
-    input wire logic rst_n,
     input wire logic scl,
     input wire logic sda,
-    input wire analyzer_timestamp_t timestamp,
-    output logic valid,
-    output analyzer_event_t out,
-    output logic [1:0] debug_state
+    output logic [1:0] debug_state,
+    analyzer_if.analyzer_ports orc_bus
     );
 localparam logic [2:0] I2C_SAMPLE_DELAY_CYCLES = 3'd3;
 localparam int I2C_FLAG_ACK_BIT  = 0;
@@ -59,8 +55,8 @@ wire sda_sample =
     (sda_sync[2] & sda_sync[3]);
 logic possible_next_bit, possible_next_bit_nxt;
 logic possible_next_bit_valid, possible_next_bit_valid_nxt;
-always_ff @(posedge clk or negedge rst_n) begin
-     if (!rst_n) begin
+always_ff @(posedge orc_bus.clk or negedge orc_bus.rst_n) begin
+     if (!orc_bus.rst_n) begin
         sample_counter <= I2C_SAMPLE_DELAY_CYCLES;
         sampler_state <= WAIT_RISE;
         sample_available <= 1'b0;
@@ -109,8 +105,8 @@ always_comb begin
     end
 end
 
-always_ff @(posedge clk or negedge rst_n) begin
-     if (!rst_n) begin
+always_ff @(posedge orc_bus.clk or negedge orc_bus.rst_n) begin
+     if (!orc_bus.rst_n) begin
         scl_sync <= 3'b111;
         sda_sync <= '1;
     end else begin
@@ -119,18 +115,18 @@ always_ff @(posedge clk or negedge rst_n) begin
     end
 end
 
-always_ff @(posedge clk or negedge rst_n) begin
-    if (!rst_n) begin
+always_ff @(posedge orc_bus.clk or negedge orc_bus.rst_n) begin
+    if (!orc_bus.rst_n) begin
         state <= IDLE;
         data <= '0;
         meta <= '0;
         counter <= 4'b1000;
-        out.payload <= '0;
-        out.analyzer <= I2C;
-        out.timestamp <= '0;
-        out.payload_length <= 'd2;
-        valid <= '0;
-        field_start_timestamp <= 'b0;
+        orc_bus.data.payload <= '0;
+        orc_bus.data.analyzer <= I2C;
+        orc_bus.data.timestamp <= '0;
+        orc_bus.data.payload_length <= 'd2;
+        orc_bus.valid <= '0;
+        field_start_timestamp <= '0;
         possible_next_bit <= 1'b1;
         possible_next_bit_valid <= 1'b0;
     end else begin
@@ -138,8 +134,8 @@ always_ff @(posedge clk or negedge rst_n) begin
         data <= data_nxt;
         meta <= meta_nxt;
         counter <= counter_nxt;
-        out <= out_nxt;
-        valid <= valid_nxt;
+        orc_bus.data <= out_nxt;
+        orc_bus.valid <= valid_nxt;
         possible_next_bit <= possible_next_bit_nxt;
         possible_next_bit_valid <= possible_next_bit_valid_nxt;
         field_start_timestamp <= field_start_timestamp_nxt;
@@ -151,7 +147,7 @@ always_comb begin
     counter_nxt = counter;
     meta_nxt = meta;
     data_nxt = data;
-    out_nxt = out;
+    out_nxt = orc_bus.data;
     field_start_timestamp_nxt = field_start_timestamp;
     valid_nxt = 1'b0;
     possible_next_bit_nxt = possible_next_bit;
@@ -163,7 +159,7 @@ always_comb begin
         meta_nxt[I2C_FLAG_AFTER_START_BIT] = 1'b1;
         meta_nxt[I2C_FLAG_START_MARGINAL_BIT] = start_marginal;
         data_nxt = '0;
-        field_start_timestamp_nxt = timestamp;
+        field_start_timestamp_nxt = orc_bus.timestamp;
         possible_next_bit_valid_nxt = 1'b0;
         if(state == READ || state == ACK) begin
             out_nxt.payload = '0;
@@ -210,7 +206,7 @@ always_comb begin
                     if(sample_available) begin //make sure we handle the case where sample get available at fall time
                          out_nxt.timestamp = field_start_timestamp;
                          data_nxt = {7'b0, current_sample};
-                         field_start_timestamp_nxt = timestamp;
+                         field_start_timestamp_nxt =orc_bus.timestamp;
                     end else begin
                          data_nxt = {7'b0, possible_next_bit}; ///start from an empty shift register
                     end
@@ -224,7 +220,7 @@ always_comb begin
                     counter_nxt = counter - 4'b0001;
                     data_nxt = {data[6:0], current_sample};
                     if(counter == 4'b1000) begin
-                        field_start_timestamp_nxt = timestamp;
+                        field_start_timestamp_nxt = orc_bus.timestamp;
                     end
                     if(counter_nxt == 4'b0) begin
                         counter_nxt = 4'b1000;
@@ -241,7 +237,7 @@ always_comb begin
                     possible_next_bit_nxt = current_sample;
                     possible_next_bit_valid_nxt = 1'b1;
                     out_nxt.timestamp = field_start_timestamp;
-                    field_start_timestamp_nxt = timestamp;
+                    field_start_timestamp_nxt = orc_bus.timestamp;
                 end
                 default: begin
                     state_nxt = IDLE;

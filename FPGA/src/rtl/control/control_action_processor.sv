@@ -12,14 +12,7 @@ module control_action_processor(
     output  logic [DATA_WIDTH-1:0] memory_dout
 );
 
-//  logic reg_memory_write_en;
-//  logic [ADDR_WIDTH-1:0] reg_memory_addr;
-//  logic [DATA_WIDTH-1:0] reg_memory_dout;
-//  logic reg_ready;  
-//  assign memory_write_en = reg_memory_write_en;
-//  assign memory_addr = reg_memory_addr;
-//  assign memory_dout = reg_memory_dout;
-//  assign ready = reg_ready;      
+
 typedef enum logic [3:0] {IDLE, PROCESS, WAIT_FOR_MEMORY} state_type;
 state_type state, state_nxt;
 
@@ -27,7 +20,8 @@ logic memory_write_en_nxt;
 logic [ADDR_WIDTH-1:0] memory_addr_nxt;
 logic [DATA_WIDTH-1:0] memory_dout_nxt;
 logic control_response_ready_nxt;
-//assign control_response_ready = reg_control_response_ready;
+
+//memory registers should not use asyncronous reset, it violates REQP-1839 DRC rule
 always_ff @(posedge clk) begin
     if(!rst_n) begin
          memory_addr <= 'b0;
@@ -39,6 +33,7 @@ always_ff @(posedge clk) begin
          memory_write_en <= memory_write_en_nxt;
     end
 end
+
 
 always_ff @(posedge clk or negedge rst_n) begin
     if(!rst_n) begin

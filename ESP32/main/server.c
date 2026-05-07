@@ -156,20 +156,21 @@ static esp_err_t root_get_handler(httpd_req_t *req)
     return ESP_FAIL;
 }
 
+
 void srv_send_packet(uint8_t * packet, int size)
 {
     if (ws_client_fd < 0) return;
 
     httpd_ws_frame_t frame = {
-        .type = HTTPD_WS_TYPE_TEXT,
-        .payload = (uint8_t *)packet,
+        .type = HTTPD_WS_TYPE_BINARY,
+        .payload = packet,
         .len = size
     };
 
-    esp_err_t ret = httpd_ws_send_frame_async(
+    esp_err_t ret = httpd_ws_send_data(
         s_server,
         ws_client_fd,
-        &frame
+        &frame   
     );
 
     if (ret != ESP_OK) {
