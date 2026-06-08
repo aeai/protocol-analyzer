@@ -1,21 +1,22 @@
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
-
-export function useWebSocket(url) {
+import {AnalyzerPacket} from "../../sdk";
+export function useWebSocket() {
     const wsRef = useRef(null);
     const [connectionState, setConnectionState] = useState("connecting");
-    const [messages, setMessages] = useState([]);
+    const [messages, setMessages] = useState<AnalyzerPacket[]>([]);
     useEffect(() => {
       console.log(import.meta.env.MODE);
       const wshost = import.meta.env.MODE == "development" ? "192.168.40.154" : location.host;
       let url = `ws://${wshost}/ws`;
-      
-      function uint8ArrayToHex(bytes) {
+      let isMounted = false;
+      let reconnectTimer = null;
+      function uint8ArrayToHex(bytes: Uint8Array):string {
         return Array.from(bytes)
                 .map(b => b.toString(16).padStart(2, "0").toUpperCase())
                 .join(" ");
       }
 
-      function bytesToLong(bytes) {
+      function bytesToLong(bytes: Uint8Array):BigInt {
         let value = 0n;
 
         for (const b of bytes) {
@@ -26,9 +27,8 @@ export function useWebSocket(url) {
       }
 
       function connect() {
-        let isMounted = true;
-        let reconnectTimer = null;
         setConnectionState("connecting");
+        isMounted = true;
         try {
             const ws = new WebSocket(url);
             ws.binaryType = "arraybuffer";
@@ -91,14 +91,14 @@ export function useWebSocket(url) {
                         break;
                     }
 
-                
-                    setMessages((prev) => [{
-                        id : "id-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2),
-                        time : timestamp,
-                        channel : channel,
-                        protocol : protocolStr,
-                        raw: uint8ArrayToHex(payload)},...prev
-                    ]);
+                const msg: AnalyzerPacket = {
+                    id: "id-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2),
+                    time: timestamp,
+                    channel,
+                    protocol: protocolStr,
+                    raw: uint8ArrayToHex(payload)
+                };
+                    setMessages((prev) => [msg,...prev]);
                 }
             };
         } catch (err) {
@@ -108,12 +108,12 @@ export function useWebSocket(url) {
     }
 
     connect();
-        return () => {
-            isMounted = false;
-            if (reconnectTimer) clearTimeout(reconnectTimer);
-            if (wsRef.current) wsRef.current.close();
-        };
-      }, []);
+    return () => {
+        isMounted = false;
+        if (reconnectTimer) clearTimeout(reconnectTimer);
+        if (wsRef.current) wsRef.current.close();
+    };
+    }, []);
 
     return {
         connectionState,
