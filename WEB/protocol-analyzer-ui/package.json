@@ -6,14 +6,19 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "vitest",
+    "test:run": "vitest run"
   },
   "dependencies": {
+    "@tanstack/react-virtual": "^3.14.2",
+    "@tanstack/virtual-core": "^3.17.0",
     "preact": "^10.29.2"
   },
   "devDependencies": {
     "@preact/preset-vite": "^2.10.2",
     "typescript": "^6.0.3",
-    "vite": "^7.1.7"
+    "vite": "^7.1.7",
+    "vitest": "^4.1.8"
   }
 }

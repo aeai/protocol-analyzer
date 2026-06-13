@@ -231,3 +231,41 @@ input {
     align-items: flex-start;
   }
 }
+
+.virtual-table {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.virtual-table-header {
+    display: grid;
+    grid-template-columns: 80px 120px 80px 100px 1fr;
+    font-weight: bold;
+    padding: 6px 8px;
+    border-bottom: 1px solid #444;
+}
+
+.virtual-table-scroll {
+    overflow: auto;
+}
+
+.virtual-table-inner {
+    position: relative;
+    width: 100%;
+}
+
+.virtual-table-row {
+    display: grid;
+    grid-template-columns: 80px 120px 80px 100px 1fr;
+
+    align-items: center;
+
+    padding: 0 8px;
+    box-sizing: border-box;
+    cursor: pointer;
+}
+
+.virtual-table-row.selected {
+    background-color: rgba(255,255,255,0.1);
+}

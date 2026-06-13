@@ -1,4 +1,4 @@
-import { StatusBadge } from "./StatusBadge";
+import { StatusBadge } from "./StatusBadge.js";
 
 export function TopBar({ title, connectionState }) {
   return (
