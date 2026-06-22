@@ -3,6 +3,9 @@ export enum ProtocolType {
   UART = 1,
   I2C = 2,
   CAN = 3,
+
+  //keep this at the end
+  RAW = 128,
 }
 
 export function protocolTypeFromNumber(value: number): ProtocolType {
@@ -11,8 +14,12 @@ export function protocolTypeFromNumber(value: number): ProtocolType {
     : ProtocolType.UNKNOWN;
 }
 
+export interface TimeSeries {
+  idx: bigint;
+  time: bigint;
+}
+
 export interface AnalyzerPacket {
-  id: string;
   idx: bigint;
   time: bigint;
   channel: number;

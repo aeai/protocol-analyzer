@@ -1,4 +1,9 @@
-export function Card({ title, children, className = "", bodyClassName = "" }) {
+export function Card({
+  title = "",
+  children,
+  className = "",
+  bodyClassName = "",
+}) {
   return (
     <section className={`card ${className}`}>
       {title && (

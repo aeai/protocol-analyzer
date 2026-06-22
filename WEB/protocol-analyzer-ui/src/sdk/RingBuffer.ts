@@ -1,4 +1,25 @@
-export class RingBuffer<T> {
+export interface RingBuffer<T> {
+  count: number;
+  push(item: T);
+  get(idx: number): T;
+}
+export class ReadOnlyRingBufferView<T> implements RingBuffer<T> {
+  constructor(private readonly owner: RingBuffer<T>) {}
+
+  public get count(): number {
+    return this.owner.count;
+  }
+
+  public push(_item: T) {
+    throw new Error("Can't push item to a read only ring buffer!");
+  }
+
+  public get(idx: number): T {
+    return this.owner.get(idx);
+  }
+}
+
+export class MutableRingBuffer<T> implements RingBuffer<T> {
   private readonly buffer: Array<T | undefined>;
   private head: number = 0;
   public count: number = 0;

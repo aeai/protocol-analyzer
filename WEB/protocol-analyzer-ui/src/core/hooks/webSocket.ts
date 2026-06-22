@@ -7,7 +7,7 @@ export function useWebSocket(
   onPacketsChanged: () => void,
 ) {
   const wsRef = useRef(null);
-  const indx = useRef<bigint>(BigInt(0));
+  const indx = useRef<bigint>(0n);
   const [connectionState, setConnectionState] = useState("connecting");
 
   useEffect(() => {
@@ -17,11 +17,6 @@ export function useWebSocket(
     let url = `ws://${wshost}/ws`;
     let isMounted = false;
     let reconnectTimer = null;
-    function uint8ArrayToHex(bytes: Uint8Array): string {
-      return Array.from(bytes)
-        .map((b) => b.toString(16).padStart(2, "0").toUpperCase())
-        .join(" ");
-    }
 
     function bytesToLong(bytes: Uint8Array): bigint {
       let value = 0n;
@@ -64,7 +59,7 @@ export function useWebSocket(
           if (!isMounted) return;
           const chunks: Uint8Array[] = [];
           const eventBytes = new Uint8Array(event.data);
-          //  console.log("WS message:", eventBytes);
+          //console.log("WS message:", eventBytes);
 
           for (let i = 0; i < eventBytes.length; i += 12) {
             chunks.push(eventBytes.slice(i, i + 12));
@@ -72,17 +67,10 @@ export function useWebSocket(
 
           for (const chunk of chunks) {
             let protocolNum = (chunk[0] >> 5) & 0x07;
-            let protocolStr;
             let channel = chunk[1];
             let payload = chunk.slice(8, 12);
             const timestamp = bytesToLong(chunk.slice(2, 7));
-            // console.log("WS proto:", protocolNum);
             const msg: AnalyzerPacket = {
-              id:
-                "id-" +
-                Date.now().toString(36) +
-                "-" +
-                Math.random().toString(36).slice(2),
               time: timestamp,
               channel,
               protocol: protocolTypeFromNumber(protocolNum),
@@ -91,6 +79,7 @@ export function useWebSocket(
             };
             indx.current++;
             runtime.packets.push(msg);
+            runtime.session.onPacketArrive(msg);
           }
           onPacketsChanged();
         };
