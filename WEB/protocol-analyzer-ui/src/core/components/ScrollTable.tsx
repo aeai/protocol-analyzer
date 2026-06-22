@@ -13,7 +13,6 @@ import { TargetedDragEvent } from "preact";
 type ScrollTableProps<T extends TimeSeries> = {
   version: number;
   allColumns: ColumnInfo<T>[];
-  visibleColumns: string[];
   getCount: () => number;
   getItem: (idx: number) => T;
   selectedFrameId: bigint | null;
@@ -32,7 +31,6 @@ type DropIndicator = {
 export function ScrollTable<T extends TimeSeries>({
   version,
   allColumns,
-  visibleColumns,
   getCount,
   getItem,
   selectedFrameId,
@@ -43,7 +41,10 @@ export function ScrollTable<T extends TimeSeries>({
   const [openColumnMenuId, setOpenColumnMenuId] = useState<string | null>(null);
   const [dragColumnId, setDragColumnId] = useState<string | null>(null);
   const [dragOverColumnId, setDragOverColumnId] = useState<string | null>(null);
-
+  const [columnMenuMode, setColumnMenuMode] = useState<"main" | "add">("main");
+  const [visibleColumns, setVisibleColumns] = useState<string[]>(
+    allColumns.map((c) => c.id),
+  );
   const rowVirtualizer = useVirtualizer({
     count: getCount(),
     getScrollElement: () => parentRef.current,
@@ -52,7 +53,6 @@ export function ScrollTable<T extends TimeSeries>({
     getItemKey: (index) => index,
     measureElement: undefined,
   });
-
   useEffect(() => {
     if (!autoScrollRef.current) {
       return;
@@ -89,14 +89,32 @@ export function ScrollTable<T extends TimeSeries>({
       align: "end",
     });
   }
-  function hideColumn(id: string) {}
+  function hideColumn(columnId: string) {
+    setOpenColumnMenuId(null);
+    setVisibleColumns((previous) => previous.filter((id) => id !== columnId));
+  }
+  function resetWidth(columnId: string) {
+    setOpenColumnMenuId(null);
+    setColumnWidths((previous) => ({
+      ...previous,
+      [columnId]: undefined,
+    }));
+  }
+  function showColumn(columnId: string) {
+    setVisibleColumns((previous) => [...previous, columnId]);
+  }
   const columns = allColumns.filter((c) => visibleColumns.includes(c.id));
   const [columnOrder, setColumnOrder] = useState(columns.map((c) => c.id));
 
   const orderedColumns = columnOrder
     .map((id) => columns.find((c) => c.id === id))
     .filter((c): c is ColumnInfo<T> => c !== undefined);
-  const gridTemplateColumns = orderedColumns.map((c) => c.width).join(" ");
+  const [columnWidths, setColumnWidths] = useState<Record<string, number>>({});
+  const gridTemplateColumns = orderedColumns
+    .map((c) =>
+      columnWidths[c.id] !== undefined ? `${columnWidths[c.id]}px` : c.width,
+    )
+    .join(" ");
   const headerRef = useRef<HTMLDivElement | null>(null);
   const [dropPreview, setDropPreview] = useState<DropPreview>(null);
 
@@ -210,17 +228,7 @@ export function ScrollTable<T extends TimeSeries>({
 
   return (
     <Card bodyClassName="table-card-body">
-      <div
-        className="virtual-table"
-        onDragOver={dragOver}
-        // onDrop={(e) => {
-        //   if (!dragColumnId) return;
-        //   e.preventDefault();
-
-        //   clearColumnDrag();
-        // }}
-        onDrop={dropColumn}
-      >
+      <div className="virtual-table" onDragOver={dragOver} onDrop={dropColumn}>
         {dropPreview && (
           <div
             className="column-drop-preview"
@@ -243,7 +251,7 @@ export function ScrollTable<T extends TimeSeries>({
           className="virtual-table-header"
           style={{ gridTemplateColumns }}
         >
-          {orderedColumns.map((column) => (
+          {orderedColumns.map((column, columnIndex) => (
             <div
               key={column.id}
               data-column-id={column.id}
@@ -277,7 +285,7 @@ export function ScrollTable<T extends TimeSeries>({
               onDragOver={dragOver}
               onDrop={dropColumn}
             >
-              <span>{column.title}</span>
+              <span className="table-header-title">{column.title}</span>
               <span
                 className="column-drag-handle"
                 draggable
@@ -301,21 +309,95 @@ export function ScrollTable<T extends TimeSeries>({
                   setOpenColumnMenuId(
                     openColumnMenuId === column.id ? null : column.id,
                   );
+                  setColumnMenuMode("main");
                 }}
               >
                 ▾
               </button>
+              <div
+                className="column-resize-handle"
+                onPointerDown={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+
+                  const startX = e.clientX;
+                  const startWidth = e.currentTarget
+                    .closest(".table-header-cell")!
+                    .getBoundingClientRect().width;
+                  ///Resize is flanky
+                  const onMove = (ev: PointerEvent) => {
+                    const nextWidth = Math.max(
+                      column.minWidth ?? 48,
+                      startWidth + ev.clientX - startX,
+                    );
+
+                    setColumnWidths((previous) => ({
+                      ...previous,
+                      [column.id]: nextWidth,
+                    }));
+                  };
+
+                  const onUp = () => {
+                    window.removeEventListener("pointermove", onMove);
+                    window.removeEventListener("pointerup", onUp);
+                  };
+
+                  window.addEventListener("pointermove", onMove);
+                  window.addEventListener("pointerup", onUp);
+                }}
+              />
               {openColumnMenuId === column.id && (
-                <div className="column-menu">
-                  <button onClick={() => hideColumn(column.id)}>
-                    Hide column
-                  </button>
-                  <button onClick={() => hideColumn(column.id)}>
-                    Reset width
-                  </button>
-                  <button onClick={() => hideColumn(column.id)}>
-                    Auto fit
-                  </button>
+                <div
+                  className={
+                    columnIndex < 2
+                      ? "column-menu column-menu-left"
+                      : "column-menu"
+                  }
+                >
+                  {columnMenuMode === "main" ? (
+                    <>
+                      <button onClick={() => hideColumn(column.id)}>
+                        Hide column
+                      </button>
+                      <button onClick={() => resetWidth(column.id)}>
+                        Reset width
+                      </button>
+                      <button onClick={() => setColumnMenuMode("add")}>
+                        Add Column
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <button
+                        className="column-menu-back"
+                        onClick={() => setColumnMenuMode("main")}
+                      >
+                        ← Back
+                      </button>
+
+                      <div className="column-menu-list">
+                        {allColumns.map((candidate) => {
+                          const isVisible = visibleColumns.includes(
+                            candidate.id,
+                          );
+
+                          return (
+                            <button
+                              key={candidate.id}
+                              disabled={isVisible}
+                              onClick={() => {
+                                showColumn(candidate.id);
+                                setColumnMenuMode("main");
+                                setOpenColumnMenuId(null);
+                              }}
+                            >
+                              {candidate.title}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </>
+                  )}
                 </div>
               )}
             </div>

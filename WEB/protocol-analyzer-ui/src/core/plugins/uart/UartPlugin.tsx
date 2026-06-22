@@ -22,6 +22,7 @@ export class UartPlugin implements AnalyzerPlugin {
       render: (data: UartLinePacket) => (
         <div className="mono">{data.time.toString()}</div>
       ),
+      defaultVisible: true,
     },
     {
       id: "direction",
@@ -30,6 +31,7 @@ export class UartPlugin implements AnalyzerPlugin {
       render: (data: UartLinePacket) => (
         <div className="mono">{data.receive ? "Rx" : "Tx"}</div>
       ),
+      defaultVisible: true,
     },
     {
       id: "text",
@@ -38,10 +40,9 @@ export class UartPlugin implements AnalyzerPlugin {
       render: (data: UartLinePacket) => (
         <div className="mono">{data.payload}</div>
       ),
+      defaultVisible: true,
     },
   ];
-
-  public visibleColumns: string[];
 
   View = ({ runtime, packetVersion }: AnalyzerPluginViewProps) => {
     const [selectedFrameId, setSelectedFrameId] = useState(null);
@@ -49,7 +50,6 @@ export class UartPlugin implements AnalyzerPlugin {
       <ScrollTable
         version={packetVersion}
         allColumns={this.allColumns}
-        visibleColumns={this.visibleColumns}
         getCount={() => this.data.count}
         getItem={(idx: number) => this.data.get(idx)}
         selectedFrameId={selectedFrameId}
@@ -102,7 +102,6 @@ export class UartPlugin implements AnalyzerPlugin {
       settings.maxLineLength,
       settings.showDirection,
     );
-    this.visibleColumns = ["time", "direction", "text"];
   }
 }
 
@@ -221,21 +220,6 @@ export const UartPluginFactory: AnalyzerPluginFactory<UartTextPluginSettings> =
                 />
               </label>
             )}
-
-            <label className="checkbox-field">
-              <span>Show RX/TX direction</span>
-              <span className="checkbox-control">
-                <input
-                  type="checkbox"
-                  checked={settings.showDirection}
-                  onChange={(e) =>
-                    update({
-                      showDirection: e.currentTarget.checked,
-                    })
-                  }
-                />
-              </span>
-            </label>
 
             <label className="field-label">
               Max line length

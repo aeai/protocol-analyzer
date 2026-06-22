@@ -5,7 +5,6 @@ import "./app.css";
 import { Card } from "./components/Card.js";
 import { TopBar } from "./components/TopBar.js";
 import { useWebSocket } from "./hooks/webSocket.js";
-import { ProtocolTable } from "./components/ProtocolTable.js";
 import { AnalyzerRuntime, createAnalyzerHost } from "./analyzerRuntime";
 import { CaptureScreen } from "./screens/capture/CaptureScreen";
 import { ProbesScreen } from "./screens/ProbesScreen";

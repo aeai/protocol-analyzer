@@ -15,28 +15,32 @@ export class RawPlugin implements AnalyzerPlugin {
     {
       id: "index",
       title: "Index",
-      width: "120px",
+      width: "90px",
       render: (data: AnalyzerPacket) => <div>{data.idx.toString()}</div>,
+      defaultVisible: true,
     },
     {
       id: "time",
       title: "Time",
       width: "90px",
       render: (data: AnalyzerPacket) => <div>{data.time.toString()}</div>,
+      defaultVisible: true,
     },
     {
       id: "channel",
       title: "Channel",
-      width: "1fr",
+      width: "120px",
       render: (data: AnalyzerPacket) => <div>{data.channel}</div>,
+      defaultVisible: true,
     },
     {
       id: "protocol",
       title: "Protocol",
-      width: "1fr",
+      width: "130px",
       render: (data: AnalyzerPacket) => (
         <div>{ProtocolType[data.protocol]}</div>
       ),
+      defaultVisible: true,
     },
     {
       id: "raw",
@@ -47,6 +51,7 @@ export class RawPlugin implements AnalyzerPlugin {
           {this.truncate(this.uint8ArrayToHex(data.payload), 42)}
         </div>
       ),
+      defaultVisible: true,
     },
   ];
 
