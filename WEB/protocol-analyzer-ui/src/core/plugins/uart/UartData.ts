@@ -82,20 +82,15 @@ export class UartData {
     if (idx < this.history.count) {
       return this.history.get(idx);
     }
-    if (this.currentRxLine.time != null && this.currentTxLine.time != null) {
-      if (idx === this.history.count) {
-        if (this.currentRxLine.time < this.currentTxLine.time) {
-          return this.currentRxLine;
-        } else {
-          return this.currentTxLine;
-        }
-      } else {
-        if (this.currentRxLine.time > this.currentTxLine.time) {
-          return this.currentRxLine;
-        } else {
-          return this.currentTxLine;
-        }
-      }
+
+    const pending: UartLinePacket[] = [];
+    if (this.currentRxLine.time != null) {
+      pending.push(this.currentRxLine);
     }
+    if (this.currentTxLine.time != null) {
+      pending.push(this.currentTxLine);
+    }
+    pending.sort((a, b) => (a.time < b.time ? -1 : a.time > b.time ? 1 : 0));
+    return pending[idx - this.history.count];
   }
 }

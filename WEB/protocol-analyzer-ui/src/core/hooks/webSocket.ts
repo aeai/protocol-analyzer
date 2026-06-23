@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
-import { AnalyzerPacket, protocolTypeFromNumber } from "../../sdk";
 import { AnalyzerRuntime } from "../analyzerRuntime";
+import { parseEventBuffer } from "./webSocketParser";
 
 export function useWebSocket(
   runtime: AnalyzerRuntime,
@@ -17,16 +17,6 @@ export function useWebSocket(
     let url = `ws://${wshost}/ws`;
     let isMounted = false;
     let reconnectTimer = null;
-
-    function bytesToLong(bytes: Uint8Array): bigint {
-      let value = 0n;
-
-      for (const b of bytes) {
-        value = (value << 8n) | BigInt(b);
-      }
-
-      return value;
-    }
 
     function connect() {
       setConnectionState("connecting");
@@ -57,27 +47,13 @@ export function useWebSocket(
 
         ws.onmessage = (event) => {
           if (!isMounted) return;
-          const chunks: Uint8Array[] = [];
           const eventBytes = new Uint8Array(event.data);
           //console.log("WS message:", eventBytes);
 
-          for (let i = 0; i < eventBytes.length; i += 12) {
-            chunks.push(eventBytes.slice(i, i + 12));
-          }
+          const packets = parseEventBuffer(eventBytes, indx.current);
+          indx.current += BigInt(packets.length);
 
-          for (const chunk of chunks) {
-            let protocolNum = (chunk[0] >> 5) & 0x07;
-            let channel = chunk[1];
-            let payload = chunk.slice(8, 12);
-            const timestamp = bytesToLong(chunk.slice(2, 7));
-            const msg: AnalyzerPacket = {
-              time: timestamp,
-              channel,
-              protocol: protocolTypeFromNumber(protocolNum),
-              payload,
-              idx: indx.current,
-            };
-            indx.current++;
+          for (const msg of packets) {
             runtime.packets.push(msg);
             runtime.session.onPacketArrive(msg);
           }

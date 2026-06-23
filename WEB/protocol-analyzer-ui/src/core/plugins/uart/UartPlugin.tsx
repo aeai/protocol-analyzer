@@ -70,25 +70,10 @@ export class UartPlugin implements AnalyzerPlugin {
   }
 
   private getLineDelimiter(): string {
-    switch (this.settings.delimiterMode) {
-      case "lf":
-        return "\n";
-
-      case "cr":
-        return "\r";
-
-      case "crlf":
-        return "\r\n";
-
-      case "lfcr":
-        return "\n\r";
-
-      case "custom":
-        return this.settings.customDelimiter;
-
-      default:
-        return "\n";
-    }
+    return lineDelimiterFor(
+      this.settings.delimiterMode,
+      this.settings.customDelimiter,
+    );
   }
 
   constructor(
@@ -106,6 +91,31 @@ export class UartPlugin implements AnalyzerPlugin {
 }
 
 export type LineDelimiterMode = "lf" | "cr" | "crlf" | "lfcr" | "custom";
+
+export function lineDelimiterFor(
+  mode: LineDelimiterMode,
+  customDelimiter: string,
+): string {
+  switch (mode) {
+    case "lf":
+      return "\n";
+
+    case "cr":
+      return "\r";
+
+    case "crlf":
+      return "\r\n";
+
+    case "lfcr":
+      return "\n\r";
+
+    case "custom":
+      return customDelimiter;
+
+    default:
+      return "\n";
+  }
+}
 
 export type UartTextPluginSettings = {
   rxChannel: number | null;

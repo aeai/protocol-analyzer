@@ -9,5 +9,8 @@ export default defineConfig({
       react: "preact/compat",
       "react-dom": "preact/compat"
     }
+  },
+  test: {
+    include: ["tests/**/*.test.{ts,tsx}"]
   }
 })
