@@ -8,7 +8,7 @@ import {
 } from "../../sdk/AnalyzerPlugin";
 import { useState } from "preact/hooks";
 import { ScrollTable } from "../components/ScrollTable";
-import { ColumnInfo } from "../components/TableUtils";
+import { ColumnInfo } from "../components/scrollTable/types";
 
 export class RawPlugin implements AnalyzerPlugin {
   private readonly allColumns: ColumnInfo<AnalyzerPacket>[] = [
@@ -55,8 +55,6 @@ export class RawPlugin implements AnalyzerPlugin {
     },
   ];
 
-  public visibleColumns: string[];
-
   private uint8ArrayToHex(bytes: Uint8Array) {
     return Array.from(bytes)
       .map((b) => b.toString(16).padStart(2, "0").toUpperCase())
@@ -73,7 +71,6 @@ export class RawPlugin implements AnalyzerPlugin {
     return (
       <ScrollTable
         allColumns={this.allColumns}
-        visibleColumns={this.visibleColumns}
         version={packetVersion}
         getCount={() => runtime.packets.count}
         getItem={(idx: number) => runtime.packets.get(idx)}
@@ -93,9 +90,7 @@ export class RawPlugin implements AnalyzerPlugin {
   constructor(
     public id: string,
     public friendlyName: string,
-  ) {
-    this.visibleColumns = ["index", "time", "channel", "protocol", "raw"];
-  }
+  ) {}
 }
 
 export const RawPluginFactory: AnalyzerPluginFactory = {

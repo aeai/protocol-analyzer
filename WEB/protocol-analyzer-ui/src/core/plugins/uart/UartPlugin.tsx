@@ -9,8 +9,8 @@ import {
 } from "../../../sdk/AnalyzerPlugin";
 import { useRef, useState } from "preact/hooks";
 import { UartData, UartLinePacket } from "./UartData";
-import { ColumnInfo } from "../../components/TableUtils";
 import { ScrollTable } from "../../components/ScrollTable";
+import { ColumnInfo } from "../../components/scrollTable/types";
 
 export class UartPlugin implements AnalyzerPlugin {
   private readonly data: UartData;
