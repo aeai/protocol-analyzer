@@ -1,4 +1,9 @@
-import { AnalyzerPacket, MutableRingBuffer } from "../../../sdk";
+import {
+  AnalyzerPacket,
+  FilteredRingBuffer,
+  MutableRingBuffer,
+} from "../../../sdk";
+import { FilterModel } from "../../../sdk/filter/FilterModel";
 
 export interface UartLinePacket {
   idx: bigint;
@@ -9,6 +14,7 @@ export interface UartLinePacket {
 
 export class UartData {
   private readonly history: MutableRingBuffer<UartLinePacket>;
+  private readonly filteredBuffer: FilteredRingBuffer<UartLinePacket>;
   private readonly currentRxLine: UartLinePacket = {
     idx: 0n,
     time: null,
@@ -22,7 +28,7 @@ export class UartData {
     payload: "",
   };
   public get count(): number {
-    let c = this.history.count;
+    let c = this.filteredBuffer.count;
     if (this.currentRxLine.time != null) {
       c++;
     }
@@ -37,12 +43,15 @@ export class UartData {
     private delimiter: string,
     private maxLineLength: number,
     public showDirection: boolean,
+    filterModel: FilterModel<UartLinePacket>,
   ) {
     if (capacity <= 0) {
       throw new Error("UartData capacity must be greater than zero");
     }
     (this, this.currentRxLine);
     this.history = new MutableRingBuffer<UartLinePacket>(capacity);
+    this.filteredBuffer = new FilteredRingBuffer(1000, filterModel);
+    this.filteredBuffer.source = this.history;
   }
 
   public addCharacter(rawPacket: AnalyzerPacket, rx: boolean) {
@@ -68,8 +77,8 @@ export class UartData {
       time: line.time,
       payload: line.payload,
     };
-
     this.history.push(pckt);
+    this.filteredBuffer.push(pckt);
     line.idx++;
     line.time = null;
     line.payload = "";
@@ -79,8 +88,8 @@ export class UartData {
     if (idx < 0 || idx >= this.count) {
       throw new RangeError("UartData index out of range");
     }
-    if (idx < this.history.count) {
-      return this.history.get(idx);
+    if (idx < this.filteredBuffer.count) {
+      return this.filteredBuffer.get(idx);
     }
 
     const pending: UartLinePacket[] = [];
@@ -91,6 +100,6 @@ export class UartData {
       pending.push(this.currentTxLine);
     }
     pending.sort((a, b) => (a.time < b.time ? -1 : a.time > b.time ? 1 : 0));
-    return pending[idx - this.history.count];
+    return pending[idx - this.filteredBuffer.count];
   }
 }

@@ -11,9 +11,48 @@ import { useRef, useState } from "preact/hooks";
 import { UartData, UartLinePacket } from "./UartData";
 import { ScrollTable } from "../../components/ScrollTable";
 import { ColumnInfo } from "../../components/scrollTable/types";
+import { FilterBar } from "../../components/FilterBar";
+import {
+  FilterEngine,
+  FilterModel,
+  ParseError,
+} from "../../../sdk/filter/FilterModel";
+import { Signal } from "../../../sdk/Signal";
+import { UartTermFactory } from "./UartTermFactory";
+
+class UartFilterModel implements FilterModel<UartLinePacket> {
+  private ast: FilterEngine<UartLinePacket>;
+  filterTerms: { readonly name: string; readonly kind: string }[] = [
+    { name: "time", kind: "column" },
+    { name: "direction", kind: "column" },
+    { name: "text", kind: "column" },
+  ];
+  setFilter(filterExpression: string): ParseError | null {
+    let s = this.ast.parse(filterExpression);
+    this.filterChangedSource.trigger();
+    if (s.ok === true) {
+      return null;
+    } else {
+      return s.error;
+    }
+  }
+  isMatching(value: UartLinePacket): boolean {
+    return this.ast.isMatching(value);
+  }
+  private readonly filterChangedSource = Signal.create<void>();
+
+  public get onFilterChanged(): Signal<void> {
+    return this.filterChangedSource.signal;
+  }
+
+  constructor() {
+    this.ast = new FilterEngine<UartLinePacket>(UartTermFactory);
+  }
+}
 
 export class UartPlugin implements AnalyzerPlugin {
   private readonly data: UartData;
+  private filterModel: UartFilterModel;
   private readonly allColumns: ColumnInfo<UartLinePacket>[] = [
     {
       id: "time",
@@ -47,14 +86,18 @@ export class UartPlugin implements AnalyzerPlugin {
   View = ({ runtime, packetVersion }: AnalyzerPluginViewProps) => {
     const [selectedFrameId, setSelectedFrameId] = useState(null);
     return (
-      <ScrollTable
-        version={packetVersion}
-        allColumns={this.allColumns}
-        getCount={() => this.data.count}
-        getItem={(idx: number) => this.data.get(idx)}
-        selectedFrameId={selectedFrameId}
-        onSelectFrame={setSelectedFrameId}
-      />
+      <div className="plugin-table-layout">
+        <FilterBar model={this.filterModel} />
+
+        <ScrollTable
+          version={packetVersion}
+          allColumns={this.allColumns}
+          getCount={() => this.data.count}
+          getItem={(idx: number) => this.data.get(idx)}
+          selectedFrameId={selectedFrameId}
+          onSelectFrame={setSelectedFrameId}
+        />
+      </div>
     );
   };
 
@@ -81,11 +124,13 @@ export class UartPlugin implements AnalyzerPlugin {
     public friendlyName: string,
     private settings: UartTextPluginSettings,
   ) {
+    this.filterModel = new UartFilterModel();
     this.data = new UartData(
       1000,
       this.getLineDelimiter(),
       settings.maxLineLength,
       settings.showDirection,
+      this.filterModel,
     );
   }
 }
