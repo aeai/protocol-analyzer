@@ -6,7 +6,7 @@ import {
   ValueLiteralAddress,
   ValueLiteralAddressEverything,
 } from "./types";
-import { tokenize } from "./tokenizer";
+import { parseCombinator } from "./combinator";
 
 export function parseLiteralAddress(
   text: string,
@@ -142,56 +142,7 @@ export function tokenizeLiteral(text: StringToken): LiteralParseResult {
 export function parseValueExpression(
   token: StringToken,
 ): ParseResult<ValueExpression> {
-  if (token.value[0] === "(") {
-    if (token.value[token.value.length - 1] != ")") {
-      return {
-        ok: false,
-        error: {
-          message: "Missing closing parenthes",
-          position: token.position + token.value.length,
-        },
-      };
-    }
-    let tokens: StringToken[] = tokenize(
-      token.value.substring(1, token.value.length - 1),
-      " ",
-      token.position + 1,
-    );
-    const partial: ValueExpression[] = [];
-    let operator: string = "";
-    for (let index = 0; index < tokens.length; index++) {
-      const lctoken = tokens[index].value.toLowerCase();
-
-      if (lctoken === "and" || lctoken === "or") {
-        if (partial.length != 0 && operator != "" && operator != lctoken) {
-          let exp = createValueExpression(operator, partial);
-          partial.length = 0;
-          partial.push(exp);
-        }
-        operator = lctoken;
-      } else {
-        let ls = parseValueExpression(tokens[index]);
-        if (ls.ok === false) {
-          return ls;
-        }
-        partial.push(ls.value);
-      }
-    }
-    return {
-      ok: true,
-      value: createValueExpression(operator, partial),
-    };
-  } else {
-    let res = createLiteral(token);
-    if (res.ok === false) {
-      return res;
-    } else {
-      return {
-        ok: true,
-        value: res.value,
-      };
-    }
-  }
+  return parseCombinator(token, createLiteral, createValueExpression);
 }
 
 export function createNumericLiteral(
@@ -443,7 +394,9 @@ export function createDecimalNumericLiteral(
   };
 }
 
-export function createLiteral(token: StringToken): ParseResult<ValueExpression> {
+export function createLiteral(
+  token: StringToken,
+): ParseResult<ValueExpression> {
   let lpr: LiteralParseResult = tokenizeLiteral(token);
   if (lpr.token === null) {
     return {
@@ -488,6 +441,8 @@ export function createValueExpression(
       return { type: "and", children: [...params] };
     case "or":
       return { type: "or", children: [...params] };
+    case "not":
+      return { type: "not", child: params[0] };
     default:
       throw new Error("Unknown value operator: " + operator);
   }

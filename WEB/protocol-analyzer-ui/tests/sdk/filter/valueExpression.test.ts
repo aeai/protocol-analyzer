@@ -241,6 +241,32 @@ describe("parseValueExpression", () => {
     expect(res.ok).toBe(false);
     if (res.ok === false) expect(res.error.message).toBe("Missing closing parenthes");
   });
+
+  it("preserves string case inside a negated value group", () => {
+    // The '(' branch is where the lowercase-corruption bug lived.
+    const res = parseValueExpression(tok('(!"ABC")'));
+    expect(res.ok).toBe(true);
+    if (
+      res.ok &&
+      res.value.type === "and" &&
+      res.value.children[0].type === "not" &&
+      res.value.children[0].child.type === "string"
+    ) {
+      expect(res.value.children[0].child.value).toBe("ABC");
+    } else {
+      throw new Error("expected and(not(string)) node");
+    }
+  });
+
+  it("negates a leaf value with a leading '!'", () => {
+    const res = parseValueExpression(tok("!h10"));
+    expect(res.ok).toBe(true);
+    if (res.ok && res.value.type === "not" && res.value.child.type === "number") {
+      expect(res.value.child.value).toBe(0x10);
+    } else {
+      throw new Error("expected not(number) node");
+    }
+  });
 });
 
 describe("createValueExpression", () => {

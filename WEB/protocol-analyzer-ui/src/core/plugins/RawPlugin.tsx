@@ -36,6 +36,7 @@ class RawFilterModel implements FilterModel<AnalyzerPacket> {
     console.log("Set Filter", filterExpression);
     let s = this.ast.parse(filterExpression);
     this.filterChangedSource.trigger();
+
     if (s.ok === true) {
       return null;
     } else {
@@ -53,7 +54,6 @@ class RawFilterModel implements FilterModel<AnalyzerPacket> {
 
   constructor() {
     this.ast = new FilterEngine<AnalyzerPacket>(RawTermFactory);
-    //this.ast.parse("(channel:1 OR channel:2) direction:rx");
   }
 }
 export class RawPlugin implements AnalyzerPlugin {

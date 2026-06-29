@@ -8,6 +8,7 @@ import {
 } from "./types";
 import { tokenize } from "./tokenizer";
 import { parseValueExpression } from "./valueExpression";
+import { parseCombinator } from "./combinator";
 
 export class FilterEngine<T> {
   private predicate: FilterPredicate<T>;
@@ -34,56 +35,11 @@ export class FilterEngine<T> {
     }
   }
   private parseImpl(token: StringToken): ParseResult<FilterExpression<T>> {
-    if (token.value[0] === "(") {
-      if (token.value[token.value.length - 1] != ")") {
-        return {
-          ok: false,
-          error: {
-            message: "Missing closing parenthes",
-            position: token.position + token.value.length,
-          },
-        };
-      }
-      let tokens: StringToken[] = tokenize(
-        token.value.substring(1, token.value.length - 1),
-        " ",
-        token.position + 1,
-      );
-      const partial: FilterExpression<T>[] = [];
-      let operator: string = "";
-      for (let index = 0; index < tokens.length; index++) {
-        const lctoken = tokens[index].value.toLowerCase();
-
-        if (lctoken === "and" || lctoken === "or") {
-          if (partial.length != 0 && operator != "" && operator != lctoken) {
-            let exp = this.createExpression(operator, partial);
-            partial.length = 0;
-            partial.push(exp);
-          }
-          operator = lctoken;
-        } else {
-          let ls = this.parseImpl(tokens[index]);
-          if (ls.ok === false) {
-            return ls;
-          }
-          partial.push(ls.value);
-        }
-      }
-      return {
-        ok: true,
-        value: this.createExpression(operator, partial),
-      };
-    } else {
-      let res = this.createPredicate(token);
-      if (res.ok === false) {
-        return res;
-      } else {
-        return {
-          ok: true,
-          value: res.value,
-        };
-      }
-    }
+    return parseCombinator(
+      token,
+      (t) => this.createPredicate(t),
+      (operator, children) => this.createExpression(operator, children),
+    );
   }
   private createExpression(
     operator: string,
@@ -96,6 +52,8 @@ export class FilterEngine<T> {
         return { type: "and", children: [...predicates] };
       case "or":
         return { type: "or", children: [...predicates] };
+      case "not":
+        return { type: "not", child: predicates[0] };
       default:
         throw new Error("Unknown filter operator: " + operator);
     }
