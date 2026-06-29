@@ -47,6 +47,22 @@ export function FilterBar<T>({ model }: FilterBarProps<T>) {
     let res = model.setFilter(filterText);
     setFilterError(res);
   }
+  function applySuggestion(name: string) {
+    const cursor = inputRef.current?.selectionStart ?? filterText.length;
+    const token = getCurrentToken(filterText, cursor);
+    const start = cursor - token.length;
+    const insert = name + ":";
+    const newText = filterText.slice(0, start) + insert + filterText.slice(cursor);
+    const newCursor = start + insert.length;
+    setFilterText(newText);
+    requestAnimationFrame(() => {
+      const input = inputRef.current;
+      if (input) {
+        input.focus();
+        input.setSelectionRange(newCursor, newCursor);
+      }
+    });
+  }
   return (
     <div className="filter-bar">
       <input
@@ -76,7 +92,7 @@ export function FilterBar<T>({ model }: FilterBarProps<T>) {
               className="filter-suggestion"
               onMouseDown={(e) => {
                 e.preventDefault();
-                //applySuggestion(s.value);
+                applySuggestion(s.name);
               }}
             >
               <span className="filter-suggestion-name">
