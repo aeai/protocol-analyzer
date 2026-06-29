@@ -1,15 +1,61 @@
 import { ComponentType } from "preact";
-import { AnalyzerPacket, ProtocolType } from "../../sdk";
+import {
+  AnalyzerPacket,
+  FilteredRingBuffer,
+  ProtocolType,
+  ReadOnlyRingBufferView,
+} from "../../sdk";
 import {
   AnalyzerPlugin,
   AnalyzerPluginFactory,
   AnalyzerPluginFactoryCreationSettingsProp,
   AnalyzerPluginViewProps,
 } from "../../sdk/AnalyzerPlugin";
-import { useState } from "preact/hooks";
+import { useRef, useState } from "preact/hooks";
 import { ScrollTable } from "../components/ScrollTable";
 import { ColumnInfo } from "../components/scrollTable/types";
+import { FilterBar } from "../components/FilterBar";
+import {
+  FilterEngine,
+  FilterModel,
+  ParseError,
+} from "../../sdk/filter/FilterModel";
+import { RawTermFactory } from "./RawTermFactory";
+import { Signal } from "../../sdk/Signal";
 
+class RawFilterModel implements FilterModel<AnalyzerPacket> {
+  private ast: FilterEngine<AnalyzerPacket>;
+  filterTerms: { readonly name: string; readonly kind: string }[] = [
+    { name: "idx", kind: "column" },
+    { name: "time", kind: "column" },
+    { name: "channel", kind: "column" },
+    { name: "protocol", kind: "column" },
+    { name: "payload", kind: "column" },
+  ];
+  setFilter(filterExpression: string): ParseError | null {
+    console.log("Set Filter", filterExpression);
+    let s = this.ast.parse(filterExpression);
+    this.filterChangedSource.trigger();
+    if (s.ok === true) {
+      return null;
+    } else {
+      return s.error;
+    }
+  }
+  isMatching(value: AnalyzerPacket): boolean {
+    return this.ast.isMatching(value);
+  }
+  private readonly filterChangedSource = Signal.create<void>();
+
+  public get onFilterChanged(): Signal<void> {
+    return this.filterChangedSource.signal;
+  }
+
+  constructor() {
+    this.ast = new FilterEngine<AnalyzerPacket>(RawTermFactory);
+    //this.ast.parse("(channel:1 OR channel:2) direction:rx");
+  }
+}
 export class RawPlugin implements AnalyzerPlugin {
   private readonly allColumns: ColumnInfo<AnalyzerPacket>[] = [
     {
@@ -55,6 +101,8 @@ export class RawPlugin implements AnalyzerPlugin {
     },
   ];
 
+  private filterModel: RawFilterModel;
+  private filteredBuffer: FilteredRingBuffer<AnalyzerPacket>;
   private uint8ArrayToHex(bytes: Uint8Array) {
     return Array.from(bytes)
       .map((b) => b.toString(16).padStart(2, "0").toUpperCase())
@@ -68,15 +116,24 @@ export class RawPlugin implements AnalyzerPlugin {
 
   View = ({ runtime, packetVersion }: AnalyzerPluginViewProps) => {
     const [selectedFrameId, setSelectedFrameId] = useState(null);
+    if (this.filteredBuffer.source == null) {
+      this.filteredBuffer.source = runtime.packets;
+    }
     return (
-      <ScrollTable
-        allColumns={this.allColumns}
-        version={packetVersion}
-        getCount={() => runtime.packets.count}
-        getItem={(idx: number) => runtime.packets.get(idx)}
-        selectedFrameId={selectedFrameId}
-        onSelectFrame={setSelectedFrameId}
-      />
+      <div className="plugin-table-layout">
+        <FilterBar model={this.filterModel} />
+
+        <div className="plugin-table-content">
+          <ScrollTable
+            allColumns={this.allColumns}
+            version={packetVersion}
+            getCount={() => this.filteredBuffer.count}
+            getItem={(idx: number) => this.filteredBuffer.get(idx)}
+            selectedFrameId={selectedFrameId}
+            onSelectFrame={setSelectedFrameId}
+          />
+        </div>
+      </div>
     );
   };
 
@@ -85,12 +142,16 @@ export class RawPlugin implements AnalyzerPlugin {
   }
   onPacket(packet: AnalyzerPacket): void {
     //  console.log("Plugin: packet arrived");
+    this.filteredBuffer.push(packet);
   }
 
   constructor(
     public id: string,
     public friendlyName: string,
-  ) {}
+  ) {
+    this.filterModel = new RawFilterModel();
+    this.filteredBuffer = new FilteredRingBuffer(10000, this.filterModel);
+  }
 }
 
 export const RawPluginFactory: AnalyzerPluginFactory = {

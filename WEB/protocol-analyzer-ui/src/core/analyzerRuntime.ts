@@ -1,4 +1,9 @@
-import { RingBuffer, AnalyzerPacket, MutableRingBuffer } from "../sdk";
+import {
+  RingBuffer,
+  AnalyzerPacket,
+  MutableRingBuffer,
+  ReadOnlyRingBufferView,
+} from "../sdk";
 import { AnalyzerHost } from "../sdk/AnalyzerHost";
 import { AnalyzerPlugin } from "../sdk/AnalyzerPlugin";
 import { PluginRepository } from "./plugins/PluginRepository";
@@ -21,7 +26,7 @@ export function createAnalyzerHost(
   requestRender: () => void,
 ): AnalyzerHost {
   return {
-    packets: runtime.packets,
+    packets: new ReadOnlyRingBufferView(runtime.packets),
     requestRender,
   };
 }

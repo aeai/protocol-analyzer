@@ -1,0 +1,323 @@
+import { describe, expect, it } from "vitest";
+import {
+  createHexNumericLiteral,
+  createLiteral,
+  createNumericLiteral,
+  createValueExpression,
+  getHexDigitValue,
+  parseLiteralAddress,
+  parseValueExpression,
+  tokenizeLiteral,
+} from "../../../src/sdk/filter/valueExpression";
+import {
+  StringToken,
+  ValueLiteralAddressEverything,
+} from "../../../src/sdk/filter/types";
+
+const everywhere = ValueLiteralAddressEverything;
+
+function tok(value: string, position = 0): StringToken {
+  return { value, position };
+}
+
+describe("parseLiteralAddress", () => {
+  it("parses a single index", () => {
+    expect(parseLiteralAddress("[0]", 0)).toEqual({
+      ok: true,
+      value: { address: [0] },
+    });
+  });
+
+  it("parses a colon-separated range", () => {
+    expect(parseLiteralAddress("[0:1:2]", 0)).toEqual({
+      ok: true,
+      value: { address: [0, 1, 2] },
+    });
+  });
+
+  it("parses multi-digit indices", () => {
+    expect(parseLiteralAddress("[12:34]", 0)).toEqual({
+      ok: true,
+      value: { address: [12, 34] },
+    });
+  });
+
+  it("rejects a string without brackets", () => {
+    const res = parseLiteralAddress("0]", 0);
+    expect(res.ok).toBe(false);
+    if (res.ok === false) expect(res.error.message).toBe("Invalid address format.");
+  });
+
+  it("rejects a missing leading number", () => {
+    const res = parseLiteralAddress("[:1]", 0);
+    expect(res.ok).toBe(false);
+    if (res.ok === false) {
+      expect(res.error.message).toBe("Missing number in address.");
+      expect(res.error.position).toBe(1);
+    }
+  });
+
+  it("rejects a missing trailing number", () => {
+    const res = parseLiteralAddress("[0:]", 0);
+    expect(res.ok).toBe(false);
+    if (res.ok === false)
+      expect(res.error.message).toBe("Missing trailing number in address.");
+  });
+
+  it("rejects an invalid character", () => {
+    const res = parseLiteralAddress("[0a]", 0);
+    expect(res.ok).toBe(false);
+    if (res.ok === false) {
+      expect(res.error.message).toBe("Invalid character in address: a");
+      expect(res.error.position).toBe(2);
+    }
+  });
+});
+
+describe("tokenizeLiteral", () => {
+  it("returns the whole value with the Everything address when unaddressed", () => {
+    const res = tokenizeLiteral(tok("55"));
+    expect(res.address).toBe(everywhere);
+    expect(res.token).toEqual({ value: "55", position: 0 });
+  });
+
+  it("splits an address prefix from the value", () => {
+    const res = tokenizeLiteral(tok("[1]55"));
+    expect(res.address).toEqual({ address: [1] });
+    expect(res.token).toEqual({ value: "55", position: 3 });
+  });
+
+  it("leaves a null token for an address-only literal", () => {
+    const res = tokenizeLiteral(tok("[0:1]"));
+    expect(res.address).toEqual({ address: [0, 1] });
+    expect(res.token).toBeNull();
+  });
+
+  it("returns a null token and Everything address for empty input", () => {
+    const res = tokenizeLiteral(tok(""));
+    expect(res.address).toBe(everywhere);
+    expect(res.token).toBeNull();
+  });
+});
+
+describe("getHexDigitValue", () => {
+  it("maps decimal digits", () => {
+    expect(getHexDigitValue("0")).toBe(0);
+    expect(getHexDigitValue("9")).toBe(9);
+  });
+
+  it("maps lower- and upper-case hex letters", () => {
+    expect(getHexDigitValue("a")).toBe(10);
+    expect(getHexDigitValue("f")).toBe(15);
+    expect(getHexDigitValue("A")).toBe(10);
+    expect(getHexDigitValue("F")).toBe(15);
+  });
+
+  it("returns null for non-hex characters", () => {
+    expect(getHexDigitValue("g")).toBeNull();
+    expect(getHexDigitValue(":")).toBeNull();
+  });
+});
+
+describe("createNumericLiteral", () => {
+  it("parses a binary number", () => {
+    const res = createNumericLiteral(tok("b1010"), everywhere);
+    expect(res.ok).toBe(true);
+    if (res.ok && res.value.type === "number")
+      expect(res.value.value).toBe(0b1010);
+  });
+
+  it("parses a hex number", () => {
+    const res = createNumericLiteral(tok("hff"), everywhere);
+    expect(res.ok).toBe(true);
+    if (res.ok && res.value.type === "number")
+      expect(res.value.value).toBe(0xff);
+  });
+
+  it("rejects an empty binary number", () => {
+    const res = createNumericLiteral(tok("b"), everywhere);
+    expect(res.ok).toBe(false);
+    if (res.ok === false) expect(res.error.message).toBe("Binary number is empty");
+  });
+
+  it("rejects an invalid binary digit", () => {
+    const res = createNumericLiteral(tok("b12"), everywhere);
+    expect(res.ok).toBe(false);
+    if (res.ok === false) {
+      expect(res.error.message).toBe("Binary number contains invalid value: 2");
+      expect(res.error.position).toBe(1);
+    }
+  });
+
+  it("rejects an empty hex number", () => {
+    const res = createNumericLiteral(tok("h"), everywhere);
+    expect(res.ok).toBe(false);
+    if (res.ok === false) expect(res.error.message).toBe("Hexadecimal number is empty");
+  });
+
+  it("rejects an invalid hex digit", () => {
+    const res = createNumericLiteral(tok("h1g"), everywhere);
+    expect(res.ok).toBe(false);
+    if (res.ok === false)
+      expect(res.error.message).toBe(
+        "Hexadecimal number contains invalid value: g",
+      );
+  });
+
+  it("rejects an invalid decimal digit", () => {
+    const res = createNumericLiteral(tok("1a"), everywhere);
+    expect(res.ok).toBe(false);
+    if (res.ok === false)
+      expect(res.error.message).toBe("Decimal number contains invalid value: a");
+  });
+
+  it("rejects an empty decimal number", () => {
+    const res = createNumericLiteral(tok(""), everywhere);
+    expect(res.ok).toBe(false);
+    if (res.ok === false) expect(res.error.message).toBe("Decimal number is empty");
+  });
+});
+
+describe("createHexNumericLiteral bit patterns", () => {
+  it("builds a masked byte for a hex wildcard nibble", () => {
+    const res = createHexNumericLiteral("a?", 0, everywhere);
+    expect(res.ok).toBe(true);
+    if (res.ok && res.value.type === "bitPattern") {
+      expect(Array.from(res.value.pattern.values)).toEqual([0xa0]);
+      expect(Array.from(res.value.pattern.masks)).toEqual([0xf0]);
+    }
+  });
+});
+
+describe("createLiteral", () => {
+  it("parses a quoted string", () => {
+    const res = createLiteral(tok('"hi"'));
+    expect(res.ok).toBe(true);
+    if (res.ok && res.value.type === "string")
+      expect(res.value.value).toBe("hi");
+  });
+
+  it("rejects a string with no closing quote", () => {
+    const res = createLiteral(tok('"hi'));
+    expect(res.ok).toBe(false);
+    if (res.ok === false) expect(res.error.message).toBe("Missing closing quote");
+  });
+
+  it("falls through to a numeric literal", () => {
+    const res = createLiteral(tok("h10"));
+    expect(res.ok).toBe(true);
+    if (res.ok && res.value.type === "number")
+      expect(res.value.value).toBe(0x10);
+  });
+});
+
+describe("parseValueExpression", () => {
+  it("builds an OR tree", () => {
+    const res = parseValueExpression(tok("(b1 OR b10)"));
+    expect(res.ok).toBe(true);
+    if (res.ok && res.value.type === "or") {
+      expect(res.value.children).toHaveLength(2);
+      expect(res.value.children.map((c) => c.type)).toEqual([
+        "number",
+        "number",
+      ]);
+    }
+  });
+
+  it("builds an AND tree", () => {
+    const res = parseValueExpression(tok("(b1 AND b10)"));
+    expect(res.ok).toBe(true);
+    if (res.ok) expect(res.value.type).toBe("and");
+  });
+
+  it("treats whitespace separation as AND", () => {
+    const res = parseValueExpression(tok("(b1 b10)"));
+    expect(res.ok).toBe(true);
+    if (res.ok) expect(res.value.type).toBe("and");
+  });
+
+  it("reports a missing closing parenthesis", () => {
+    const res = parseValueExpression(tok("(b1"));
+    expect(res.ok).toBe(false);
+    if (res.ok === false) expect(res.error.message).toBe("Missing closing parenthes");
+  });
+});
+
+describe("createValueExpression", () => {
+  it("maps operators to node types", () => {
+    expect(createValueExpression("and", []).type).toBe("and");
+    expect(createValueExpression("or", []).type).toBe("or");
+    expect(createValueExpression("", []).type).toBe("and");
+  });
+});
+
+describe("bug-fix regressions", () => {
+  it("parses a decimal number to its true value", () => {
+    const res = createNumericLiteral(tok("123"), everywhere);
+    expect(res.ok).toBe(true);
+    if (res.ok && res.value.type === "number")
+      expect(res.value.value).toBe(123);
+  });
+
+  it("accumulates binary byte values correctly for bit patterns", () => {
+    const res = createNumericLiteral(tok("b1?100000"), everywhere);
+    expect(res.ok).toBe(true);
+    if (res.ok && res.value.type === "bitPattern") {
+      expect(Array.from(res.value.pattern.values)).toEqual([0xa0]);
+      expect(Array.from(res.value.pattern.masks)).toEqual([0xbf]);
+    }
+  });
+
+  it("slices an addressed quoted string correctly", () => {
+    const res = createLiteral(tok('[1]"hi"'));
+    expect(res.ok).toBe(true);
+    if (res.ok && res.value.type === "string") {
+      expect(res.value.value).toBe("hi");
+      expect(res.value.address).toEqual({ address: [1] });
+    }
+  });
+
+  it("rejects an address-only literal without crashing", () => {
+    const res = createLiteral(tok("[0:1]"));
+    expect(res.ok).toBe(false);
+    if (res.ok === false) expect(res.error.message).toBe("Missing value");
+  });
+
+  it("anchors a sub-byte binary bit pattern at the most significant bits", () => {
+    const res = createNumericLiteral(tok("b1?1"), everywhere);
+    expect(res.ok).toBe(true);
+    if (res.ok && res.value.type === "bitPattern") {
+      expect(Array.from(res.value.pattern.values)).toEqual([0b10100000]);
+      expect(Array.from(res.value.pattern.masks)).toEqual([0b10100000]);
+    }
+  });
+
+  it("anchors a trailing hex nibble at the high nibble", () => {
+    const res = createNumericLiteral(tok("hA?C"), everywhere);
+    expect(res.ok).toBe(true);
+    if (res.ok && res.value.type === "bitPattern") {
+      expect(Array.from(res.value.pattern.values)).toEqual([0xa0, 0xc0]);
+      expect(Array.from(res.value.pattern.masks)).toEqual([0xf0, 0xf0]);
+    }
+  });
+
+  it("reads h0?7 as 0x0? then 0x7? (MSB-first nibble fill)", () => {
+    const res = createNumericLiteral(tok("h0?7"), everywhere);
+    expect(res.ok).toBe(true);
+    if (res.ok && res.value.type === "bitPattern") {
+      expect(Array.from(res.value.pattern.values)).toEqual([0x00, 0x70]);
+      expect(Array.from(res.value.pattern.masks)).toEqual([0xf0, 0xf0]);
+    }
+  });
+
+  it("rejects a decimal wildcard", () => {
+    const res = createNumericLiteral(tok("1?"), everywhere);
+    expect(res.ok).toBe(false);
+    if (res.ok === false) {
+      expect(res.error.message).toBe(
+        "Decimal wildcards are not supported; use binary or hex",
+      );
+      expect(res.error.position).toBe(1);
+    }
+  });
+});

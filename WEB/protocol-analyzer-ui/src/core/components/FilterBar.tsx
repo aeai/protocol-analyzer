@@ -1,0 +1,92 @@
+import { useRef, useState } from "preact/hooks";
+import { FilterSuggestion } from "./FilterSuggestion";
+import { FilterModel, ParseError } from "../../sdk/filter/FilterModel";
+
+type FilterBarProps<T> = {
+  model: FilterModel<T>;
+};
+
+export function FilterBar<T>({ model }: FilterBarProps<T>) {
+  const [filterText, setFilterText] = useState("");
+  const [filterError, setFilterError] = useState<ParseError | null>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  function getCurrentToken(text: string, cursor: number): string {
+    const left = text.slice(0, cursor);
+    const parts = left.split(/\s+/);
+    return parts[parts.length - 1] ?? "";
+  }
+  function fuzzyMatch(text: string, filter: string) {
+    const a = text.toLowerCase();
+    const b = filter.toLowerCase();
+    let bi: number = 0;
+    for (let index = 0; index < a.length; index++) {
+      if (a[index] === b[bi]) {
+        bi++;
+        if (bi === b.length) {
+          return true;
+        }
+      } else if (index + b.length - bi >= a.length) {
+        return false;
+      }
+    }
+    return false;
+  }
+  const filterToken = getCurrentToken(
+    filterText,
+    inputRef.current?.selectionStart,
+  );
+  function getSuggestions(filterToken: string) {
+    if (filterToken.includes(":") || filterToken.trim() === "") {
+      return [];
+    }
+
+    return model.filterTerms.filter((t) => fuzzyMatch(t.name, filterToken));
+  }
+  const suggestions = getSuggestions(filterToken);
+  function applyFilter() {
+    let res = model.setFilter(filterText);
+    setFilterError(res);
+  }
+  return (
+    <div className="filter-bar">
+      <input
+        ref={inputRef}
+        className={`filter-input mono ${filterError ? "error" : ""}`}
+        value={filterText}
+        onInput={(e) => setFilterText(e.currentTarget.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") {
+            applyFilter();
+            e.currentTarget.blur();
+          }
+        }}
+        onBlur={applyFilter}
+        placeholder='Filter, e.g. protocol:uart and text:"OK"'
+      />
+      {filterError && (
+        <div className="filter-error">
+          {filterError.message} (at position {filterError.position})
+        </div>
+      )}
+      {suggestions.length > 0 && (
+        <div className="filter-suggestions">
+          {suggestions.map((s) => (
+            <button
+              key={s.name}
+              className="filter-suggestion"
+              onMouseDown={(e) => {
+                e.preventDefault();
+                //applySuggestion(s.value);
+              }}
+            >
+              <span className="filter-suggestion-name">
+                <FilterSuggestion text={s.name} filter={filterToken} />
+              </span>
+              <span className="filter-suggestion-kind">{s.kind}</span>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

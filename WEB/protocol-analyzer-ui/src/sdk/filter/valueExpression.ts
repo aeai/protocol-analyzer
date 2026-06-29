@@ -1,0 +1,494 @@
+import {
+  LiteralParseResult,
+  ParseResult,
+  StringToken,
+  ValueExpression,
+  ValueLiteralAddress,
+  ValueLiteralAddressEverything,
+} from "./types";
+import { tokenize } from "./tokenizer";
+
+export function parseLiteralAddress(
+  text: string,
+  pos: number,
+): ParseResult<ValueLiteralAddress> {
+  if (text.length < 3 || text[0] !== "[" || text[text.length - 1] !== "]") {
+    return {
+      ok: false,
+      error: {
+        message: "Invalid address format.",
+        position: pos,
+      },
+    };
+  }
+
+  const values: number[] = [];
+  let current = 0;
+  let hasDigit = false;
+
+  for (let index = 1; index < text.length - 1; index++) {
+    const ch = text[index];
+
+    if (ch >= "0" && ch <= "9") {
+      current = current * 10 + (ch.charCodeAt(0) - "0".charCodeAt(0));
+      hasDigit = true;
+      continue;
+    }
+
+    if (ch === ":") {
+      if (!hasDigit) {
+        return {
+          ok: false,
+          error: {
+            message: "Missing number in address.",
+            position: pos + index,
+          },
+        };
+      }
+
+      values.push(current);
+      current = 0;
+      hasDigit = false;
+      continue;
+    }
+
+    return {
+      ok: false,
+      error: {
+        message: "Invalid character in address: " + ch,
+        position: pos + index,
+      },
+    };
+  }
+
+  if (!hasDigit) {
+    return {
+      ok: false,
+      error: {
+        message: "Missing trailing number in address.",
+        position: pos + text.length - 1,
+      },
+    };
+  }
+
+  values.push(current);
+
+  return {
+    ok: true,
+    value: { address: values },
+  };
+}
+
+export function tokenizeLiteral(text: StringToken): LiteralParseResult {
+  const result: LiteralParseResult = {
+    address: ValueLiteralAddressEverything,
+    token: null,
+  };
+
+  if (text.value.length == 0) {
+    return result;
+  }
+  let current = "";
+  let inAddress = text.value[0] == "[";
+  let escape = false;
+  let pos = text.position;
+  let startPos = pos;
+  for (const ch of text.value) {
+    if (escape) {
+      current += ch;
+      escape = false;
+    } else {
+      switch (ch) {
+        case "\\":
+          escape = true;
+          break;
+        case "]":
+          if (inAddress) {
+            inAddress = false;
+            current += ch;
+            if (current.length > 0) {
+              let res = parseLiteralAddress(current, startPos);
+              if (res.ok) {
+                result.address = res.value;
+              }
+              current = "";
+              startPos = pos + 1;
+            }
+          } else {
+            current += ch;
+          }
+          break;
+
+        default:
+          current += ch;
+      }
+    }
+    pos++;
+  }
+  if (current.length > 0) {
+    if (inAddress) {
+      let res = parseLiteralAddress(current, 0);
+      if (res.ok) {
+        result.address = res.value;
+      }
+    } else {
+      result.token = { value: current, position: startPos };
+    }
+  }
+
+  return result;
+}
+
+export function parseValueExpression(
+  token: StringToken,
+): ParseResult<ValueExpression> {
+  if (token.value[0] === "(") {
+    if (token.value[token.value.length - 1] != ")") {
+      return {
+        ok: false,
+        error: {
+          message: "Missing closing parenthes",
+          position: token.position + token.value.length,
+        },
+      };
+    }
+    let tokens: StringToken[] = tokenize(
+      token.value.substring(1, token.value.length - 1),
+      " ",
+      token.position + 1,
+    );
+    const partial: ValueExpression[] = [];
+    let operator: string = "";
+    for (let index = 0; index < tokens.length; index++) {
+      const lctoken = tokens[index].value.toLowerCase();
+
+      if (lctoken === "and" || lctoken === "or") {
+        if (partial.length != 0 && operator != "" && operator != lctoken) {
+          let exp = createValueExpression(operator, partial);
+          partial.length = 0;
+          partial.push(exp);
+        }
+        operator = lctoken;
+      } else {
+        let ls = parseValueExpression(tokens[index]);
+        if (ls.ok === false) {
+          return ls;
+        }
+        partial.push(ls.value);
+      }
+    }
+    return {
+      ok: true,
+      value: createValueExpression(operator, partial),
+    };
+  } else {
+    let res = createLiteral(token);
+    if (res.ok === false) {
+      return res;
+    } else {
+      return {
+        ok: true,
+        value: res.value,
+      };
+    }
+  }
+}
+
+export function createNumericLiteral(
+  token: StringToken,
+  addr: ValueLiteralAddress,
+): ParseResult<ValueExpression> {
+  let val = token.value.toLowerCase().trim();
+
+  if (val[0] === "b") {
+    return createBinaryNumericLiteral(val.substring(1), token.position, addr);
+  } else if (val[0] === "h") {
+    return createHexNumericLiteral(val.substring(1), token.position, addr);
+  } else {
+    return createDecimalNumericLiteral(val, token.position, addr);
+  }
+}
+
+export function createBinaryNumericLiteral(
+  val: string,
+  pos: number,
+  addr: ValueLiteralAddress,
+): ParseResult<ValueExpression> {
+  if (val.length === 0) {
+    return {
+      ok: false,
+      error: {
+        message: "Binary number is empty",
+        position: pos,
+      },
+    };
+  }
+  let isMask = false;
+  let value: number = 0;
+  let byteValue: number = 0;
+  let mask: number = 0;
+  const values: number[] = [];
+  const masks: number[] = [];
+  for (let index = 0; index < val.length; index++) {
+    switch (val[index]) {
+      case "0":
+        value <<= 1;
+        byteValue <<= 1;
+        mask = (mask << 1) | 1;
+        break;
+      case "1":
+        value = (value << 1) | 1;
+        byteValue = (byteValue << 1) | 1;
+        mask = (mask << 1) | 1;
+        break;
+      case "?":
+        value <<= 1;
+        mask <<= 1;
+        byteValue <<= 1;
+        isMask = true;
+        break;
+      default:
+        return {
+          ok: false,
+          error: {
+            message: "Binary number contains invalid value: " + val[index],
+            position: pos + index,
+          },
+        };
+    }
+    if ((index + 1) % 8 === 0) {
+      values.push(byteValue);
+      masks.push(mask);
+      mask = 0;
+      byteValue = 0;
+    }
+  }
+  const binaryRemainder = val.length % 8;
+  if (binaryRemainder !== 0) {
+    const shift = 8 - binaryRemainder;
+    values.push(byteValue << shift);
+    masks.push(mask << shift);
+  }
+  if (isMask) {
+    return {
+      ok: true,
+      value: {
+        type: "bitPattern",
+        pattern: {
+          values: new Uint8Array(values),
+          masks: new Uint8Array(masks),
+        },
+        address: addr,
+        raw: val,
+      },
+    };
+  } else {
+    return {
+      ok: true,
+      value: {
+        type: "number",
+        value: value,
+        address: addr,
+        raw: val,
+      },
+    };
+  }
+}
+
+export function createHexNumericLiteral(
+  val: string,
+  pos: number,
+  addr: ValueLiteralAddress,
+): ParseResult<ValueExpression> {
+  let isMask = false;
+
+  if (val.length === 0) {
+    return {
+      ok: false,
+      error: {
+        message: "Hexadecimal number is empty",
+        position: pos,
+      },
+    };
+  }
+  let byteValue: number = 0;
+  let value = 0;
+  let mask = 0;
+  const values: number[] = [];
+  const masks: number[] = [];
+  for (let index = 0; index < val.length; index++) {
+    const ch = val[index];
+    const digit = getHexDigitValue(ch);
+
+    if (digit === null) {
+      if (ch === "?") {
+        value = (value << 4) | 0;
+        mask = (mask << 4) | 0;
+        byteValue = (byteValue << 4) | 0;
+        isMask = true;
+      } else {
+        return {
+          ok: false,
+          error: {
+            message: "Hexadecimal number contains invalid value: " + ch,
+            position: pos + index,
+          },
+        };
+      }
+    } else {
+      byteValue = (byteValue << 4) | digit;
+      value = (value << 4) | digit;
+      mask = (mask << 4) | 0xf;
+    }
+    if ((index + 1) % 2 === 0) {
+      values.push(byteValue);
+      masks.push(mask);
+      mask = 0;
+      byteValue = 0;
+    }
+  }
+  if (val.length % 2 !== 0) {
+    values.push(byteValue << 4);
+    masks.push(mask << 4);
+  }
+
+  if (isMask) {
+    return {
+      ok: true,
+      value: {
+        type: "bitPattern",
+        pattern: {
+          values: new Uint8Array(values),
+          masks: new Uint8Array(masks),
+        },
+        address: addr,
+        raw: val,
+      },
+    };
+  } else {
+    return {
+      ok: true,
+      value: {
+        type: "number",
+        value: value,
+        address: addr,
+        raw: val,
+      },
+    };
+  }
+}
+
+export function getHexDigitValue(ch: string): number | null {
+  if (ch >= "0" && ch <= "9") {
+    return ch.charCodeAt(0) - "0".charCodeAt(0);
+  }
+
+  const lower = ch.toLowerCase();
+
+  if (lower >= "a" && lower <= "f") {
+    return lower.charCodeAt(0) - "a".charCodeAt(0) + 10;
+  }
+
+  return null;
+}
+
+export function createDecimalNumericLiteral(
+  val: string,
+  pos: number,
+  addr: ValueLiteralAddress,
+): ParseResult<ValueExpression> {
+  if (val.length === 0) {
+    return {
+      ok: false,
+      error: {
+        message: "Decimal number is empty",
+        position: pos,
+      },
+    };
+  }
+
+  let value = 0;
+  for (let index = 0; index < val.length; index++) {
+    const ch = val[index];
+
+    if (ch === "?") {
+      return {
+        ok: false,
+        error: {
+          message: "Decimal wildcards are not supported; use binary or hex",
+          position: pos + index,
+        },
+      };
+    } else if (ch < "0" || ch > "9") {
+      return {
+        ok: false,
+        error: {
+          message: "Decimal number contains invalid value: " + ch,
+          position: pos + index,
+        },
+      };
+    } else {
+      value = value * 10 + (ch.charCodeAt(0) - "0".charCodeAt(0));
+    }
+  }
+
+  return {
+    ok: true,
+    value: {
+      type: "number",
+      value: value,
+      address: addr,
+      raw: val,
+    },
+  };
+}
+
+export function createLiteral(token: StringToken): ParseResult<ValueExpression> {
+  let lpr: LiteralParseResult = tokenizeLiteral(token);
+  if (lpr.token === null) {
+    return {
+      ok: false,
+      error: {
+        message: "Missing value",
+        position: token.position,
+      },
+    };
+  }
+  let val = lpr.token.value.trim();
+  if (val[0] == '"') {
+    if (val[val.length - 1] != '"') {
+      return {
+        ok: false,
+        error: {
+          message: "Missing closing quote",
+          position: token.position + token.value.length,
+        },
+      };
+    }
+    return {
+      ok: true,
+      value: {
+        type: "string",
+        value: val.substring(1, val.length - 1),
+        address: lpr.address,
+      },
+    };
+  }
+  return createNumericLiteral(lpr.token, lpr.address);
+}
+
+export function createValueExpression(
+  operator: string,
+  params: ValueExpression[],
+): ValueExpression {
+  switch (operator) {
+    case "and":
+      return { type: "and", children: [...params] };
+    case "":
+      return { type: "and", children: [...params] };
+    case "or":
+      return { type: "or", children: [...params] };
+    default:
+      throw new Error("Unknown value operator: " + operator);
+  }
+}
