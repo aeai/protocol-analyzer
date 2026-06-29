@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  compare,
   FilterEngine,
   StringToken,
   TermFactory,
@@ -19,7 +20,8 @@ const rowTermFactory: TermFactory<Row> = {
       case "channel":
         if (parameter.type === "number") {
           const v = parameter.value;
-          return (itm: Row) => itm.channel === v;
+          const cmp = parameter.comparison;
+          return (itm: Row) => compare(itm.channel, cmp, v);
         }
         break;
       case "protocol":
@@ -31,10 +33,11 @@ const rowTermFactory: TermFactory<Row> = {
       case "payload":
         if (parameter.type === "number") {
           const v = parameter.value;
+          const cmp = parameter.comparison;
           const addr = parameter.address;
           const idx =
             addr === ValueLiteralAddressEverything ? 0 : addr.address[0];
-          return (itm: Row) => itm.payload[idx] === v;
+          return (itm: Row) => compare(itm.payload[idx], cmp, v);
         }
         if (parameter.type === "bitPattern") {
           const pat = parameter.pattern;
@@ -212,5 +215,23 @@ describe("FilterEngine (black-box)", () => {
     expect(
       engine.isMatching({ channel: 2, protocol: "I2C", payload: [] }),
     ).toBe(false); // channel 2 but not UART, and not channel 1
+  });
+
+  it("filters with a comparison operator", () => {
+    const engine = makeEngine();
+    engine.parse("channel:>h1");
+
+    expect(engine.isMatching(rows.uart1)).toBe(false); // channel 1
+    expect(engine.isMatching(rows.uart2)).toBe(true); // channel 2
+  });
+
+  it("supports a range via composed comparisons", () => {
+    const engine = makeEngine();
+    // payload[0] in [0x10, 0x60]
+    engine.parse("payload:(>=h10 and <=h60)");
+
+    expect(engine.isMatching(rows.uart1)).toBe(true); // 0x55
+    expect(engine.isMatching(rows.i2c1)).toBe(false); // 0x0f below range
+    expect(engine.isMatching(rows.uart2)).toBe(false); // 0xaa above range
   });
 });

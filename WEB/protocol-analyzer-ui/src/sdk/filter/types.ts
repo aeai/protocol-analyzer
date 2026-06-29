@@ -38,13 +38,22 @@ export type BytePattern = {
   values: Uint8Array;
   masks: Uint8Array;
 };
+
+export type ComparisonOp = "eq" | "gt" | "lt" | "gte" | "lte";
+
 export type ValueLeaf =
   | {
       type: "string";
       value: string;
       address: ValueLiteralAddress;
     }
-  | { type: "number"; value: number; raw: string; address: ValueLiteralAddress }
+  | {
+      type: "number";
+      value: number;
+      raw: string;
+      address: ValueLiteralAddress;
+      comparison: ComparisonOp;
+    }
   | {
       type: "bitPattern";
       pattern: BytePattern;

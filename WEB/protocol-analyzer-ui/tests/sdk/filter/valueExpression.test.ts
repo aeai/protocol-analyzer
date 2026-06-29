@@ -209,6 +209,71 @@ describe("createLiteral", () => {
     if (res.ok && res.value.type === "number")
       expect(res.value.value).toBe(0x10);
   });
+
+  it("defaults the comparison to eq when no operator", () => {
+    const res = createLiteral(tok("h10"));
+    if (res.ok && res.value.type === "number")
+      expect(res.value.comparison).toBe("eq");
+  });
+});
+
+describe("createLiteral comparison operators", () => {
+  const cases: [string, string, number][] = [
+    [">2", "gt", 2],
+    ["<2", "lt", 2],
+    [">=h80", "gte", 0x80],
+    ["<=h80", "lte", 0x80],
+  ];
+
+  for (const [input, op, value] of cases) {
+    it(`parses '${input}' as ${op} ${value}`, () => {
+      const res = createLiteral(tok(input));
+      expect(res.ok).toBe(true);
+      if (res.ok && res.value.type === "number") {
+        expect(res.value.comparison).toBe(op);
+        expect(res.value.value).toBe(value);
+      } else {
+        throw new Error("expected a number leaf");
+      }
+    });
+  }
+
+  it("keeps the address alongside the operator", () => {
+    const res = createLiteral(tok("[1]>=h80"));
+    expect(res.ok).toBe(true);
+    if (res.ok && res.value.type === "number") {
+      expect(res.value.address).toEqual({ address: [1] });
+      expect(res.value.comparison).toBe("gte");
+      expect(res.value.value).toBe(0x80);
+    } else {
+      throw new Error("expected a number leaf");
+    }
+  });
+
+  it("rejects a comparison on a bit pattern", () => {
+    const res = createLiteral(tok(">h1?"));
+    expect(res.ok).toBe(false);
+    if (res.ok === false)
+      expect(res.error.message).toBe(
+        "Comparison operators require a numeric value",
+      );
+  });
+
+  it("rejects a comparison on a string", () => {
+    const res = createLiteral(tok('>"abc"'));
+    expect(res.ok).toBe(false);
+    if (res.ok === false)
+      expect(res.error.message).toBe(
+        "Comparison operators require a numeric value",
+      );
+  });
+
+  it("rejects a comparison with no value", () => {
+    const res = createLiteral(tok(">"));
+    expect(res.ok).toBe(false);
+    if (res.ok === false)
+      expect(res.error.message).toBe("Decimal number is empty");
+  });
 });
 
 describe("parseValueExpression", () => {

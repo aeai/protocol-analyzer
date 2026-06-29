@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { RawTermFactory } from "../../src/core/plugins/RawTermFactory";
 import { AnalyzerPacket, ProtocolType } from "../../src/sdk";
 import {
+  ComparisonOp,
   StringToken,
   ValueExpression,
   ValueLiteralAddress,
@@ -15,15 +16,19 @@ function cat(value: string): StringToken {
 function numberExpr(
   value: number,
   address: ValueLiteralAddress = ValueLiteralAddressEverything,
+  comparison: ComparisonOp = "eq",
 ): ValueExpression {
-  return { type: "number", value, raw: String(value), address };
+  return { type: "number", value, raw: String(value), address, comparison };
 }
 
-function packet(payload: number[]): AnalyzerPacket {
+function packet(
+  payload: number[],
+  fields: Partial<Pick<AnalyzerPacket, "idx" | "time" | "channel">> = {},
+): AnalyzerPacket {
   return {
-    idx: 0n,
-    time: 0n,
-    channel: 0,
+    idx: fields.idx ?? 0n,
+    time: fields.time ?? 0n,
+    channel: fields.channel ?? 0,
     protocol: ProtocolType.RAW,
     payload: new Uint8Array(payload),
   };
@@ -82,5 +87,70 @@ describe("RawTermFactory multi-byte number payload", () => {
 
     expect(pred(packet([0x00, 0x00, 0x00, 0x7c]))).toBe(true);
     expect(pred(packet([0x7c, 0x00, 0x00, 0x00]))).toBe(false);
+  });
+});
+
+describe("RawTermFactory comparison operators", () => {
+  const ch = (n: number) => packet([], { channel: n });
+
+  it("channel:>2 matches channels greater than 2", () => {
+    const pred = RawTermFactory.createTerm(
+      cat("channel"),
+      numberExpr(2, ValueLiteralAddressEverything, "gt"),
+    );
+    expect(pred(ch(3))).toBe(true);
+    expect(pred(ch(2))).toBe(false);
+    expect(pred(ch(1))).toBe(false);
+  });
+
+  it("channel:<=2 matches channels up to 2", () => {
+    const pred = RawTermFactory.createTerm(
+      cat("channel"),
+      numberExpr(2, ValueLiteralAddressEverything, "lte"),
+    );
+    expect(pred(ch(1))).toBe(true);
+    expect(pred(ch(2))).toBe(true);
+    expect(pred(ch(3))).toBe(false);
+  });
+
+  it("compares a payload byte", () => {
+    const pred = RawTermFactory.createTerm(
+      cat("payload"),
+      numberExpr(0x80, { address: [0] }, "gte"),
+    );
+    expect(pred(packet([0x80, 0, 0, 0]))).toBe(true);
+    expect(pred(packet([0xff, 0, 0, 0]))).toBe(true);
+    expect(pred(packet([0x7f, 0, 0, 0]))).toBe(false);
+  });
+
+  it("compares a multi-byte payload value big-endian", () => {
+    const pred = RawTermFactory.createTerm(
+      cat("payload"),
+      numberExpr(0x0100, { address: [0, 1] }, "gt"),
+    );
+    // bytes [0:1] big-endian: 0x0101 > 0x0100 true, 0x0100 not > itself
+    expect(pred(packet([0x01, 0x01, 0, 0]))).toBe(true);
+    expect(pred(packet([0x01, 0x00, 0, 0]))).toBe(false);
+    expect(pred(packet([0x00, 0xff, 0, 0]))).toBe(false);
+  });
+
+  it("compares the bigint time field via BigInt conversion", () => {
+    const pred = RawTermFactory.createTerm(
+      cat("time"),
+      numberExpr(1000, ValueLiteralAddressEverything, "gt"),
+    );
+    expect(pred(packet([], { time: 1001n }))).toBe(true);
+    expect(pred(packet([], { time: 1000n }))).toBe(false);
+    expect(pred(packet([], { time: 999n }))).toBe(false);
+  });
+
+  it("compares the bigint idx field", () => {
+    const pred = RawTermFactory.createTerm(
+      cat("idx"),
+      numberExpr(5, ValueLiteralAddressEverything, "lte"),
+    );
+    expect(pred(packet([], { idx: 4n }))).toBe(true);
+    expect(pred(packet([], { idx: 5n }))).toBe(true);
+    expect(pred(packet([], { idx: 6n }))).toBe(false);
   });
 });

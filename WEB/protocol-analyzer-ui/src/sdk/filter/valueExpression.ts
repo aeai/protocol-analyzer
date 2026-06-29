@@ -1,4 +1,5 @@
 import {
+  ComparisonOp,
   LiteralParseResult,
   ParseResult,
   StringToken,
@@ -241,6 +242,7 @@ export function createBinaryNumericLiteral(
         value: value,
         address: addr,
         raw: val,
+        comparison: "eq",
       },
     };
   }
@@ -324,6 +326,7 @@ export function createHexNumericLiteral(
         value: value,
         address: addr,
         raw: val,
+        comparison: "eq",
       },
     };
   }
@@ -390,7 +393,36 @@ export function createDecimalNumericLiteral(
       value: value,
       address: addr,
       raw: val,
+      comparison: "eq",
     },
+  };
+}
+
+function stripComparison(token: StringToken): {
+  op: ComparisonOp;
+  token: StringToken;
+} {
+  const raw = token.value;
+  const leading = raw.length - raw.trimStart().length;
+  const trimmed = raw.trimStart();
+  let op: ComparisonOp = "eq";
+  let len = 0;
+  if (trimmed.startsWith(">=")) {
+    op = "gte";
+    len = 2;
+  } else if (trimmed.startsWith("<=")) {
+    op = "lte";
+    len = 2;
+  } else if (trimmed.startsWith(">")) {
+    op = "gt";
+    len = 1;
+  } else if (trimmed.startsWith("<")) {
+    op = "lt";
+    len = 1;
+  }
+  return {
+    op,
+    token: { value: trimmed.slice(len), position: token.position + leading + len },
   };
 }
 
@@ -407,8 +439,18 @@ export function createLiteral(
       },
     };
   }
-  let val = lpr.token.value.trim();
+  const { op, token: valueToken } = stripComparison(lpr.token);
+  let val = valueToken.value.trim();
   if (val[0] == '"') {
+    if (op !== "eq") {
+      return {
+        ok: false,
+        error: {
+          message: "Comparison operators require a numeric value",
+          position: token.position,
+        },
+      };
+    }
     if (val[val.length - 1] != '"') {
       return {
         ok: false,
@@ -427,7 +469,24 @@ export function createLiteral(
       },
     };
   }
-  return createNumericLiteral(lpr.token, lpr.address);
+  const res = createNumericLiteral(valueToken, lpr.address);
+  if (res.ok === false) {
+    return res;
+  }
+  if (op !== "eq") {
+    if (res.value.type === "number") {
+      res.value.comparison = op;
+    } else {
+      return {
+        ok: false,
+        error: {
+          message: "Comparison operators require a numeric value",
+          position: token.position,
+        },
+      };
+    }
+  }
+  return res;
 }
 
 export function createValueExpression(
