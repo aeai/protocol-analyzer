@@ -239,7 +239,8 @@ describe("parseValueExpression", () => {
   it("reports a missing closing parenthesis", () => {
     const res = parseValueExpression(tok("(b1"));
     expect(res.ok).toBe(false);
-    if (res.ok === false) expect(res.error.message).toBe("Missing closing parenthes");
+    if (res.ok === false)
+      expect(res.error.message).toBe("Missing closing parenthesis");
   });
 
   it("preserves string case inside a negated value group", () => {
@@ -323,6 +324,18 @@ describe("createValueExpression", () => {
     expect(createValueExpression("and", []).type).toBe("and");
     expect(createValueExpression("or", []).type).toBe("or");
     expect(createValueExpression("", []).type).toBe("and");
+  });
+
+  it("throws for an unknown operator", () => {
+    expect(() => createValueExpression("xor", [])).toThrow(
+      "Unknown value operator: xor",
+    );
+  });
+
+  it("requires exactly one operand for NOT", () => {
+    expect(() => createValueExpression("not", [])).toThrow(
+      "NOT expects exactly one operand",
+    );
   });
 });
 

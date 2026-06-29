@@ -15,23 +15,17 @@ import { compileTree, parseCombinator } from "./combinator";
 export class FilterEngine<T> {
   private predicate: FilterPredicate<T>;
 
-  public parse(text: string): ParseResult<string> {
+  public parse(text: string): ParseResult<void> {
     const cleanedText: string = text.trim();
     if (cleanedText === "") {
       this.predicate = null;
-      return {
-        ok: true,
-        value: "",
-      };
+      return { ok: true, value: undefined };
     }
-    let token: StringToken = { position: 0, value: `(${text})` };
+    let token: StringToken = { position: 0, value: `(${cleanedText})` };
     let res = this.parseImpl(token);
     if (res.ok === true) {
       this.predicate = this.compile(res.value);
-      return {
-        ok: true,
-        value: "",
-      };
+      return { ok: true, value: undefined };
     } else {
       return res;
     }
@@ -55,6 +49,9 @@ export class FilterEngine<T> {
       case "or":
         return { type: "or", children: [...predicates] };
       case "not":
+        if (predicates.length !== 1) {
+          throw new Error("NOT expects exactly one operand");
+        }
         return { type: "not", child: predicates[0] };
       default:
         throw new Error("Unknown filter operator: " + operator);

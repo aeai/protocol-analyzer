@@ -442,6 +442,9 @@ export function createValueExpression(
     case "or":
       return { type: "or", children: [...params] };
     case "not":
+      if (params.length !== 1) {
+        throw new Error("NOT expects exactly one operand");
+      }
       return { type: "not", child: params[0] };
     default:
       throw new Error("Unknown value operator: " + operator);

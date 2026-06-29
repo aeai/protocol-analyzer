@@ -33,6 +33,13 @@ export function compileTree<L extends { type: string }, T>(
       const child = compileTree(node.child, compileLeaf);
       return (item: T) => !child(item);
     }
+    default: {
+      const exhaustive: never = node;
+      throw new Error(
+        "Unknown combinator node type: " +
+          (exhaustive as { type: string }).type,
+      );
+    }
   }
 }
 
@@ -46,7 +53,7 @@ export function parseCombinator<R>(
       return {
         ok: false,
         error: {
-          message: "Missing closing parenthes",
+          message: "Missing closing parenthesis",
           position: token.position + token.value.length,
         },
       };
