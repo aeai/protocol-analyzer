@@ -174,4 +174,43 @@ describe("FilterEngine (black-box)", () => {
     expect(engine.isMatching(rows.i2c1)).toBe(true);
     expect(engine.isMatching(rows.uart2)).toBe(false);
   });
+
+  it("treats a space as a shorthand for AND", () => {
+    // 'protocol:I2C payload:hFF' must mean 'protocol:I2C and payload:hFF'.
+    const implicitEngine = makeEngine();
+    implicitEngine.parse('protocol:"I2C" payload:h0F');
+
+    const explicitEngine = makeEngine();
+    explicitEngine.parse('protocol:"I2C" and payload:h0F');
+
+    for (const key of Object.keys(rows)) {
+      expect(implicitEngine.isMatching(rows[key])).toBe(
+        explicitEngine.isMatching(rows[key]),
+      );
+    }
+
+    // I2C row whose payload[0] is 0x0F matches; non-I2C and wrong-payload do not.
+    expect(implicitEngine.isMatching(rows.i2c1)).toBe(true);
+    expect(implicitEngine.isMatching(rows.uart1)).toBe(false);
+    expect(
+      implicitEngine.isMatching({
+        channel: 9,
+        protocol: "I2C",
+        payload: [0x00, 0, 0, 0],
+      }),
+    ).toBe(false);
+  });
+
+  it("binds AND tighter than OR when matching", () => {
+    // or(channel==1, and(channel==2, protocol==UART))
+    const engine = makeEngine();
+    engine.parse('(channel:h1 or channel:h2 and protocol:"UART")');
+
+    expect(engine.isMatching(rows.uart1)).toBe(true); // channel 1
+    expect(engine.isMatching(rows.i2c1)).toBe(true); // channel 1 alone (would fail under left-assoc)
+    expect(engine.isMatching(rows.uart2)).toBe(true); // channel 2 AND UART
+    expect(
+      engine.isMatching({ channel: 2, protocol: "I2C", payload: [] }),
+    ).toBe(false); // channel 2 but not UART, and not channel 1
+  });
 });

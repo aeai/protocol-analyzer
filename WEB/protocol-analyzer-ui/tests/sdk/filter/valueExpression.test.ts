@@ -243,18 +243,18 @@ describe("parseValueExpression", () => {
   });
 
   it("preserves string case inside a negated value group", () => {
-    // The '(' branch is where the lowercase-corruption bug lived.
+    // The '(' branch is where the lowercase-corruption bug lived. A single
+    // operand group unwraps to the operand itself (no spurious AND wrapper).
     const res = parseValueExpression(tok('(!"ABC")'));
     expect(res.ok).toBe(true);
     if (
       res.ok &&
-      res.value.type === "and" &&
-      res.value.children[0].type === "not" &&
-      res.value.children[0].child.type === "string"
+      res.value.type === "not" &&
+      res.value.child.type === "string"
     ) {
-      expect(res.value.children[0].child.value).toBe("ABC");
+      expect(res.value.child.value).toBe("ABC");
     } else {
-      throw new Error("expected and(not(string)) node");
+      throw new Error("expected not(string) node");
     }
   });
 
@@ -265,6 +265,55 @@ describe("parseValueExpression", () => {
       expect(res.value.child.value).toBe(0x10);
     } else {
       throw new Error("expected not(number) node");
+    }
+  });
+});
+
+describe("parseValueExpression precedence", () => {
+  // Operands are distinct hex numbers so the tree shape is unambiguous.
+  it("binds AND tighter than OR: (h1 or h2 and h3) -> or(h1, and(h2,h3))", () => {
+    const res = parseValueExpression(tok("(h1 or h2 and h3)"));
+    expect(res.ok).toBe(true);
+    if (!res.ok || res.value.type !== "or") throw new Error("expected or");
+    expect(res.value.children).toHaveLength(2);
+    expect(res.value.children[0].type).toBe("number");
+    expect(res.value.children[1].type).toBe("and");
+    if (res.value.children[1].type === "and") {
+      expect(res.value.children[1].children.map((c) => c.type)).toEqual([
+        "number",
+        "number",
+      ]);
+    }
+  });
+
+  it("groups each side: (h1 and h2 or h3 and h4) -> or(and,and)", () => {
+    const res = parseValueExpression(tok("(h1 and h2 or h3 and h4)"));
+    expect(res.ok).toBe(true);
+    if (!res.ok || res.value.type !== "or") throw new Error("expected or");
+    expect(res.value.children.map((c) => c.type)).toEqual(["and", "and"]);
+  });
+
+  it("treats implicit AND at AND precedence: (h1 h2 or h3) -> or(and(h1,h2), h3)", () => {
+    const res = parseValueExpression(tok("(h1 h2 or h3)"));
+    expect(res.ok).toBe(true);
+    if (!res.ok || res.value.type !== "or") throw new Error("expected or");
+    expect(res.value.children.map((c) => c.type)).toEqual(["and", "number"]);
+  });
+
+  it("flattens a chain of ORs", () => {
+    const res = parseValueExpression(tok("(h1 or h2 or h3)"));
+    expect(res.ok).toBe(true);
+    if (!res.ok || res.value.type !== "or") throw new Error("expected or");
+    expect(res.value.children).toHaveLength(3);
+  });
+
+  it("is lenient with a dangling operator: (h1 or) -> h1", () => {
+    const res = parseValueExpression(tok("(h1 or)"));
+    expect(res.ok).toBe(true);
+    if (res.ok && res.value.type === "number") {
+      expect(res.value.value).toBe(0x1);
+    } else {
+      throw new Error("expected a bare number node");
     }
   });
 });

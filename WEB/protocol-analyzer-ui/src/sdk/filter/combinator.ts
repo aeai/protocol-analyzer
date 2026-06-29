@@ -56,39 +56,42 @@ export function parseCombinator<R>(
       " ",
       token.position + 1,
     );
-    const partial: R[] = [];
-    let operator = "";
+
+    const orSegments: R[] = [];
+    let andOperands: R[] = [];
+
+    const flushAnd = (): void => {
+      if (andOperands.length === 1) {
+        orSegments.push(andOperands[0]);
+      } else if (andOperands.length > 1) {
+        orSegments.push(makeNode("and", andOperands));
+      }
+      andOperands = [];
+    };
+
     for (let index = 0; index < tokens.length; index++) {
       const lctoken = tokens[index].value.toLowerCase();
-      if (lctoken[0] === "!") {
-        const ls = parseCombinator(
-          {
-            value: tokens[index].value.substring(1),
-            position: tokens[index].position + 1,
-          },
-          parseLeaf,
-          makeNode,
-        );
-        if (ls.ok === false) {
-          return ls;
-        }
-        partial.push(makeNode("not", [ls.value]));
-      } else if (lctoken === "and" || lctoken === "or") {
-        if (partial.length !== 0 && operator !== "" && operator !== lctoken) {
-          const exp = makeNode(operator, partial);
-          partial.length = 0;
-          partial.push(exp);
-        }
-        operator = lctoken;
+      if (lctoken === "or") {
+        flushAnd();
+      } else if (lctoken === "and") {
+        // Explicit AND is just a separator, adjacency already implies AND.
       } else {
         const ls = parseCombinator(tokens[index], parseLeaf, makeNode);
         if (ls.ok === false) {
           return ls;
         }
-        partial.push(ls.value);
+        andOperands.push(ls.value);
       }
     }
-    return { ok: true, value: makeNode(operator, partial) };
+    flushAnd();
+
+    if (orSegments.length === 1) {
+      return { ok: true, value: orSegments[0] };
+    }
+    if (orSegments.length === 0) {
+      return { ok: true, value: makeNode("and", []) };
+    }
+    return { ok: true, value: makeNode("or", orSegments) };
   }
 
   if (token.value[0] === "!") {
