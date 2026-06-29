@@ -6,11 +6,23 @@ export type FilterTerm = {
 };
 
 export type FilterPredicate<T> = (value: T) => boolean;
-export type FilterExpression<T> =
-  | { type: "predicate"; predicate: FilterPredicate<T> }
-  | { type: "and"; children: FilterExpression<T>[] }
-  | { type: "or"; children: FilterExpression<T>[] }
-  | { type: "not"; child: FilterExpression<T> };
+
+export type CombinatorNode<N> =
+  | { type: "and"; children: N[] }
+  | { type: "or"; children: N[] }
+  | { type: "not"; child: N };
+
+export type Tree<L> =
+  | L
+  | { type: "and"; children: Tree<L>[] }
+  | { type: "or"; children: Tree<L>[] }
+  | { type: "not"; child: Tree<L> };
+
+export type FilterPredicateLeaf<T> = {
+  type: "predicate";
+  predicate: FilterPredicate<T>;
+};
+export type FilterExpression<T> = Tree<FilterPredicateLeaf<T>>;
 
 export type ValueLiteralAddress = {
   address: number[];
@@ -26,7 +38,7 @@ export type BytePattern = {
   values: Uint8Array;
   masks: Uint8Array;
 };
-export type ValueExpression =
+export type ValueLeaf =
   | {
       type: "string";
       value: string;
@@ -38,10 +50,8 @@ export type ValueExpression =
       pattern: BytePattern;
       raw: string;
       address: ValueLiteralAddress;
-    }
-  | { type: "and"; children: ValueExpression[] }
-  | { type: "or"; children: ValueExpression[] }
-  | { type: "not"; child: ValueExpression };
+    };
+export type ValueExpression = Tree<ValueLeaf>;
 
 export type ParseResult<T> =
   | { ok: true; value: T }

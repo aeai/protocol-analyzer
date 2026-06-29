@@ -1,14 +1,16 @@
 import {
   FilterExpression,
   FilterPredicate,
+  FilterPredicateLeaf,
   ParseResult,
   StringToken,
   TermFactory,
   ValueExpression,
+  ValueLeaf,
 } from "./types";
 import { tokenize } from "./tokenizer";
 import { parseValueExpression } from "./valueExpression";
-import { parseCombinator } from "./combinator";
+import { compileTree, parseCombinator } from "./combinator";
 
 export class FilterEngine<T> {
   private predicate: FilterPredicate<T>;
@@ -88,33 +90,9 @@ export class FilterEngine<T> {
     category: StringToken,
     expr: ValueExpression,
   ): FilterPredicate<T> {
-    switch (expr.type) {
-      case "number":
-      case "string":
-      case "bitPattern":
-        return this.termFactory.createTerm(category, expr);
-
-      case "or": {
-        const children = expr.children.map((child) =>
-          this.compileValueExpression(category, child),
-        );
-
-        return (item) => children.some((child) => child(item));
-      }
-
-      case "and": {
-        const children = expr.children.map((child) =>
-          this.compileValueExpression(category, child),
-        );
-
-        return (item) => children.every((child) => child(item));
-      }
-
-      case "not": {
-        const child = this.compileValueExpression(category, expr.child);
-        return (item) => !child(item);
-      }
-    }
+    return compileTree<ValueLeaf, T>(expr, (leaf) =>
+      this.termFactory.createTerm(category, leaf),
+    );
   }
 
   public isMatching(obj: T): boolean {
@@ -122,37 +100,7 @@ export class FilterEngine<T> {
   }
 
   private compile(expr: FilterExpression<T>): FilterPredicate<T> {
-    switch (expr.type) {
-      case "predicate":
-        return expr.predicate;
-
-      case "and": {
-        const children = expr.children.map((x) => this.compile(x));
-        return (itm: T): boolean => {
-          for (const child of children) {
-            if (!child(itm)) {
-              return false;
-            }
-          }
-          return true;
-        };
-      }
-      case "or": {
-        const children = expr.children.map((x) => this.compile(x));
-        return (itm: T): boolean => {
-          for (const child of children) {
-            if (child(itm)) {
-              return true;
-            }
-          }
-          return false;
-        };
-      }
-      case "not": {
-        const child = this.compile(expr.child);
-        return (itm) => !child(itm);
-      }
-    }
+    return compileTree<FilterPredicateLeaf<T>, T>(expr, (leaf) => leaf.predicate);
   }
 
   constructor(public readonly termFactory: TermFactory<T>) {}

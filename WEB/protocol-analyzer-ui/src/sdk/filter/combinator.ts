@@ -1,5 +1,40 @@
-import { ParseResult, StringToken } from "./types";
+import {
+  CombinatorNode,
+  FilterPredicate,
+  ParseResult,
+  StringToken,
+  Tree,
+} from "./types";
 import { tokenize } from "./tokenizer";
+
+function isCombinator<L extends { type: string }>(
+  node: Tree<L>,
+): node is CombinatorNode<Tree<L>> {
+  return node.type === "and" || node.type === "or" || node.type === "not";
+}
+
+export function compileTree<L extends { type: string }, T>(
+  node: Tree<L>,
+  compileLeaf: (leaf: L) => FilterPredicate<T>,
+): FilterPredicate<T> {
+  if (!isCombinator(node)) {
+    return compileLeaf(node);
+  }
+  switch (node.type) {
+    case "and": {
+      const children = node.children.map((c) => compileTree(c, compileLeaf));
+      return (item: T) => children.every((child) => child(item));
+    }
+    case "or": {
+      const children = node.children.map((c) => compileTree(c, compileLeaf));
+      return (item: T) => children.some((child) => child(item));
+    }
+    case "not": {
+      const child = compileTree(node.child, compileLeaf);
+      return (item: T) => !child(item);
+    }
+  }
+}
 
 export function parseCombinator<R>(
   token: StringToken,
