@@ -5,7 +5,10 @@ import {
   lineDelimiterFor,
 } from "../../../../src/core/plugins/uart/UartPlugin";
 import { UartData } from "../../../../src/core/plugins/uart/UartData";
-import { AnalyzerPacket, ProtocolType } from "../../../../src/sdk/AnalyzerPacket";
+import {
+  AnalyzerPacket,
+  ProtocolType,
+} from "../../../../src/sdk/AnalyzerPacket";
 
 describe("lineDelimiterFor", () => {
   it("maps each delimiter mode to its character sequence", () => {
@@ -35,7 +38,6 @@ describe("UartPlugin.onPacket", () => {
       txChannel: 2,
       delimiterMode: "lf",
       customDelimiter: "",
-      showDirection: false,
       maxLineLength: 128,
       ...overrides,
     };

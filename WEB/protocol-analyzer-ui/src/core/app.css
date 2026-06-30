@@ -1148,3 +1148,32 @@ input[type="number"]::-webkit-inner-spin-button {
   border-color: var(--error);
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--error) 35%, transparent);
 }
+.i2c-payload {
+  display: inline-flex;
+  gap: 0.35rem;
+  font-family: monospace;
+}
+
+.i2c-byte {
+  padding: 0.05rem 0.25rem;
+  border-radius: 0.25rem;
+}
+
+.i2c-byte-ack {
+  color: #1b7f3a;
+  background: rgba(27, 127, 58, 0.12);
+}
+
+.i2c-byte-nack {
+  color: #b42318;
+  background: rgba(180, 35, 24, 0.14);
+  font-weight: bold;
+}
+
+.i2c-byte-none {
+  color: #777;
+  background: rgba(128, 128, 128, 0.12);
+}
+.i2c-status-marginal {
+  color: orange;
+}

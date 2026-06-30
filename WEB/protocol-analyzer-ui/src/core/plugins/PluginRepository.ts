@@ -4,6 +4,7 @@ import {
   AnalyzerPluginFactory,
   AnalyzerPluginFactoryCreationSettingsProp,
 } from "../../sdk/AnalyzerPlugin";
+import { I2cPluginFactory } from "./i2c/I2cPlugin";
 import { RawPlugin, RawPluginFactory } from "./RawPlugin";
 import { UartPluginFactory } from "./uart/UartPlugin";
 
@@ -11,6 +12,7 @@ export class PluginRepository {
   private readonly builtInPluginFactories: AnalyzerPluginFactory[] = [
     RawPluginFactory,
     UartPluginFactory,
+    I2cPluginFactory,
   ];
 
   private readonly factories = new Map<string, AnalyzerPluginFactory>();

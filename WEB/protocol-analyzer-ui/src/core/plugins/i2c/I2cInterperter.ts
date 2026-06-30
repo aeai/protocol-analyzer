@@ -1,0 +1,136 @@
+import {
+  AnalyzerPacket,
+  FilteredRingBuffer,
+  MutableRingBuffer,
+} from "../../../sdk";
+import { FilterModel } from "../../../sdk/filter";
+
+export type I2cAckState = "ack" | "nack" | "none";
+
+export type I2cDirection = "read" | "write";
+export type I2cMessageStatus =
+  | "ok"
+  | "pending"
+  | "interrupted_start"
+  | "interrupted_stop"
+  | "repeated_start"
+  | "data_loss";
+
+export type I2cByte = {
+  data: number;
+  ack: I2cAckState;
+};
+
+export interface I2cMessagePacket {
+  idx: bigint;
+  time: bigint;
+  read: boolean;
+  address: number;
+  addressAckState: I2cAckState;
+  status: I2cMessageStatus;
+  marginal: boolean;
+  payload: I2cByte[];
+}
+
+const enum I2cFlag {
+  Ack = 1 << 0,
+  TransactionEnd = 1 << 1,
+  InterruptStartCondition = 1 << 2,
+  InterruptStopCondition = 1 << 3,
+  RepeatStartCondition = 1 << 4,
+  AfterStart = 1 << 5,
+  StartMarginal = 1 << 6,
+  StopMarginal = 1 << 7,
+}
+function hasFlag(flags: number, flag: I2cFlag): boolean {
+  return (flags & flag) !== 0;
+}
+
+export class I2cInterpreter {
+  private readonly history: MutableRingBuffer<I2cMessagePacket>;
+  private readonly filteredBuffer: FilteredRingBuffer<I2cMessagePacket>;
+  private currentMessage: I2cMessagePacket = null;
+
+  public get count(): number {
+    return this.filteredBuffer.count + (this.currentMessage != null ? 1 : 0);
+  }
+
+  constructor(
+    public readonly capacity: number = 100,
+    filterModel: FilterModel<I2cMessagePacket>,
+  ) {
+    if (capacity <= 0) {
+      throw new Error("I2cInterpreter capacity must be greater than zero");
+    }
+    this.history = new MutableRingBuffer<I2cMessagePacket>(capacity);
+    this.filteredBuffer = new FilteredRingBuffer(1000, filterModel);
+    this.filteredBuffer.source = this.history;
+  }
+
+  public addPacket(rawPacket: AnalyzerPacket) {
+    const flags = rawPacket.payload[2];
+
+    if (hasFlag(flags, I2cFlag.AfterStart)) {
+      this.startMessage(rawPacket, flags);
+    } else {
+      if (this.currentMessage == null) {
+        return;
+      }
+      this.currentMessage.payload.push({
+        data: rawPacket.payload[3],
+        ack: hasFlag(flags, I2cFlag.Ack) ? "ack" : "nack",
+      });
+    }
+
+    if (this.currentMessage == null) {
+      return;
+    }
+
+    if (hasFlag(flags, I2cFlag.TransactionEnd)) {
+      this.finishMessage("ok");
+    } else if (hasFlag(flags, I2cFlag.InterruptStartCondition)) {
+      this.currentMessage.marginal = hasFlag(flags, I2cFlag.StartMarginal);
+      this.finishMessage("interrupted_start");
+    } else if (hasFlag(flags, I2cFlag.RepeatStartCondition)) {
+      this.currentMessage.marginal = hasFlag(flags, I2cFlag.StartMarginal);
+      this.finishMessage("repeated_start");
+    } else if (hasFlag(flags, I2cFlag.InterruptStopCondition)) {
+      this.currentMessage.marginal = hasFlag(flags, I2cFlag.StopMarginal);
+      this.finishMessage("interrupted_stop");
+    }
+  }
+
+  private startMessage(rawPacket: AnalyzerPacket, flags: number) {
+    //previous message didn't completed yet, but the fpga didn't flag it so most likely we lost data
+    if (this.currentMessage != null) {
+      this.finishMessage("data_loss");
+    }
+    this.currentMessage = {
+      idx: rawPacket.idx,
+      time: rawPacket.time,
+      status: "pending",
+      marginal: hasFlag(flags, I2cFlag.StartMarginal),
+      address: rawPacket.payload[3] >> 1,
+      addressAckState: hasFlag(flags, I2cFlag.Ack) ? "ack" : "nack",
+      read: (rawPacket.payload[3] & 0x01) === 1,
+      payload: [],
+    };
+  }
+
+  private finishMessage(status: I2cMessageStatus) {
+    this.currentMessage.status = status;
+    this.history.push(this.currentMessage);
+    this.filteredBuffer.push(this.currentMessage);
+    this.currentMessage = null;
+  }
+
+  public get(idx: number): I2cMessagePacket {
+    if (idx < 0 || idx >= this.count) {
+      throw new RangeError("I2cInterpreter index out of range");
+    }
+    if (idx < this.filteredBuffer.count) {
+      return this.filteredBuffer.get(idx);
+    }
+    return this.currentMessage;
+  }
+}

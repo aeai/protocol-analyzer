@@ -129,7 +129,6 @@ export class UartPlugin implements AnalyzerPlugin {
       1000,
       this.getLineDelimiter(),
       settings.maxLineLength,
-      settings.showDirection,
       this.filterModel,
     );
   }
@@ -169,7 +168,6 @@ export type UartTextPluginSettings = {
   delimiterMode: LineDelimiterMode;
   customDelimiter: string;
 
-  showDirection: boolean;
   maxLineLength: number;
 };
 
@@ -304,7 +302,6 @@ export const UartPluginFactory: AnalyzerPluginFactory<UartTextPluginSettings> =
         txChannel: null,
         delimiterMode: "lf",
         customDelimiter: "",
-        showDirection: false,
         maxLineLength: 128,
       };
 

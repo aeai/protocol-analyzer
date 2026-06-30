@@ -42,7 +42,6 @@ export class UartData {
     public readonly capacity: number = 100,
     private delimiter: string,
     private maxLineLength: number,
-    public showDirection: boolean,
     filterModel: FilterModel<UartLinePacket>,
   ) {
     if (capacity <= 0) {

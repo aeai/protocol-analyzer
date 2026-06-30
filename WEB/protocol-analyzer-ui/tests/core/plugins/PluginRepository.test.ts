@@ -23,7 +23,8 @@ describe("PluginRepository", () => {
 
     expect(repo.getById("raw")).toBeDefined();
     expect(repo.getById("uart")).toBeDefined();
-    expect(repo.getAll()).toHaveLength(2);
+    expect(repo.getById("i2c")).toBeDefined();
+    expect(repo.getAll()).toHaveLength(3);
   });
 
   it("returns undefined for an unknown id", () => {
