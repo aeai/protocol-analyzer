@@ -8,13 +8,12 @@
 #include "dvp.h"
 #include "server.h"
 
-#define TASK_STACK_SIZE (4096*4)
+#define TASK_STACK_SIZE (4096 * 4)
 #define AE_HEADER_SIZE = 8;
 static const char *TAG = "PCKT";
 TaskHandle_t packetizerTask;
-void packetize(uint8_t* dataBuffer, int size)
+void packetize(uint8_t *dataBuffer, int size)
 {
-
 }
 
 static void hexdump_head(const uint8_t *buf, size_t start, size_t len)
@@ -59,40 +58,42 @@ static size_t process_analyzer_event(const uint8_t *buf, size_t startIdx, analyz
     bool messageStarted = evt->status == AEPS_PARTIAL;
     for (; currentIdx < DVP_FRAME_SIZE; currentIdx++)
     {
-                uint8_t c = buf[currentIdx];
+        uint8_t c = buf[currentIdx];
 
-                if (!messageStarted && c == 0x55 )
+        if (!messageStarted && c == 0x55)
+        {
+            messageStarted = true;
+            evt->byteCounter = 0;
+            evt->status = AEPS_PARTIAL;
+            //  hexdump_head(buf,0,DVP_FRAME_SIZE);
+        }
+        else if (messageStarted)
+        {
+            if (evt->byteCounter < AE_SIZE)
+            {
+                evt->data[evt->byteCounter] = c;
+            }
+            else
+            {
+                messageStarted = false;
+                if (c == 0xFA)
                 {
-                    messageStarted = true;
-                    evt->byteCounter = 0;
-                    evt->status = AEPS_PARTIAL;
-                   //  hexdump_head(buf,0,DVP_FRAME_SIZE);
-                }else if(messageStarted){
-                    if(evt->byteCounter < AE_SIZE)
-                    {
-                    evt->data[evt->byteCounter] = c;
-                    }
-                    else
-                    {
-                        messageStarted = false;
-                        if(c == 0xFA)
-                        {
-                            evt->status = AEPS_COMPLETE;
-                            return currentIdx+1;
-                        }
-                        else
-                        {
-                            printf("WrongEnd %02X \n", c);
-                            hexdump_head(buf,0,DVP_FRAME_SIZE);
-                            evt->status = AEPS_ERROR;
-                            return currentIdx+1;
-                        }
-                    }
-                    evt->byteCounter++;
+                    evt->status = AEPS_COMPLETE;
+                    return currentIdx + 1;
                 }
+                else
+                {
+                    printf("WrongEnd %02X \n", c);
+                    hexdump_head(buf, 0, DVP_FRAME_SIZE);
+                    evt->status = AEPS_ERROR;
+                    return currentIdx + 1;
+                }
+            }
+            evt->byteCounter++;
+        }
     }
 
-    return currentIdx;    
+    return currentIdx;
 }
 
 // static size_t process_line(const uint8_t *buf, uint8_t *output, size_t startIdx, size_t outSize, bool* error, bool* end)
@@ -112,7 +113,7 @@ static size_t process_analyzer_event(const uint8_t *buf, size_t startIdx, analyz
 //                     messageStarted = true;
 //                     byteCounter = 0;
 //                 }else if(messageStarted){
-    
+
 //                     if(byteCounter == 0)
 //                     {
 //                         uint8_t type = (c >> 5) & 0b00000111;
@@ -141,7 +142,7 @@ static size_t process_analyzer_event(const uint8_t *buf, size_t startIdx, analyz
 //     return dataIdx;
 // }
 
-static void packetizer_task( void *pvParameters )
+static void packetizer_task(void *pvParameters)
 {
 
     uint8_t buffer[DVP_FRAME_SIZE];
@@ -153,45 +154,45 @@ static void packetizer_task( void *pvParameters )
     memset(&current_event, 0, sizeof(current_event));
     current_event.status = AEPS_NA;
     int frameCounter = 0;
-    while(true)
+    while (true)
     {
-       
-        memset(&buffer,0, DVP_FRAME_SIZE);
+
+        memset(&buffer, 0, DVP_FRAME_SIZE);
         dvp_receive_frame(buffer);
         frameCounter++;
         current_data_idx = 0;
-        while(current_data_idx < DVP_FRAME_SIZE)
+        while (current_data_idx < DVP_FRAME_SIZE)
         {
             current_data_idx = process_analyzer_event(buffer, current_data_idx, &current_event);
-                //   hexdump_head(buffer,0,DVP_FRAME_SIZE);
-            if(current_event.status == AEPS_COMPLETE)
+            //   hexdump_head(buffer,0,DVP_FRAME_SIZE);
+            if (current_event.status == AEPS_COMPLETE)
             {
                 memcpy(&boundle[boundle_idx], current_event.data, AE_SIZE);
                 boundle_idx += AE_SIZE;
                 memset(&current_event, 0, sizeof(current_event));
-                
+
                 current_event.status = AEPS_NA;
             }
             else if (current_event.status == AEPS_ERROR)
             {
                 printf("ERROR: ");
-                for(int i = 0 ; i < AE_SIZE;i++)
+                for (int i = 0; i < AE_SIZE; i++)
                 {
                     printf("%02X ", current_event.data[i]);
                 }
-                 printf("\n");
-                
+                printf("\n");
+
                 memcpy(&boundle[boundle_idx], current_event.data, AE_SIZE);
                 boundle_idx += AE_SIZE;
                 memset(&current_event, 0, sizeof(current_event));
                 current_event.status = AEPS_NA;
             }
-             else if (current_event.status == AEPS_PARTIAL)
+            else if (current_event.status == AEPS_PARTIAL)
             {
-                    //DO nothing
+                // DO nothing
             }
 
-            if(boundle_idx >= 576-AE_SIZE)
+            if (boundle_idx >= 576 - AE_SIZE)
             {
                 printf("Sending inside frame: %d", boundle_idx);
                 srv_send_packet(boundle, boundle_idx);
@@ -199,15 +200,14 @@ static void packetizer_task( void *pvParameters )
             }
         }
 
-
-        if(boundle_idx >= 128)
+        if (boundle_idx >= 128)
         {
             frameCounter = 0;
-            if(boundle_idx > 0)
+            if (boundle_idx > 0)
             {
-                printf("Sending after frame: %d \n", boundle_idx);
+                // printf("Sending after frame: %d \n", boundle_idx);
                 srv_send_packet(boundle, boundle_idx);
-                printf("OK: ");
+                // printf("OK: ");
 
                 // for(int i = 0 ; i < boundle_idx;i++)
                 // {
@@ -231,9 +231,6 @@ static void packetizer_task( void *pvParameters )
     }
 }
 
-
-
-
 void init_packetizer()
 {
     if (xTaskCreatePinnedToCore(packetizer_task, "packetizer", TASK_STACK_SIZE, NULL, 10, &packetizerTask, 1) != pdPASS)
@@ -241,4 +238,3 @@ void init_packetizer()
         ESP_LOGE(TAG, "Failed to start kvm_control_task");
     }
 }
-
