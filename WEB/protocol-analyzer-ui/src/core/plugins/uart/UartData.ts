@@ -68,7 +68,10 @@ export class UartData {
       line.payload = line.payload + c;
     }
   }
-
+  public clear() {
+    this.history.clear();
+    this.filteredBuffer.clear();
+  }
   private finishLine(line: UartLinePacket) {
     const pckt: UartLinePacket = {
       idx: line.idx,

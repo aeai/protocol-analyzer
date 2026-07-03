@@ -105,7 +105,7 @@ export class UartPlugin implements AnalyzerPlugin {
     throw new Error("Method not implemented.");
   }
   onSessionStart(): void {
-    this.filteredBuffer.clear();
+    this.data.clear();
   }
   onSessionEnd(): void {}
   onPacket(packet: AnalyzerPacket): void {

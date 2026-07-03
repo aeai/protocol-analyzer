@@ -160,7 +160,10 @@ export class I2cPlugin implements AnalyzerPlugin {
       this.interpreter.addPacket(packet);
     }
   }
-
+  onSessionStart(): void {
+    this.interpreter.clear();
+  }
+  onSessionEnd(): void {}
   constructor(
     public id: string,
     public friendlyName: string,
