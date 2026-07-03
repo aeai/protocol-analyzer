@@ -1,6 +1,8 @@
 `default_nettype none
 package control_pkg;
- localparam int unsigned ADDR_WIDTH = 8;
+ localparam int unsigned ADDR_WIDTH = 16;
+ localparam int unsigned SELECTOR_WIDTH = 8;
+  localparam int unsigned LOCAL_ADDR_WIDTH = ADDR_WIDTH-SELECTOR_WIDTH;
  localparam int unsigned CMD_WIDTH = 8;
  localparam int unsigned DATA_WIDTH = 32;
 

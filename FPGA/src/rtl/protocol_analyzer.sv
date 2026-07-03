@@ -72,25 +72,19 @@ counter #(
 
 
 logic we_a, we_b;
-logic [ADDR_WIDTH-1:0] addr_a, addr_b;
-logic [DATA_WIDTH-1:0] din_a, din_b;
-logic [DATA_WIDTH-1:0] dout_a, dout_b;
+logic [ADDR_WIDTH-1:0] addr_a; //addr_b;
+logic [DATA_WIDTH-1:0] din_a;// din_b;
+logic [DATA_WIDTH-1:0] dout_a;// dout_b;
 
-sync_dual_port_ram registers(.clk(clk_100Mhz),.we_a(we_a),.we_b(we_b), .addr_a(addr_a), .addr_b(addr_b), .din_a(din_a), .din_b(din_b), .dout_a(dout_a), .dout_b(dout_b));
+//sync_dual_port_ram registers(.clk(clk_100Mhz),.we_a(we_a),.we_b(we_b), .addr_a(addr_a), .addr_b(addr_b), .din_a(din_a), .din_b(din_b), .dout_a(dout_a), .dout_b(dout_b));
+register_if register_banks [1] ();
+
+control_register_bus #(.NUM_OF_SLAVES(1))register_bus(.bus(register_banks), .write_en(we_a),.addr(addr_a),.din(din_a), .dout(dout_a));
 control_pane control_core( .clk(clk_100Mhz), .rst_n(rst_100_n), .cs(ctrl_cs), .sclk(ctrl_sclk), .mosi(ctrl_mosi), .miso(ctrl_miso), .memory_din(dout_a), .memory_write_en(we_a), .memory_addr(addr_a), .memory_dout(din_a));
-
-always_comb begin
-  addr_b = 8'h05;
-end
-
-always_ff @(posedge clk_100Mhz or negedge rst_100_n) begin
-  if(!rst_100_n) begin
-    led <= 4'b0000;
-  end else begin
-    led <= dout_b[3:0];
-  end
-end
-
+logic[3:0] led_out; 
+logic capture_enable;
+global_register global_reg( .clk(clk_100Mhz), .rst_n(rst_100_n), .bus(register_banks[0]), .leds_out(led_out),.capture_enable_out(capture_enable));
+assign led = led_out;
 
 logic dvp_locked;
 logic dvp_clk_int;
@@ -129,7 +123,7 @@ analyzer_event_t orc_out_event;
 logic orc_valid;
 logic[ANALYZER_EVENT_SIZE-1:0] orc_out_bits;
 assign orc_out_bits = orc_out_event;
-analyzer_orchestrator orchestrator(.clk(clk_100Mhz), .rst_n(rst_100_n), .analyzers(analyzers), .out_event(orc_out_event), .valid(orc_valid));
+analyzer_orchestrator orchestrator(.clk(clk_100Mhz), .rst_n(rst_100_n), .capture_enable(capture_enable), .analyzers(analyzers), .out_event(orc_out_event), .valid(orc_valid));
 
 assign analyzers[0].clk   = clk_100Mhz;
 assign analyzers[0].rst_n = rst_100_n;
@@ -180,13 +174,13 @@ dvp_fifo (
 
 (* DONT_TOUCH = "TRUE" *)
 ila_0 u_ila (
-    .clk   (clk_200Mhz),       
+    .clk   (clk_100Mhz),       
     .probe0(we_a),   //1
-    .probe1(we_b),   //1
+    .probe1(register_banks[0].write_en),   //1
     .probe2(orc_valid), //1
-    .probe3(orc_out_event.payload[7:0]), //8
-    .probe4(orc_out_event.payload[15:8]),  //8
-    .probe5(orc_out_event.analyzer) //8
+    .probe3(register_banks[0].addr), //8
+    .probe4(addr_a[7:0]),  //8
+    .probe5(addr_a[15:8]) //8
 );
 
 endmodule

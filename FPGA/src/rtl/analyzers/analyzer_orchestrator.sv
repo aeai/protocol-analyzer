@@ -7,6 +7,7 @@ module analyzer_orchestrator #(
 (
     input wire logic clk,
     input wire logic rst_n,
+    input wire logic capture_enable,
     analyzer_if.orchestrator_ports analyzers[NUM_ANALYZERS],
     output analyzer_event_t out_event,
     output logic valid
@@ -22,6 +23,7 @@ for (genvar i = 0; i < NUM_ANALYZERS; i++) begin : g_analyzer_sync
     logic[ANALYZER_EVENT_SIZE-1:0] in_fifo_dout;
     logic rst_combined_n;
     assign in_fifo_din = analyzers[i].data;
+    assign analyzers[i].enabled = capture_enable;
     assign analyzer_event[i] = analyzer_event_t'(in_fifo_dout);
     assign rst_combined_n = analyzers[i].rst_n && rst_n;
     xpm_fifo_async #(
@@ -47,7 +49,7 @@ for (genvar i = 0; i < NUM_ANALYZERS; i++) begin : g_analyzer_sync
     );
 end
 
-typedef enum logic [1:0] {PREPARE, SAMPLE} state_t;
+//typedef enum logic [1:0] {PREPARE, SAMPLE} state_t;
 logic[$clog2(NUM_ANALYZERS)-1:0] round_robin_counter,round_robin_counter_nxt;
 
 always_ff @(posedge clk or negedge rst_n) begin

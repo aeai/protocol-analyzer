@@ -55,7 +55,7 @@ always_ff @(posedge sys_clk or negedge rst_n) begin
         action.cmd <= NONE;
         action.addr <= 'b0;
         action.data <= 'b0;
-        bit_counter <= 6'b001000;
+        bit_counter <= CMD_WIDTH;
         state <= CMD;
         valid <= 'b0;
         data_out <= 'b0;
@@ -98,11 +98,7 @@ always_comb begin
     bit_counter_neg_nxt = bit_counter_neg;
     response_done_nxt = response_done;
     valid_nxt = valid;
-   // miso_nxt = miso;
-   // bit_counter_neg_nxt = bit_counter_neg;
-
-  //  cmd_type_nxt = action.cmd;
-     valid_nxt = 1'b0;
+    valid_nxt = 1'b0;
     if(response_en & ready_to_respond) begin
         ready_to_respond_nxt = 1'b0;
         data_out_nxt = response_data;
@@ -114,8 +110,7 @@ always_comb begin
                 cmd_nxt = {action.cmd[CMD_WIDTH-2:0], mosi_sample};
                 bit_counter_nxt = bit_counter - 6'b000001;
                 if(!bit_counter_nxt) begin
-                    bit_counter_nxt = 6'b001000;
-                    //cmd_type_nxt = ctrl_cmd_t'(cmd_nxt);
+                    bit_counter_nxt = ADDR_WIDTH;
                     state_nxt = ADDRESS;
                 end
             end
@@ -123,7 +118,7 @@ always_comb begin
                 addr_nxt = {action.addr[ADDR_WIDTH-2:0], mosi_sample};
                 bit_counter_nxt = bit_counter - 6'b000001;
                 if(!bit_counter_nxt) begin
-                    bit_counter_nxt = 6'b100000;
+                    bit_counter_nxt = DATA_WIDTH;
                     if(needs_data(action.cmd)) begin
                             bit_counter_nxt = WAIT_TIME;
                             state_nxt = WAIT_FOR_DATA;
@@ -152,14 +147,14 @@ always_comb begin
             WAIT: begin
                 bit_counter_nxt = bit_counter - 6'b000001;
                 if(!bit_counter_nxt) begin
-                    bit_counter_nxt = 6'b001000;
+                    bit_counter_nxt = CMD_WIDTH;
                     state_nxt = CMD;
                 end
             end
             WAIT_FOR_DATA:begin
                 bit_counter_nxt = bit_counter - 6'b000001;
                 if(!bit_counter_nxt) begin
-                    bit_counter_nxt = 6'b100000;
+                    bit_counter_nxt = DATA_WIDTH;
                     state_nxt = DATA;
                 end
             end
@@ -179,7 +174,10 @@ always_comb begin
                         response_in_progress_nxt = 1'b1;
                     end
             end      
-            default: state_nxt = CMD;
+            default: begin
+                bit_counter_nxt = CMD_WIDTH;
+                state_nxt = CMD;
+            end
         endcase
     end
     if(sclk_fall) begin

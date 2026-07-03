@@ -11,7 +11,7 @@ module tb_spi_core;
   localparam int unsigned CLK1MHZ_FREQ_HZ = 1_000_000;
   localparam time         CLK1MHZ_T_NS    = 1_000_000_000 / CLK1MHZ_FREQ_HZ; // 10ns
   localparam int unsigned DATA_WIDTH = 32;
-  localparam int unsigned ADDR_WIDTH = 8;
+  localparam int unsigned ADDR_WIDTH = 16;
   localparam int unsigned DUMMY_CYCLES = 12;
   logic CLK100MHZ = 0;
   logic CLK1MHZ = 0;
@@ -28,6 +28,7 @@ logic marker;
   logic [DATA_WIDTH-1:0] dout_a, dout_b;
 
 sync_dual_port_ram memory(.clk(CLK100MHZ), .we_a(we_a),.we_b(we_b), .addr_a(addr_a), .addr_b(addr_b), .din_a(din_a), .din_b(din_b),.dout_a(dout_a),.dout_b(dout_b));
+
 control_pane control(.clk(CLK100MHZ), .rst_n(rst_n), .cs(ctrl_cs), .sclk(CLK1MHZ), .mosi(ctrl_mosi), .miso(ctrl_miso),.memory_din(dout_a), .memory_write_en(we_a), .memory_addr(addr_a), .memory_dout(din_a) );
 
   // ===== 100 MHz clock =====
@@ -72,15 +73,20 @@ control_pane control(.clk(CLK100MHZ), .rst_n(rst_n), .cs(ctrl_cs), .sclk(CLK1MHZ
         ctrl_cs = 0;
         tx_byte(ctrl_cmd_t'(WRITE));
         tx_byte(1);
+        tx_byte(1);
+        repeat (DUMMY_CYCLES) @(negedge CLK1MHZ);
         tx_int(25);
         repeat (DUMMY_CYCLES) @(negedge CLK1MHZ);
 
         tx_byte(ctrl_cmd_t'(WRITE));
+        tx_byte(2);
         tx_byte(5);
+        repeat (DUMMY_CYCLES) @(negedge CLK1MHZ);
         tx_int(1985);
         repeat (DUMMY_CYCLES) @(negedge CLK1MHZ);
 
         tx_byte(ctrl_cmd_t'(READ));
+        tx_byte(1);
         tx_byte(1);
         marker = 1'b1;
         repeat (DUMMY_CYCLES) @(posedge CLK1MHZ);

@@ -104,6 +104,15 @@ always_ff @(posedge orc_bus.clk or negedge orc_bus.rst_n) begin
         orc_bus.data.timestamp <= '0;
         orc_bus.data.payload_length <= 'd1;
         field_start_timestamp <= '0;
+    end else if(!orc_bus.enabled) begin
+        state <= IDLE;
+        data <= '0;
+        data_counter <= '0;
+        orc_bus.data.payload <= '0;
+        orc_bus.data.analyzer <= UART;
+        orc_bus.data.timestamp <= '0;
+        orc_bus.data.payload_length <= 'd1;
+        field_start_timestamp <= '0;        
     end else begin
         state <= state_next;
         data <= data_nxt;

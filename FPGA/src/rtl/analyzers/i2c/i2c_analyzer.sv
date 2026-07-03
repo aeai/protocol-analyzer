@@ -129,6 +129,19 @@ always_ff @(posedge orc_bus.clk or negedge orc_bus.rst_n) begin
         field_start_timestamp <= '0;
         possible_next_bit <= 1'b1;
         possible_next_bit_valid <= 1'b0;
+    end else if(!orc_bus.enabled) begin
+        state <= IDLE;
+        data <= '0;
+        meta <= '0;
+        counter <= 4'b1000;
+        orc_bus.data.payload <= '0;
+        orc_bus.data.analyzer <= I2C;
+        orc_bus.data.timestamp <= '0;
+        orc_bus.data.payload_length <= 'd2;
+        orc_bus.valid <= '0;
+        field_start_timestamp <= '0;
+        possible_next_bit <= 1'b1;
+        possible_next_bit_valid <= 1'b0;
     end else begin
         state <= state_nxt;
         data <= data_nxt;
