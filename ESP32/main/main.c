@@ -6,6 +6,7 @@
 #include "control.h"
 #include "wifi_manager.h"
 #include "wifi_provisioner.h"
+#include "user_cmd_manager.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "nvs_flash.h"
@@ -90,7 +91,10 @@ static bool checkWifiButton(void)
     }
     return false;
 }
-
+static void onDataRecivedFromClient(uint8_t *packet, int size)
+{
+    ucmd_issue_command(packet, size);
+}
 void app_main(void)
 {
     bool provisioned = false;
@@ -99,6 +103,7 @@ void app_main(void)
     ESP_LOGI(TAG, "Core: %d", xPortGetCoreID());
 
     initStatusLeds();
+    init_user_cmd_manager();
     bool force_provisioning = checkWifiButton();
 
     init_nvs();
@@ -113,6 +118,7 @@ void app_main(void)
     init_wifi_provisioner();
 
     init_server();
+    server_set_data_receive(&onDataRecivedFromClient);
     init_packetizer();
     init_control();
     // force_provisioning = gpio_get_level(WIFI_BUTTON_GPIO);

@@ -9,7 +9,7 @@
 #include "server.h"
 
 #define TASK_STACK_SIZE (4096 * 4)
-#define AE_HEADER_SIZE = 8;
+#define EVENT_BOUNDLE_MARKER 0xAB
 static const char *TAG = "PCKT";
 TaskHandle_t packetizerTask;
 void packetize(uint8_t *dataBuffer, int size)
@@ -96,58 +96,13 @@ static size_t process_analyzer_event(const uint8_t *buf, size_t startIdx, analyz
     return currentIdx;
 }
 
-// static size_t process_line(const uint8_t *buf, uint8_t *output, size_t startIdx, size_t outSize, bool* error, bool* end)
-// {
-//     size_t dataIdx = startIdx;
-//     bool messageStarted = false;
-//     bool end = false;
-//     int byteCounter = 0;
-//     for (int j = 0; j < DVP_FRAME_SIZE; j += DVP_FRAME_W)
-//     {
-//             for (int i = 0; i < DVP_FRAME_W - 1; i++)
-//             {
-//                 uint8_t c = buf[i + j];
-
-//                 if (!messageStarted && c == 0x55 )
-//                 {
-//                     messageStarted = true;
-//                     byteCounter = 0;
-//                 }else if(messageStarted){
-
-//                     if(byteCounter == 0)
-//                     {
-//                         uint8_t type = (c >> 5) & 0b00000111;
-//                         uint8_t payloadLenght = c & 0b11100000;
-
-//                     }
-//                 }
-//                  //   *end = true;
-//                     // if ((c < 0x20 || c > 0x7F) && c != 0x0A)
-//                     // {
-//                     //         *error = true;
-//                     // }
-//                     *error = true;
-//                     output[dataIdx] = c;
-//                     dataIdx++;
-//                     if (dataIdx == outSize)
-//                         dataIdx = 0;
-//                     if(c == '\n' || dataIdx > 64)
-//                     {
-//                         *end = true;
-//                     }
-//                 }
-//             }
-//     }
-
-//     return dataIdx;
-// }
-
 static void packetizer_task(void *pvParameters)
 {
 
     uint8_t buffer[DVP_FRAME_SIZE];
-    uint8_t boundle[576];
-    int boundle_idx = 0;
+    uint8_t boundle[577];
+    boundle[0] = EVENT_BOUNDLE_MARKER;
+    int boundle_idx = 1;
     int current_data_idx = 0;
     ESP_LOGI(TAG, "Core: %d", xPortGetCoreID());
     analyzer_event_t current_event;
@@ -192,21 +147,22 @@ static void packetizer_task(void *pvParameters)
                 // DO nothing
             }
 
-            if (boundle_idx >= 576 - AE_SIZE)
+            if (boundle_idx >= 577 - AE_SIZE)
             {
                 printf("Sending inside frame: %d", boundle_idx);
-                srv_send_packet(boundle, boundle_idx);
-                boundle_idx = 0;
+                server_send_packet(boundle, boundle_idx);
+                boundle_idx = 1;
+                boundle[0] = EVENT_BOUNDLE_MARKER;
             }
         }
 
         if (boundle_idx >= 128)
         {
             frameCounter = 0;
-            if (boundle_idx > 0)
+            if (boundle_idx > 1)
             {
                 // printf("Sending after frame: %d \n", boundle_idx);
-                srv_send_packet(boundle, boundle_idx);
+                server_send_packet(boundle, boundle_idx);
                 // printf("OK: ");
 
                 // for(int i = 0 ; i < boundle_idx;i++)
@@ -225,7 +181,8 @@ static void packetizer_task(void *pvParameters)
                 //     }
                 // }
                 // printf("\n");
-                boundle_idx = 0;
+                boundle_idx = 1;
+                boundle[0] = EVENT_BOUNDLE_MARKER;
             }
         }
     }

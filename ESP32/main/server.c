@@ -2,7 +2,7 @@
 #include <sys/stat.h>
 #include "freertos/FreeRTOS.h"
 #include "freertos/event_groups.h"
-
+#include "freertos/queue.h"
 #include "esp_event.h"
 #include "esp_log.h"
 #include "esp_netif.h"
@@ -14,9 +14,45 @@
 static const char *TAG = "net";
 #define FILE_PATH_MAX 256
 #define SCRATCH_BUFSIZE 1024
-
+#define MAX_CLIENT_COUNT 8
+#define RECEIVE_BUFFER_SIZE 256
 static httpd_handle_t s_server = NULL;
-static int ws_client_fd = -1;
+static receive_callback_t s_data_receive_callback = NULL;
+static uint8_t receiveBuffer[RECEIVE_BUFFER_SIZE];
+// static int ws_client_fd = -1;
+typedef struct
+{
+    int ws_client_fd;
+} client_data_t;
+static client_data_t clients[MAX_CLIENT_COUNT];
+
+static int getFreeClientSlot(int new_fd)
+{
+    int res = -1;
+    for (size_t i = 0; i < MAX_CLIENT_COUNT; i++)
+    {
+        if (clients[i].ws_client_fd == new_fd)
+        {
+            return i;
+        }
+        else if (clients[i].ws_client_fd == -1)
+        {
+            res = i;
+        }
+    }
+    return -1;
+}
+static int hasAnyClient()
+{
+    for (size_t i = 0; i < MAX_CLIENT_COUNT; i++)
+    {
+        if (clients[i].ws_client_fd != -1)
+        {
+            return true;
+        }
+    }
+    return false;
+}
 
 typedef struct
 {
@@ -180,9 +216,9 @@ static esp_err_t root_get_handler(httpd_req_t *req)
     return ESP_FAIL;
 }
 
-void srv_send_packet(uint8_t *packet, int size)
+void server_send_packet(uint8_t *packet, int size)
 {
-    if (ws_client_fd < 0)
+    if (!hasAnyClient())
         return;
 
     httpd_ws_frame_t frame = {
@@ -190,17 +226,75 @@ void srv_send_packet(uint8_t *packet, int size)
         .payload = packet,
         .len = size};
 
-    esp_err_t ret = httpd_ws_send_data(
-        s_server,
-        ws_client_fd,
-        &frame);
+    for (size_t i = 0; i < MAX_CLIENT_COUNT; i++)
+    {
+        if (clients[i].ws_client_fd == -1)
+        {
+            continue;
+        }
+        //   httpd_ws_send_data_async
+        esp_err_t ret = httpd_ws_send_data(
+            s_server,
+            clients[i].ws_client_fd,
+            &frame);
 
+        if (ret != ESP_OK)
+        {
+            ESP_LOGE(TAG, "WS send failed: %s", esp_err_to_name(ret));
+            httpd_sess_trigger_close(s_server, clients[i].ws_client_fd);
+            clients[i].ws_client_fd = -1;
+        }
+    }
+}
+
+esp_err_t receiveCommand(httpd_req_t *req)
+{
+    httpd_ws_frame_t ws_pkt;
+    memset(&ws_pkt, 0, sizeof(httpd_ws_frame_t));
+
+    // frame length
+    esp_err_t ret = httpd_ws_recv_frame(req, &ws_pkt, 0);
     if (ret != ESP_OK)
     {
-        ESP_LOGE(TAG, "WS send failed: %s", esp_err_to_name(ret));
-        httpd_sess_trigger_close(s_server, ws_client_fd);
-        ws_client_fd = -1;
+        ESP_LOGE(TAG, "Failed to get WS frame length: %s", esp_err_to_name(ret));
+        return ret;
     }
+
+    if (ws_pkt.len == 0)
+    {
+        ESP_LOGW(TAG, "Empty WS frame");
+        return ESP_OK;
+    }
+
+    if (ws_pkt.len >= RECEIVE_BUFFER_SIZE)
+    {
+        ESP_LOGW(TAG, "WS command too large: %d bytes", ws_pkt.len);
+        return ESP_ERR_INVALID_SIZE;
+    }
+
+    ws_pkt.payload = receiveBuffer;
+
+    // Second call: actually read payload
+    ret = httpd_ws_recv_frame(req, &ws_pkt, ws_pkt.len);
+    if (ret != ESP_OK)
+    {
+        ESP_LOGE(TAG, "Failed to receive WS frame: %s", esp_err_to_name(ret));
+        return ret;
+    }
+
+    if (ws_pkt.type == HTTPD_WS_TYPE_BINARY)
+    {
+        ESP_LOGI(TAG, "Received binary frame, len=%d", ws_pkt.len);
+        if (s_data_receive_callback != NULL)
+        {
+            s_data_receive_callback(receiveBuffer, ws_pkt.len);
+        }
+    }
+    return ESP_OK;
+}
+void server_set_data_receive(receive_callback_t callback)
+{
+    s_data_receive_callback = callback;
 }
 static esp_err_t ws_handler(httpd_req_t *req)
 {
@@ -209,16 +303,26 @@ static esp_err_t ws_handler(httpd_req_t *req)
     {
         ESP_LOGI(TAG, "WebSocket handshake done");
         int new_fd = httpd_req_to_sockfd(req);
-        if (ws_client_fd >= 0 && ws_client_fd != new_fd && s_server != NULL)
+        int slot = getFreeClientSlot(new_fd);
+        if (slot > -1)
         {
-            ESP_LOGI(TAG, "Closing previous WS client fd=%d", ws_client_fd);
-            httpd_sess_trigger_close(s_server, ws_client_fd);
+            clients[slot].ws_client_fd = new_fd;
+            ESP_LOGI(TAG, "Client %d set to slot %d", new_fd, slot);
         }
-        ws_client_fd = new_fd;
+        else
+        {
+            if (s_server != NULL)
+            {
+                ESP_LOGI(TAG, "Closing previous WS client fd=%d", clients[0].ws_client_fd);
+                httpd_sess_trigger_close(s_server, clients[0].ws_client_fd);
+            }
+            clients[0].ws_client_fd = new_fd;
+        }
+
         return ESP_OK;
     }
 
-    return ESP_OK;
+    return receiveCommand(req);
 }
 
 void server_start(void)
@@ -272,4 +376,10 @@ void server_stop(void)
 void init_server(void)
 {
     ESP_ERROR_CHECK(mount_spiffs("/spiffs"));
+    ESP_LOGI(TAG, "Number of max clients: %d", MAX_CLIENT_COUNT);
+    memset(receiveBuffer, 0, sizeof(receiveBuffer));
+    for (size_t i = 0; i < MAX_CLIENT_COUNT; i++)
+    {
+        clients[i].ws_client_fd = -1;
+    }
 }

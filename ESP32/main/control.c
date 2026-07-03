@@ -5,61 +5,220 @@
 #include "esp_heap_caps.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+#include "freertos/queue.h"
 #include "freertos/message_buffer.h"
 #include "driver/spi_master.h"
+#include "server.h"
 
 #define PIN_CS 10
 #define PIN_MISO 13
 #define PIN_MOSI 11
 #define PIN_SCLK 12
-#define CLK_FREQ         (1*1000*1000) //1Mhz
-
+#define CLK_FREQ (1 * 1000 * 1000) // 1Mhz
+#define TRANSACTION_QUEUE_LEN 8
+typedef enum
+{
+    CC_NONE = 0,
+    CC_WRITE = 0x82,
+    CC_READ = 0x41,
+    CC_NUM
+} control_command_t;
+typedef struct
+{
+    spi_transaction_t transaction;
+    QueueHandle_t responseHandle;
+} transit_message_t;
 static const char *TAG = "Control";
 
- spi_device_handle_t handle;
-static void blinky( void *pvParameters )
+static spi_device_handle_t handle;
+static QueueHandle_t transmit_queue;
+static void SendCommandArray(uint16_t address, uint8_t data[4])
 {
-    uint8_t led = 0x01;
-    bool dir_right = true; 
-    while(true)
-    {
-    vTaskDelay(300 / portTICK_PERIOD_MS);
-    uint8_t out = led & 0x0F;
-
-    spi_transaction_t trans3 = {
+    transit_message_t trans = {
+        .transaction = {
             .flags = SPI_TRANS_USE_TXDATA,
-            .cmd = 0x82,
-            .addr = 0x05,
+            .cmd = CC_WRITE,
+            .addr = address,
             .length = 32,
             .rxlength = 0,
             .tx_buffer = NULL,
             .rx_buffer = NULL,
-            .tx_data[0] = 0,
-            .tx_data[1] = 0,
-            .tx_data[2] = 0,
-            .tx_data[3] = out,
+            .tx_data[0] = data[0],
+            .tx_data[1] = data[1],
+            .tx_data[2] = data[2],
+            .tx_data[3] = data[3],
+        },
+        .responseHandle = NULL,
     };
+    if (xQueueSend(transmit_queue, &trans, 0) != pdTRUE)
+    {
+        ESP_LOGW(TAG, "transmit queue full");
+    }
+}
+static void SendCommandInt(uint16_t address, uint32_t data)
+{
+    transit_message_t trans = {
+        .transaction = {
+            .flags = SPI_TRANS_USE_TXDATA,
+            .cmd = CC_WRITE,
+            .addr = address,
+            .length = 32,
+            .rxlength = 0,
+            .tx_buffer = NULL,
+            .rx_buffer = NULL,
+            .tx_data[0] = (uint8_t)(data >> 24),
+            .tx_data[1] = (uint8_t)(data >> 16),
+            .tx_data[2] = (uint8_t)(data >> 8),
+            .tx_data[3] = (uint8_t)(data >> 0),
+        },
+        .responseHandle = NULL,
+    };
+    if (xQueueSend(transmit_queue, &trans, 0) != pdTRUE)
+    {
+        ESP_LOGW(TAG, "transmit queue full");
+    }
+}
+static void ReadDataArray(uint16_t address, QueueHandle_t responseHandle, uint8_t data[4])
+{
+    transit_message_t trans = {
+        .transaction = {
+            .flags = SPI_TRANS_USE_RXDATA,
+            .cmd = CC_READ,
+            .addr = address,
+            .length = 0,
+            .rxlength = 32,
+            .tx_buffer = NULL,
+            .rx_buffer = NULL},
+        .responseHandle = responseHandle,
+    };
+    if (xQueueSend(transmit_queue, &trans, 0) != pdTRUE)
+    {
+        ESP_LOGW(TAG, "transmit queue full");
+        return;
+    }
+    if (xQueueReceive(responseHandle, data, portMAX_DELAY) != pdTRUE)
+    {
+        ESP_LOGW(TAG, "Read data failed");
+    }
+    ESP_LOGI(TAG, "Received3: %02X %02X %02X %02X", data[0], data[1], data[2], data[3]);
+}
 
-     if (dir_right) {
-        if (led == 0x08) {      // reached bit 3: 0000_1000
-            dir_right = false;
-            led >>= 1;
-        } else {
-            led <<= 1;
-        }
-    } else {
-        if (led == 0x01) {      // reached bit 0: 0000_0001
-            dir_right = true;
-            led <<= 1;
-        } else {
-            led >>= 1;
-        }
+static void ReadDataInt(uint16_t address, QueueHandle_t responseHandle, uint32_t *out)
+{
+    transit_message_t trans = {
+        .transaction = {
+            .flags = SPI_TRANS_USE_RXDATA,
+            .cmd = CC_READ,
+            .addr = address,
+            .length = 0,
+            .rxlength = 32,
+            .tx_buffer = NULL,
+            .rx_buffer = NULL},
+        .responseHandle = responseHandle,
+    };
+    if (xQueueSend(transmit_queue, &trans, 0) != pdTRUE)
+    {
+        ESP_LOGW(TAG, "transmit queue full");
+        return;
+    }
+    uint32_t res = 0;
+    if (xQueueReceive(responseHandle, &res, portMAX_DELAY) != pdTRUE)
+    {
+        ESP_LOGW(TAG, "Read data failed");
     }
 
-    ESP_ERROR_CHECK(spi_device_transmit(handle, &trans3));
+    *out = res;
+}
+
+static void blinky(void *pvParameters)
+{
+    uint8_t led = 0x01;
+    bool dir_right = true;
+    while (true)
+    {
+        vTaskDelay(300 / portTICK_PERIOD_MS);
+        uint8_t out = led & 0x0F;
+
+        // spi_transaction_t trans3 = {
+        //     .flags = SPI_TRANS_USE_TXDATA,
+        //     .cmd = 0x82,
+        //     .addr = 0x0005,
+        //     .length = 32,
+        //     .rxlength = 0,
+        //     .tx_buffer = NULL,
+        //     .rx_buffer = NULL,
+        //     .tx_data[0] = 0,
+        //     .tx_data[1] = 0,
+        //     .tx_data[2] = 0,
+        //     .tx_data[3] = out,
+        // };
+
+        if (dir_right)
+        {
+            if (led == 0x08)
+            { // reached bit 3: 0000_1000
+                dir_right = false;
+                led >>= 1;
+            }
+            else
+            {
+                led <<= 1;
+            }
+        }
+        else
+        {
+            if (led == 0x01)
+            { // reached bit 0: 0000_0001
+                dir_right = true;
+                led <<= 1;
+            }
+            else
+            {
+                led >>= 1;
+            }
+        }
+        SendCommandInt(0x0005, out);
+        // ESP_ERROR_CHECK(spi_device_transmit(handle, &trans3));
     }
 }
 
+static void transmit_task(void *pvParameters)
+{
+    transit_message_t msg;
+
+    while (true)
+    {
+        if (xQueueReceive(transmit_queue, &msg.transaction, portMAX_DELAY) == pdTRUE)
+        {
+            ESP_ERROR_CHECK(spi_device_transmit(handle, &msg.transaction));
+            if (msg.transaction.flags == SPI_TRANS_USE_RXDATA && msg.responseHandle != NULL)
+            {
+                ESP_LOGI(TAG, "Received: %c %02X %02X %02X %02X", msg.transaction.rx_data, msg.transaction.rx_data[0], msg.transaction.rx_data[1], msg.transaction.rx_data[2], msg.transaction.rx_data[3]);
+                if (xQueueSend(msg.responseHandle, &msg.transaction.rx_data, 0) != pdTRUE)
+                {
+                    ESP_LOGW(TAG, "response queue full");
+                }
+            }
+        }
+    }
+}
+
+void control_enable_capture(bool enabled)
+{
+    if (enabled)
+    {
+        SendCommandInt(0x0002, 0x00000001);
+    }
+    else
+    {
+        SendCommandInt(0x0003, 0x00000001);
+    }
+}
+void control_get_control_register(QueueHandle_t recieveQueue, uint8_t reg[4])
+{
+    // reg[0] = 0xCF;
+    ReadDataArray(0x0001, recieveQueue, reg);
+}
 void init_control()
 {
     spi_bus_config_t buscfg = {
@@ -68,61 +227,57 @@ void init_control()
         .miso_io_num = PIN_MISO,
         .quadwp_io_num = -1,
         .quadhd_io_num = -1,
-        .max_transfer_sz = 32 //maximum transfer size TODO:TBD
+        .max_transfer_sz = 32 // maximum transfer size TODO:TBD
     };
     ESP_ERROR_CHECK(spi_bus_initialize(SPI2_HOST, &buscfg, SPI_DMA_CH_AUTO));
 
-
     spi_device_interface_config_t devcfg = {
         .command_bits = 8,
-        .address_bits = 8,
+        .address_bits = 16,
         .clock_speed_hz = CLK_FREQ,
-        .mode = 0,          //SPI mode 0
+        .mode = 0, // SPI mode 0
         .spics_io_num = PIN_CS,
         .queue_size = 1,
         .flags = SPI_DEVICE_HALFDUPLEX,
         .dummy_bits = 12,
-        .input_delay_ns = 0
-    };
+        .input_delay_ns = 0};
 
-   
     ESP_ERROR_CHECK(spi_bus_add_device(SPI2_HOST, &devcfg, &handle));
-    uint32_t val = 123;
-    spi_transaction_t trans = {
-            .flags = SPI_TRANS_USE_TXDATA,
-            .cmd = 0x82,
-            .addr = 0x0C,
-            .length = 32,
-            .rxlength = 0,
-            .tx_buffer = NULL,
-            .rx_buffer = NULL,
-            .tx_data[0] = 0x01,
-            .tx_data[1] = 0x23,
-            .tx_data[2] = 0x45,
-            .tx_data[3] = 0x67,
-    };
-    ESP_ERROR_CHECK(spi_device_transmit(handle, &trans));
+    // uint32_t val = 123;
+    // spi_transaction_t trans = {
+    //     .flags = SPI_TRANS_USE_TXDATA,
+    //     .cmd = 0x82,
+    //     .addr = 0x000C,
+    //     .length = 32,
+    //     .rxlength = 0,
+    //     .tx_buffer = NULL,
+    //     .rx_buffer = NULL,
+    //     .tx_data[0] = 0x01,
+    //     .tx_data[1] = 0x23,
+    //     .tx_data[2] = 0x45,
+    //     .tx_data[3] = 0x67,
+    // };
+    // ESP_ERROR_CHECK(spi_device_transmit(handle, &trans));
 
-        spi_transaction_t trans2 = {
-            .flags= SPI_TRANS_USE_RXDATA,
-            .cmd = 0x41,
-            .addr = 0x0C,
-            .length = 0,
-            .rxlength = 32,
-            .tx_buffer = NULL,
-            .rx_buffer = NULL
-    };
-    ESP_ERROR_CHECK(spi_device_transmit(handle, &trans2));
+    // spi_transaction_t trans2 = {
+    //     .flags = SPI_TRANS_USE_RXDATA,
+    //     .cmd = 0x41,
+    //     .addr = 0x000C,
+    //     .length = 0,
+    //     .rxlength = 32,
+    //     .tx_buffer = NULL,
+    //     .rx_buffer = NULL};
+    // ESP_ERROR_CHECK(spi_device_transmit(handle, &trans2));
 
-
-   // printf("%02X ", dataBuffer[i]);
-    ESP_LOGI(TAG, "Received: %c %02X %02X %02X %02X" , trans2.rx_data,trans2.rx_data[0],trans2.rx_data[1],trans2.rx_data[2],trans2.rx_data[3]);
-
+    // // printf("%02X ", dataBuffer[i]);
+    // ESP_LOGI(TAG, "Received: %c %02X %02X %02X %02X", trans2.rx_data, trans2.rx_data[0], trans2.rx_data[1], trans2.rx_data[2], trans2.rx_data[3]);
+    transmit_queue = xQueueCreate(TRANSACTION_QUEUE_LEN, sizeof(transit_message_t));
+    if (xTaskCreate(transmit_task, "transmit_task", 4096, NULL, 10, NULL) != pdPASS)
+    {
+        ESP_LOGE(TAG, "Failed to start transmit_task");
+    }
     if (xTaskCreate(blinky, "blinky", 4096, NULL, 10, NULL) != pdPASS)
     {
         ESP_LOGE(TAG, "Failed to start blinky");
     }
-
-
 }
-
