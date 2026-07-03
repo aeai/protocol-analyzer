@@ -1,4 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from "preact/hooks";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "preact/hooks";
 import { AnalyzerRuntime } from "../analyzerRuntime";
 import { parseEventBuffer } from "./webSocketParser";
 
@@ -9,6 +15,18 @@ export function useWebSocket(
   const wsRef = useRef(null);
   const indx = useRef<bigint>(0n);
   const [connectionState, setConnectionState] = useState("connecting");
+
+  const sendCommand = useCallback((data: Uint8Array | ArrayBuffer): boolean => {
+    const ws = wsRef.current;
+
+    if (!ws || ws.readyState !== WebSocket.OPEN) {
+      console.warn("WebSocket is not open, cannot send:", data);
+      return false;
+    }
+
+    ws.send(data);
+    return true;
+  }, []);
 
   useEffect(() => {
     console.log(import.meta.env.MODE);
@@ -48,16 +66,21 @@ export function useWebSocket(
         ws.onmessage = (event) => {
           if (!isMounted) return;
           const eventBytes = new Uint8Array(event.data);
-          //console.log("WS message:", eventBytes);
+          const evtType = eventBytes[0];
+          if (evtType === 0xcf) {
+            console.error("Arrived: ", eventBytes);
+          } else if (evtType === 0xab) {
+            const packets = parseEventBuffer(eventBytes, indx.current);
+            indx.current += BigInt(packets.length);
 
-          const packets = parseEventBuffer(eventBytes, indx.current);
-          indx.current += BigInt(packets.length);
-
-          for (const msg of packets) {
-            runtime.packets.push(msg);
-            runtime.session.onPacketArrive(msg);
+            for (const msg of packets) {
+              runtime.packets.push(msg);
+              runtime.session.onPacketArrive(msg);
+            }
+            onPacketsChanged();
+          } else {
+            console.error("Unknown package received, type:", evtType);
           }
-          onPacketsChanged();
         };
       } catch (err) {
         console.error("WS connect failed:", err);
@@ -75,5 +98,6 @@ export function useWebSocket(
 
   return {
     connectionState,
+    sendCommand,
   };
 }

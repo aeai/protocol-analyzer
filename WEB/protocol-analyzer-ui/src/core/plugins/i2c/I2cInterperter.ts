@@ -66,7 +66,10 @@ export class I2cInterpreter {
     this.filteredBuffer = new FilteredRingBuffer(1000, filterModel);
     this.filteredBuffer.source = this.history;
   }
-
+  public clear() {
+    this.history.clear();
+    this.filteredBuffer.clear();
+  }
   public addPacket(rawPacket: AnalyzerPacket) {
     const flags = rawPacket.payload[2];
 

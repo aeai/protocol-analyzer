@@ -20,9 +20,12 @@ export function App() {
   const packetRefreshCallbackRef = useRef<(() => void) | null>(null);
   const [navCollapsed, setNavCollapsed] = useState(false);
 
-  const { connectionState } = useWebSocket(runtimeRef.current, () =>
-    packetRefreshCallbackRef.current?.(),
+  const { connectionState, sendCommand } = useWebSocket(
+    runtimeRef.current,
+    () => packetRefreshCallbackRef.current?.(),
   );
+
+  runtimeRef.current.cmdTranslator.sendCommand = sendCommand;
 
   return (
     <div
@@ -73,6 +76,21 @@ export function App() {
         </div>
 
         <div className="titlebar-status">
+          <button
+            disabled={connectionState !== "open"}
+            onClick={() => {
+              if (!runtimeRef.current.session.captureEnabled) {
+                runtimeRef.current.packets.clear();
+                runtimeRef.current.session.onSessionStart();
+                runtimeRef.current.cmdTranslator.enableCapture(true);
+              } else {
+                runtimeRef.current.session.onSessionEnd();
+                runtimeRef.current.cmdTranslator.enableCapture(false);
+              }
+            }}
+          >
+            Start capture
+          </button>
           <StatusBadge state={connectionState} />
           <span>Packets: {runtimeRef.current.packets.count}</span>
           <span>Dropped: 0</span>

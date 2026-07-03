@@ -18,7 +18,10 @@ export function bytesToLong(bytes: Uint8Array): bigint {
   return value;
 }
 
-export function parseEventChunk(chunk: Uint8Array, idx: bigint): AnalyzerPacket {
+export function parseEventChunk(
+  chunk: Uint8Array,
+  idx: bigint,
+): AnalyzerPacket {
   const protocolNum = (chunk[0] >> 5) & 0x07;
   const channel = chunk[1];
   const timestamp = bytesToLong(chunk.slice(2, 8));
@@ -40,7 +43,7 @@ export function parseEventBuffer(
   const packets: AnalyzerPacket[] = [];
   let idx = startIdx;
 
-  for (let i = 0; i < data.length; i += EVENT_SIZE) {
+  for (let i = 1; i < data.length; i += EVENT_SIZE) {
     packets.push(parseEventChunk(data.slice(i, i + EVENT_SIZE), idx));
     idx++;
   }

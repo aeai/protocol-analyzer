@@ -16,6 +16,8 @@ export interface AnalyzerPluginFactoryCreationSettingsProp<
 
 export interface AnalyzerPlugin {
   dispose(): void;
+  onSessionStart(): void;
+  onSessionEnd(): void;
   onPacket(packet: AnalyzerPacket): void;
   id: string;
   friendlyName: string;

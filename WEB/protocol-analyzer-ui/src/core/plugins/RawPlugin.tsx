@@ -152,6 +152,10 @@ export class RawPlugin implements AnalyzerPlugin {
     this.filterModel = new RawFilterModel();
     this.filteredBuffer = new FilteredRingBuffer(10000, this.filterModel);
   }
+  onSessionStart(): void {
+    this.filteredBuffer.clear();
+  }
+  onSessionEnd(): void {}
 }
 
 export const RawPluginFactory: AnalyzerPluginFactory = {

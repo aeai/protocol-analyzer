@@ -104,6 +104,10 @@ export class UartPlugin implements AnalyzerPlugin {
   dispose(): void {
     throw new Error("Method not implemented.");
   }
+  onSessionStart(): void {
+    this.filteredBuffer.clear();
+  }
+  onSessionEnd(): void {}
   onPacket(packet: AnalyzerPacket): void {
     if (packet.channel == this.settings.rxChannel) {
       this.data.addCharacter(packet, true);
