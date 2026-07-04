@@ -14,39 +14,77 @@
 static const char *TAG = "net";
 #define FILE_PATH_MAX 256
 #define SCRATCH_BUFSIZE 1024
-#define MAX_CLIENT_COUNT 8
+
 #define RECEIVE_BUFFER_SIZE 256
 static httpd_handle_t s_server = NULL;
 static receive_callback_t s_data_receive_callback = NULL;
+static TaskHandle_t pingTask = NULL;
 static uint8_t receiveBuffer[RECEIVE_BUFFER_SIZE];
-// static int ws_client_fd = -1;
-typedef struct
-{
-    int ws_client_fd;
-} client_data_t;
-static client_data_t clients[MAX_CLIENT_COUNT];
+SemaphoreHandle_t client_mutex = NULL;
+static int clients[SERVER_MAX_CLIENT_COUNT];
+static volatile uint32_t s_version = 0;
 
+static void server_update_context(server_task_context_t *ctx)
+{
+    if (ctx->version == s_version)
+    {
+        return;
+    }
+
+    if (xSemaphoreTake(client_mutex, portMAX_DELAY) == pdTRUE)
+    {
+        memcpy(ctx->clients, clients, sizeof(clients));
+        ctx->version = s_version;
+        xSemaphoreGive(client_mutex);
+    }
+}
+static void server_remove_client(int slot, int socket)
+{
+    if (xSemaphoreTake(client_mutex, portMAX_DELAY) == pdTRUE)
+    {
+        if (slot != -1)
+        {
+            ESP_LOGW(TAG, "Client %d removed from slot %d", clients[slot], slot);
+            clients[slot] = -1;
+        }
+        else
+        {
+            for (size_t i = 0; i < SERVER_MAX_CLIENT_COUNT; i++)
+            {
+                if (clients[i] == socket)
+                {
+                    ESP_LOGW(TAG, "Client %d removed from slot %d", clients[i], i);
+                    clients[i] = -1;
+                    break;
+                }
+            }
+        }
+        s_version++;
+        xSemaphoreGive(client_mutex);
+    }
+}
 static int getFreeClientSlot(int new_fd)
 {
     int res = -1;
-    for (size_t i = 0; i < MAX_CLIENT_COUNT; i++)
+    for (size_t i = 0; i < SERVER_MAX_CLIENT_COUNT; i++)
     {
-        if (clients[i].ws_client_fd == new_fd)
+        if (clients[i] == new_fd)
         {
             return i;
         }
-        else if (clients[i].ws_client_fd == -1)
+        else if (clients[i] == -1)
         {
             res = i;
         }
     }
-    return -1;
+    return res;
 }
-static int hasAnyClient()
+
+static int hasAnyClient(server_task_context_t *ctx)
 {
-    for (size_t i = 0; i < MAX_CLIENT_COUNT; i++)
+    for (size_t i = 0; i < SERVER_MAX_CLIENT_COUNT; i++)
     {
-        if (clients[i].ws_client_fd != -1)
+        if (ctx->clients[i] != -1)
         {
             return true;
         }
@@ -216,34 +254,81 @@ static esp_err_t root_get_handler(httpd_req_t *req)
     return ESP_FAIL;
 }
 
-void server_send_packet(uint8_t *packet, int size)
+void server_send_packet(server_task_context_t *ctx, uint8_t *packet, int size)
 {
-    if (!hasAnyClient())
-        return;
 
+    server_update_context(ctx);
+    if (!hasAnyClient(ctx))
+    {
+        return;
+    }
     httpd_ws_frame_t frame = {
         .type = HTTPD_WS_TYPE_BINARY,
         .payload = packet,
         .len = size};
-
-    for (size_t i = 0; i < MAX_CLIENT_COUNT; i++)
+    for (size_t i = 0; i < SERVER_MAX_CLIENT_COUNT; i++)
     {
-        if (clients[i].ws_client_fd == -1)
+        if (ctx->clients[i] == -1)
         {
             continue;
         }
         //   httpd_ws_send_data_async
         esp_err_t ret = httpd_ws_send_data(
             s_server,
-            clients[i].ws_client_fd,
+            ctx->clients[i],
             &frame);
 
         if (ret != ESP_OK)
         {
+
             ESP_LOGE(TAG, "WS send failed: %s", esp_err_to_name(ret));
-            httpd_sess_trigger_close(s_server, clients[i].ws_client_fd);
-            clients[i].ws_client_fd = -1;
+            httpd_sess_trigger_close(s_server, ctx->clients[i]);
+            ctx->clients[i] = -1;
+            server_remove_client(i, -1);
         }
+    }
+}
+
+static void server_ping_cb(esp_err_t err, int socket, void *arg)
+{
+    if (err != ESP_OK)
+    {
+        ESP_LOGW(TAG, "WS async send failed fd=%d: %s", socket, esp_err_to_name(err));
+        httpd_sess_trigger_close(s_server, socket);
+        server_remove_client(-1, socket);
+    }
+}
+
+static void server_ping(server_task_context_t *ctx)
+{
+    if (s_server == NULL)
+    {
+        return;
+    }
+    server_update_context(ctx);
+    if (!hasAnyClient(ctx))
+    {
+        return;
+    }
+    httpd_ws_frame_t frame = {
+        .final = true,
+        .fragmented = false,
+        .type = HTTPD_WS_TYPE_PING,
+        .payload = NULL,
+        .len = 0,
+    };
+    for (size_t i = 0; i < SERVER_MAX_CLIENT_COUNT; i++)
+    {
+        if (ctx->clients[i] == -1)
+        {
+            continue;
+        }
+        httpd_ws_send_data_async(
+            s_server,
+            ctx->clients[i],
+            &frame,
+            server_ping_cb,
+            ctx);
     }
 }
 
@@ -303,26 +388,42 @@ static esp_err_t ws_handler(httpd_req_t *req)
     {
         ESP_LOGI(TAG, "WebSocket handshake done");
         int new_fd = httpd_req_to_sockfd(req);
-        int slot = getFreeClientSlot(new_fd);
-        if (slot > -1)
-        {
-            clients[slot].ws_client_fd = new_fd;
-            ESP_LOGI(TAG, "Client %d set to slot %d", new_fd, slot);
-        }
-        else
-        {
-            if (s_server != NULL)
-            {
-                ESP_LOGI(TAG, "Closing previous WS client fd=%d", clients[0].ws_client_fd);
-                httpd_sess_trigger_close(s_server, clients[0].ws_client_fd);
-            }
-            clients[0].ws_client_fd = new_fd;
-        }
 
+        if (xSemaphoreTake(client_mutex, portMAX_DELAY) == pdTRUE)
+        {
+            int slot = getFreeClientSlot(new_fd);
+            if (slot > -1)
+            {
+                clients[slot] = new_fd;
+                ESP_LOGI(TAG, "Client %d set to slot %d", new_fd, slot);
+            }
+            else
+            {
+                if (s_server != NULL)
+                {
+                    ESP_LOGI(TAG, "Closing previous WS client fd=%d", clients[SERVER_MAX_CLIENT_COUNT - 1]);
+                    httpd_sess_trigger_close(s_server, clients[SERVER_MAX_CLIENT_COUNT - 1]);
+                }
+                clients[SERVER_MAX_CLIENT_COUNT - 1] = new_fd;
+            }
+            s_version++;
+            xSemaphoreGive(client_mutex);
+        }
         return ESP_OK;
     }
 
     return receiveCommand(req);
+}
+
+void client_ping()
+{
+    server_task_context_t ctx;
+    ctx.version = -1;
+    while (true)
+    {
+        server_ping(&ctx);
+        vTaskDelay(pdMS_TO_TICKS(5000));
+    }
 }
 
 void server_start(void)
@@ -376,10 +477,16 @@ void server_stop(void)
 void init_server(void)
 {
     ESP_ERROR_CHECK(mount_spiffs("/spiffs"));
-    ESP_LOGI(TAG, "Number of max clients: %d", MAX_CLIENT_COUNT);
+    ESP_LOGI(TAG, "Number of max clients: %d", SERVER_MAX_CLIENT_COUNT);
     memset(receiveBuffer, 0, sizeof(receiveBuffer));
-    for (size_t i = 0; i < MAX_CLIENT_COUNT; i++)
+    client_mutex = xSemaphoreCreateMutex();
+    for (size_t i = 0; i < SERVER_MAX_CLIENT_COUNT; i++)
     {
-        clients[i].ws_client_fd = -1;
+        clients[i] = -1;
+    }
+    if (xTaskCreate(client_ping, "client_ping", 4096, NULL, 10, &pingTask) != pdPASS)
+    {
+        ESP_LOGE(TAG, "Failed to start ping task");
+        abort();
     }
 }

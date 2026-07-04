@@ -68,7 +68,7 @@ export function useWebSocket(
           const eventBytes = new Uint8Array(event.data);
           const evtType = eventBytes[0];
           if (evtType === 0xcf) {
-            console.error("Arrived: ", eventBytes);
+            runtime.cmdTranslator.parseCommandEvent(eventBytes);
           } else if (evtType === 0xab) {
             const packets = parseEventBuffer(eventBytes, indx.current);
             indx.current += BigInt(packets.length);

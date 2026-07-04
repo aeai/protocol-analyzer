@@ -6,14 +6,17 @@ import {
 } from "../sdk";
 import { AnalyzerHost } from "../sdk/AnalyzerHost";
 import { AnalyzerPlugin } from "../sdk/AnalyzerPlugin";
+import { Signal } from "../sdk/Signal";
 import { PluginRepository } from "./plugins/PluginRepository";
 
 export class AnalyzerRuntime {
   public readonly packets: RingBuffer<AnalyzerPacket> =
     new MutableRingBuffer<AnalyzerPacket>(10_000);
   public readonly pluginRepository = new PluginRepository();
-  public readonly session: CaptureSession = new CaptureSession();
   public readonly cmdTranslator: CommandTranslator = new CommandTranslator();
+  public readonly session: CaptureSession = new CaptureSession(
+    this.cmdTranslator,
+  );
   constructor() {
     this.session.addTab(
       this.pluginRepository.getById("raw").create("raw", "Raw", null),
@@ -30,9 +33,22 @@ export function createAnalyzerHost(
     requestRender,
   };
 }
+export enum CommandType {
+  UNKNOWN = 0,
+  CONTROL_REGISTER = 1,
+}
+export type ComandResponse =
+  | { type: CommandType.CONTROL_REGISTER; captureRunning: boolean }
+  | { type: CommandType.UNKNOWN };
 
 export class CommandTranslator {
   public sendCommand: (data: Uint8Array | ArrayBuffer) => boolean;
+
+  private readonly onCommandSource = Signal.create<ComandResponse>();
+
+  public get onCommand(): Signal<ComandResponse> {
+    return this.onCommandSource.signal;
+  }
 
   public enableCapture(enabled: boolean) {
     const data = new Uint8Array(2);
@@ -41,13 +57,41 @@ export class CommandTranslator {
     console.log("Set:", data);
     this.sendCommand(data);
   }
+
+  public parseCommandEvent(data: Uint8Array) {
+    const type = data[1];
+    switch (type) {
+      case CommandType.CONTROL_REGISTER:
+        this.onCommandSource.trigger({
+          type: CommandType.CONTROL_REGISTER,
+          captureRunning: (data[5] & 0x01) !== 0,
+        });
+        break;
+      default:
+        break;
+    }
+  }
 }
 
 export class CaptureSession {
   private readonly pluginMap = new Map<string, AnalyzerPlugin>();
   private pluginArray: AnalyzerPlugin[] = [];
   private nextPluginIdx: number = 0;
-  public captureEnabled: boolean = false;
+
+  public get captureEnabled(): boolean {
+    const reg = this.lastCommandResponse;
+
+    if (reg === null) {
+      return false;
+    }
+
+    if (reg.type !== CommandType.CONTROL_REGISTER) {
+      return false;
+    }
+    return reg.captureRunning;
+  }
+
+  private lastCommandResponse: ComandResponse = null;
   public getAll(): readonly AnalyzerPlugin[] {
     return this.pluginArray;
   }
@@ -75,13 +119,11 @@ export class CaptureSession {
   }
 
   public onSessionStart() {
-    this.captureEnabled = true;
     this.pluginArray.forEach((plugin) => {
       plugin.onSessionStart();
     });
   }
   public onSessionEnd() {
-    this.captureEnabled = false;
     this.pluginArray.forEach((plugin) => {
       plugin.onSessionEnd();
     });
@@ -91,5 +133,9 @@ export class CaptureSession {
       plugin.onPacket(packet);
     });
   }
-  constructor() {}
+  constructor(translator: CommandTranslator) {
+    translator.onCommand.subscribe((cr: ComandResponse) => {
+      this.lastCommandResponse = cr;
+    });
+  }
 }

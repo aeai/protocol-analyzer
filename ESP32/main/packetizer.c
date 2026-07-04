@@ -109,6 +109,8 @@ static void packetizer_task(void *pvParameters)
     memset(&current_event, 0, sizeof(current_event));
     current_event.status = AEPS_NA;
     int frameCounter = 0;
+    server_task_context_t ctx;
+    ctx.version = -1;
     while (true)
     {
 
@@ -150,7 +152,7 @@ static void packetizer_task(void *pvParameters)
             if (boundle_idx >= 577 - AE_SIZE)
             {
                 printf("Sending inside frame: %d", boundle_idx);
-                server_send_packet(boundle, boundle_idx);
+                server_send_packet(&ctx, boundle, boundle_idx);
                 boundle_idx = 1;
                 boundle[0] = EVENT_BOUNDLE_MARKER;
             }
@@ -162,7 +164,7 @@ static void packetizer_task(void *pvParameters)
             if (boundle_idx > 1)
             {
                 // printf("Sending after frame: %d \n", boundle_idx);
-                server_send_packet(boundle, boundle_idx);
+                server_send_packet(&ctx, boundle, boundle_idx);
                 // printf("OK: ");
 
                 // for(int i = 0 ; i < boundle_idx;i++)

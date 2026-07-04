@@ -100,7 +100,6 @@ static void ReadDataArray(uint16_t address, QueueHandle_t responseHandle, uint8_
     {
         ESP_LOGW(TAG, "Read data failed");
     }
-    ESP_LOGI(TAG, "Received3: %02X %02X %02X %02X", data[0], data[1], data[2], data[3]);
 }
 
 static void ReadDataInt(uint16_t address, QueueHandle_t responseHandle, uint32_t *out)

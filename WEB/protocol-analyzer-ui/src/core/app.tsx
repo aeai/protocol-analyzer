@@ -26,6 +26,7 @@ export function App() {
   );
 
   runtimeRef.current.cmdTranslator.sendCommand = sendCommand;
+  const captureEnabled = runtimeRef.current.session.captureEnabled;
 
   return (
     <div
@@ -77,7 +78,9 @@ export function App() {
 
         <div className="titlebar-status">
           <button
+            className={`capture-button ${captureEnabled ? "capturing" : "stopped"}`}
             disabled={connectionState !== "open"}
+            title={captureEnabled ? "Stop capture" : "Start capture"}
             onClick={() => {
               if (!runtimeRef.current.session.captureEnabled) {
                 runtimeRef.current.packets.clear();
@@ -89,7 +92,8 @@ export function App() {
               }
             }}
           >
-            Start capture
+            <span className="capture-icon">{captureEnabled ? "■" : "▶"}</span>
+            <span>{captureEnabled ? "Stop capture" : "Start capture"}</span>
           </button>
           <StatusBadge state={connectionState} />
           <span>Packets: {runtimeRef.current.packets.count}</span>

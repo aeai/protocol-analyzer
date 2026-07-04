@@ -13,17 +13,22 @@
 
 #define COMMAND_QUEUE_LEN 8
 #define RECEIVE_QUEUE_LEN 4
+#define COMMAND_RESPONSE_MARKER 0xCF
 typedef enum
 {
     UCMD_CAPTURE_SET = 1,
     UCMD_UART_CONFIG_SET,
     UCMD_I2C_CONFIG_SET,
     UCMD_NUM,
-} command_type_t;
-
+} command_t;
+typedef enum
+{
+    UCMDR_CONTROL_REGISTER = 1,
+    UCMDR_NUM,
+} command_response_t;
 typedef struct
 {
-    command_type_t type;
+    command_t type;
 
     union
     {
@@ -46,10 +51,20 @@ static QueueHandle_t command_queue;
 static QueueHandle_t receive_queue;
 static const char *TAG = "USER";
 
+static void send_control_register(server_task_context_t *ctx)
+{
+    uint8_t reg[6];
+    reg[0] = COMMAND_RESPONSE_MARKER;
+    reg[1] = UCMDR_CONTROL_REGISTER;
+    control_get_control_register(receive_queue, &reg[2]);
+
+    server_send_packet(ctx, reg, 6);
+}
 static void user_cmd_task(void *arg)
 {
     analyzer_command_t cmd;
-
+    server_task_context_t ctx;
+    ctx.version = -1;
     while (true)
     {
         if (xQueueReceive(command_queue, &cmd, portMAX_DELAY) == pdTRUE)
@@ -58,11 +73,7 @@ static void user_cmd_task(void *arg)
             {
             case UCMD_CAPTURE_SET:
                 control_enable_capture(cmd.capture_set.enabled);
-                uint8_t reg[5];
-                reg[0] = 0xCF;
-                control_get_control_register(receive_queue, &reg[1]);
-                ESP_LOGI(TAG, "Received2: %02X %02X %02X %02X %02X", reg[0], reg[1], reg[2], reg[3], reg[4]);
-                server_send_packet(reg, 5);
+                send_control_register(&ctx);
                 ESP_LOGI(TAG, "Set capture to %d", cmd.capture_set.enabled ? 1 : 0);
                 break;
             default:
