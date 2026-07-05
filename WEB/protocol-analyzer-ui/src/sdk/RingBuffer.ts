@@ -2,6 +2,7 @@ import { FilterModel } from "./filter/FilterModel";
 
 export interface RingBuffer<T> {
   count: number;
+  capacity: number;
   push(item: T);
   get(idx: number): T;
   clear(): void;
@@ -18,7 +19,9 @@ export class ReadOnlyRingBufferView<T> implements RingBuffer<T> {
   public get count(): number {
     return this.owner.count;
   }
-
+  public get capacity(): number {
+    return this.owner.capacity;
+  }
   public push(_item: T) {
     throw new Error("Can't push item to a read only ring buffer!");
   }

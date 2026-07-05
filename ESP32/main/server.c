@@ -1,6 +1,8 @@
 #include <string.h>
+#include <stdint.h>
 #include <sys/stat.h>
 #include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
 #include "freertos/event_groups.h"
 #include "freertos/queue.h"
 #include "esp_event.h"
@@ -10,6 +12,8 @@
 #include "esp_http_server.h"
 #include "server.h"
 #include "esp_spiffs.h"
+#include "keep_alive.h"
+#include "lwip/sockets.h"
 
 static const char *TAG = "net";
 #define FILE_PATH_MAX 256
@@ -18,11 +22,12 @@ static const char *TAG = "net";
 #define RECEIVE_BUFFER_SIZE 256
 static httpd_handle_t s_server = NULL;
 static receive_callback_t s_data_receive_callback = NULL;
-static TaskHandle_t pingTask = NULL;
 static uint8_t receiveBuffer[RECEIVE_BUFFER_SIZE];
 SemaphoreHandle_t client_mutex = NULL;
 static int clients[SERVER_MAX_CLIENT_COUNT];
 static volatile uint32_t s_version = 0;
+
+static wss_keep_alive_t s_keep_alive = NULL;
 
 static void server_update_context(server_task_context_t *ctx)
 {
@@ -272,7 +277,6 @@ void server_send_packet(server_task_context_t *ctx, uint8_t *packet, int size)
         {
             continue;
         }
-        //   httpd_ws_send_data_async
         esp_err_t ret = httpd_ws_send_data(
             s_server,
             ctx->clients[i],
@@ -289,47 +293,38 @@ void server_send_packet(server_task_context_t *ctx, uint8_t *packet, int size)
     }
 }
 
-static void server_ping_cb(esp_err_t err, int socket, void *arg)
+static void send_ping(void *arg)
 {
-    if (err != ESP_OK)
-    {
-        ESP_LOGW(TAG, "WS async send failed fd=%d: %s", socket, esp_err_to_name(err));
-        httpd_sess_trigger_close(s_server, socket);
-        server_remove_client(-1, socket);
-    }
-}
-
-static void server_ping(server_task_context_t *ctx)
-{
-    if (s_server == NULL)
-    {
-        return;
-    }
-    server_update_context(ctx);
-    if (!hasAnyClient(ctx))
-    {
-        return;
-    }
+    int fd = (int)(intptr_t)arg;
     httpd_ws_frame_t frame = {
-        .final = true,
-        .fragmented = false,
         .type = HTTPD_WS_TYPE_PING,
         .payload = NULL,
         .len = 0,
     };
-    for (size_t i = 0; i < SERVER_MAX_CLIENT_COUNT; i++)
+    httpd_ws_send_frame_async(s_server, fd, &frame);
+}
+
+static bool check_client_alive_cb(wss_keep_alive_t h, int fd)
+{
+    return httpd_queue_work(s_server, send_ping, (void *)(intptr_t)fd) == ESP_OK;
+}
+
+static bool client_not_alive_cb(wss_keep_alive_t h, int fd)
+{
+    ESP_LOGW(TAG, "Client fd=%d not alive, closing", fd);
+    httpd_sess_trigger_close(s_server, fd);
+    return true;
+}
+
+static void ws_close_fn(httpd_handle_t hd, int fd)
+{
+    ESP_LOGI(TAG, "Socket fd=%d closed", fd);
+    if (s_keep_alive != NULL)
     {
-        if (ctx->clients[i] == -1)
-        {
-            continue;
-        }
-        httpd_ws_send_data_async(
-            s_server,
-            ctx->clients[i],
-            &frame,
-            server_ping_cb,
-            ctx);
+        wss_keep_alive_remove_client(s_keep_alive, fd);
     }
+    server_remove_client(-1, fd);
+    close(fd);
 }
 
 esp_err_t receiveCommand(httpd_req_t *req)
@@ -337,7 +332,7 @@ esp_err_t receiveCommand(httpd_req_t *req)
     httpd_ws_frame_t ws_pkt;
     memset(&ws_pkt, 0, sizeof(httpd_ws_frame_t));
 
-    // frame length
+    // First call: parse the header (type + length). Payload not read yet.
     esp_err_t ret = httpd_ws_recv_frame(req, &ws_pkt, 0);
     if (ret != ESP_OK)
     {
@@ -345,35 +340,50 @@ esp_err_t receiveCommand(httpd_req_t *req)
         return ret;
     }
 
-    if (ws_pkt.len == 0)
+    if (ws_pkt.len >= RECEIVE_BUFFER_SIZE)
     {
-        ESP_LOGW(TAG, "Empty WS frame");
+        ESP_LOGW(TAG, "WS frame too large (%d bytes), closing", ws_pkt.len);
+        httpd_sess_trigger_close(req->handle, httpd_req_to_sockfd(req));
         return ESP_OK;
     }
 
-    if (ws_pkt.len >= RECEIVE_BUFFER_SIZE)
+    if (ws_pkt.len > 0)
     {
-        ESP_LOGW(TAG, "WS command too large: %d bytes", ws_pkt.len);
-        return ESP_ERR_INVALID_SIZE;
+        ws_pkt.payload = receiveBuffer;
+        ret = httpd_ws_recv_frame(req, &ws_pkt, ws_pkt.len);
+        if (ret != ESP_OK)
+        {
+            ESP_LOGE(TAG, "Failed to receive WS frame: %s", esp_err_to_name(ret));
+            return ret;
+        }
     }
 
-    ws_pkt.payload = receiveBuffer;
-
-    // Second call: actually read payload
-    ret = httpd_ws_recv_frame(req, &ws_pkt, ws_pkt.len);
-    if (ret != ESP_OK)
+    int fd = httpd_req_to_sockfd(req);
+    switch (ws_pkt.type)
     {
-        ESP_LOGE(TAG, "Failed to receive WS frame: %s", esp_err_to_name(ret));
-        return ret;
-    }
-
-    if (ws_pkt.type == HTTPD_WS_TYPE_BINARY)
-    {
-        ESP_LOGI(TAG, "Received binary frame, len=%d", ws_pkt.len);
+    case HTTPD_WS_TYPE_PONG:
+        if (s_keep_alive != NULL)
+        {
+            wss_keep_alive_client_is_active(s_keep_alive, fd);
+        }
+        break;
+    case HTTPD_WS_TYPE_PING:
+        ws_pkt.type = HTTPD_WS_TYPE_PONG;
+        httpd_ws_send_frame(req, &ws_pkt);
+        break;
+    case HTTPD_WS_TYPE_CLOSE:
+        ws_pkt.len = 0;
+        ws_pkt.payload = NULL;
+        httpd_ws_send_frame(req, &ws_pkt);
+        break;
+    case HTTPD_WS_TYPE_BINARY:
         if (s_data_receive_callback != NULL)
         {
             s_data_receive_callback(receiveBuffer, ws_pkt.len);
         }
+        break;
+    default:
+        break;
     }
     return ESP_OK;
 }
@@ -383,7 +393,6 @@ void server_set_data_receive(receive_callback_t callback)
 }
 static esp_err_t ws_handler(httpd_req_t *req)
 {
-    ESP_LOGI(TAG, "WS handler called, method=%d", req->method);
     if (req->method == HTTP_GET)
     {
         ESP_LOGI(TAG, "WebSocket handshake done");
@@ -409,21 +418,14 @@ static esp_err_t ws_handler(httpd_req_t *req)
             s_version++;
             xSemaphoreGive(client_mutex);
         }
+        if (s_keep_alive != NULL)
+        {
+            wss_keep_alive_add_client(s_keep_alive, new_fd);
+        }
         return ESP_OK;
     }
 
     return receiveCommand(req);
-}
-
-void client_ping()
-{
-    server_task_context_t ctx;
-    ctx.version = -1;
-    while (true)
-    {
-        server_ping(&ctx);
-        vTaskDelay(pdMS_TO_TICKS(5000));
-    }
 }
 
 void server_start(void)
@@ -438,8 +440,23 @@ void server_start(void)
     memset(&server_data, 0, sizeof(server_data));
     strlcpy(server_data.base_path, "/spiffs", sizeof(server_data.base_path));
 
+    // Start the keep-alive engine before the server so its handle is ready by
+    // the time the first client connects.
+    wss_keep_alive_config_t ka = KEEP_ALIVE_CONFIG_DEFAULT();
+    ka.max_clients = SERVER_MAX_CLIENT_COUNT;
+    ka.keep_alive_period_ms = 5000;
+    ka.not_alive_after_ms = 10000;
+    ka.check_client_alive_cb = check_client_alive_cb;
+    ka.client_not_alive_cb = client_not_alive_cb;
+    s_keep_alive = wss_keep_alive_start(&ka);
+    if (s_keep_alive == NULL)
+    {
+        ESP_LOGE(TAG, "Failed to start keep-alive engine");
+    }
+
     httpd_config_t config = HTTPD_DEFAULT_CONFIG();
     config.uri_match_fn = httpd_uri_match_wildcard;
+    config.close_fn = ws_close_fn;
 
     if (httpd_start(&s_server, &config) == ESP_OK)
     {
@@ -448,7 +465,8 @@ void server_start(void)
             .method = HTTP_GET,
             .handler = ws_handler,
             .user_ctx = NULL,
-            .is_websocket = true};
+            .is_websocket = true,
+            .handle_ws_control_frames = true};
         httpd_register_uri_handler(s_server, &ws_uri);
         httpd_uri_t root = {
             .uri = "/*",
@@ -484,9 +502,5 @@ void init_server(void)
     {
         clients[i] = -1;
     }
-    if (xTaskCreate(client_ping, "client_ping", 4096, NULL, 10, &pingTask) != pdPASS)
-    {
-        ESP_LOGE(TAG, "Failed to start ping task");
-        abort();
-    }
+    // Keep-alive engine (and its task) is started in server_start().
 }

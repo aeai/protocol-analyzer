@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { CaptureSession } from "../../src/core/analyzerRuntime";
+import { CaptureSession, CommandTranslator } from "../../src/core/analyzerRuntime";
 import { AnalyzerPlugin } from "../../src/sdk/AnalyzerPlugin";
 import { AnalyzerPacket, ProtocolType } from "../../src/sdk/AnalyzerPacket";
 
@@ -8,9 +8,15 @@ function stubPlugin(id: string): AnalyzerPlugin {
     id,
     friendlyName: id,
     dispose: vi.fn(),
+    onSessionStart: vi.fn(),
+    onSessionEnd: vi.fn(),
     onPacket: vi.fn(),
     View: (() => null) as unknown as AnalyzerPlugin["View"],
   };
+}
+
+function newSession(): CaptureSession {
+  return new CaptureSession(new CommandTranslator());
 }
 
 function samplePacket(): AnalyzerPacket {
@@ -25,7 +31,7 @@ function samplePacket(): AnalyzerPacket {
 
 describe("CaptureSession", () => {
   it("registers a tab so it is retrievable and counted", () => {
-    const session = new CaptureSession();
+    const session = newSession();
     const plugin = stubPlugin("a");
 
     session.addTab(plugin);
@@ -36,7 +42,7 @@ describe("CaptureSession", () => {
   });
 
   it("replaces a tab with a duplicate id without duplicating the array", () => {
-    const session = new CaptureSession();
+    const session = newSession();
     const first = stubPlugin("a");
     const second = stubPlugin("a");
 
@@ -49,7 +55,7 @@ describe("CaptureSession", () => {
   });
 
   it("removes a tab from both the map and the array", () => {
-    const session = new CaptureSession();
+    const session = newSession();
     session.addTab(stubPlugin("a"));
 
     session.removeTab("a");
@@ -60,7 +66,7 @@ describe("CaptureSession", () => {
   });
 
   it("generates monotonically increasing ids per prefix", () => {
-    const session = new CaptureSession();
+    const session = newSession();
 
     expect(session.generatePluginId("uart")).toBe("uart-0");
     expect(session.generatePluginId("uart")).toBe("uart-1");
@@ -68,7 +74,7 @@ describe("CaptureSession", () => {
   });
 
   it("fans an arriving packet out to every registered plugin", () => {
-    const session = new CaptureSession();
+    const session = newSession();
     const a = stubPlugin("a");
     const b = stubPlugin("b");
     session.addTab(a);
@@ -82,7 +88,7 @@ describe("CaptureSession", () => {
   });
 
   it("is a no-op when no tabs are registered", () => {
-    const session = new CaptureSession();
+    const session = newSession();
     expect(() => session.onPacketArrive(samplePacket())).not.toThrow();
   });
 });

@@ -47,6 +47,7 @@ export function useWebSocket(
         ws.onopen = () => {
           if (!isMounted) return;
           setConnectionState("open");
+          runtime.cmdTranslator.refreshControlRegister();
           console.log("WS connected");
         };
 

@@ -4,6 +4,7 @@ import { useVirtualizer } from "@tanstack/react-virtual";
 export function useLiveTail(getCount: () => number, version: number) {
   const parentRef = useRef<HTMLDivElement | null>(null);
   const autoScrollRef = useRef(true);
+  const lastScrollTopRef = useRef(0);
 
   const rowVirtualizer = useVirtualizer({
     count: getCount(),
@@ -35,9 +36,16 @@ export function useLiveTail(getCount: () => number, version: number) {
       return;
     }
 
-    const distanceFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
+    const scrollTop = el.scrollTop;
+    const distanceFromBottom = el.scrollHeight - scrollTop - el.clientHeight;
+    const scrolledUp = scrollTop < lastScrollTopRef.current - 1;
+    lastScrollTopRef.current = scrollTop;
 
-    autoScrollRef.current = distanceFromBottom < 50;
+    if (scrolledUp && distanceFromBottom >= 50) {
+      autoScrollRef.current = false;
+    } else if (distanceFromBottom < 50) {
+      autoScrollRef.current = true;
+    }
   }
 
   function jumpToEnd() {

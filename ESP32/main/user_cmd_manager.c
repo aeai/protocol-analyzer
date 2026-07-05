@@ -17,6 +17,7 @@
 typedef enum
 {
     UCMD_CAPTURE_SET = 1,
+    UCMD_GET_CONTROL_REGISTER,
     UCMD_UART_CONFIG_SET,
     UCMD_I2C_CONFIG_SET,
     UCMD_NUM,
@@ -76,6 +77,10 @@ static void user_cmd_task(void *arg)
                 send_control_register(&ctx);
                 ESP_LOGI(TAG, "Set capture to %d", cmd.capture_set.enabled ? 1 : 0);
                 break;
+            case UCMD_GET_CONTROL_REGISTER:
+                send_control_register(&ctx);
+                ESP_LOGI(TAG, "Send control register");
+                break;
             default:
                 break;
             }
@@ -101,7 +106,9 @@ void ucmd_issue_command(uint8_t *buffer, int length)
         cmd.capture_set.enabled = buffer[1] != 0;
         ESP_LOGI(TAG, "QUEUE Set capture to %d", cmd.capture_set.enabled ? 1 : 0);
         break;
-
+    case UCMD_GET_CONTROL_REGISTER:
+        ESP_LOGI(TAG, "QUEUE get control register");
+        break;
     default:
         ESP_LOGE(TAG, "Failed to parse command");
         return;

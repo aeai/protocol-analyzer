@@ -54,10 +54,14 @@ export class CommandTranslator {
     const data = new Uint8Array(2);
     data[0] = 1;
     data[1] = enabled ? 1 : 0;
-    console.log("Set:", data);
     this.sendCommand(data);
   }
-
+  public refreshControlRegister() {
+    const data = new Uint8Array(1);
+    data[0] = 2;
+    this.sendCommand(data);
+    console.log("Refresh control register");
+  }
   public parseCommandEvent(data: Uint8Array) {
     const type = data[1];
     switch (type) {
@@ -77,7 +81,7 @@ export class CaptureSession {
   private readonly pluginMap = new Map<string, AnalyzerPlugin>();
   private pluginArray: AnalyzerPlugin[] = [];
   private nextPluginIdx: number = 0;
-
+  public packageCount: number = 0;
   public get captureEnabled(): boolean {
     const reg = this.lastCommandResponse;
 
@@ -119,6 +123,7 @@ export class CaptureSession {
   }
 
   public onSessionStart() {
+    this.packageCount = 0;
     this.pluginArray.forEach((plugin) => {
       plugin.onSessionStart();
     });
@@ -129,6 +134,7 @@ export class CaptureSession {
     });
   }
   public onPacketArrive(packet: AnalyzerPacket) {
+    this.packageCount++;
     this.pluginArray.forEach((plugin) => {
       plugin.onPacket(packet);
     });

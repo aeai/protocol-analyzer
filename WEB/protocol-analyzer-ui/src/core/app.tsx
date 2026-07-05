@@ -1,9 +1,8 @@
-import { useEffect, useState, useRef } from "preact/hooks";
+import { useEffect, useReducer, useState, useRef } from "preact/hooks";
 import preactLogo from "./assets/preact.svg";
 import viteLogo from "/vite.svg";
 import "./app.css";
 import { Card } from "./components/Card.js";
-import { TopBar } from "./components/TopBar.js";
 import { useWebSocket } from "./hooks/webSocket.js";
 import { AnalyzerRuntime, createAnalyzerHost } from "./analyzerRuntime";
 import { CaptureScreen } from "./screens/capture/CaptureScreen";
@@ -19,14 +18,29 @@ export function App() {
   );
   const packetRefreshCallbackRef = useRef<(() => void) | null>(null);
   const [navCollapsed, setNavCollapsed] = useState(false);
-
+  const [captureEnabled, SetCaptureEnabled] = useState(false);
   const { connectionState, sendCommand } = useWebSocket(
     runtimeRef.current,
     () => packetRefreshCallbackRef.current?.(),
   );
 
   runtimeRef.current.cmdTranslator.sendCommand = sendCommand;
-  const captureEnabled = runtimeRef.current.session.captureEnabled;
+
+  useEffect(() => {
+    const unsubscribe = runtimeRef.current.cmdTranslator.onCommand.subscribe(
+      () => SetCaptureEnabled(runtimeRef.current.session.captureEnabled),
+    );
+    return unsubscribe;
+  }, []);
+
+  const [, tick] = useReducer((n) => n + 1, 0);
+  useEffect(() => {
+    if (connectionState !== "open" || !captureEnabled) {
+      return;
+    }
+    const id = setInterval(tick, 500);
+    return () => clearInterval(id);
+  }, [connectionState, captureEnabled]);
 
   return (
     <div
@@ -81,6 +95,7 @@ export function App() {
             className={`capture-button ${captureEnabled ? "capturing" : "stopped"}`}
             disabled={connectionState !== "open"}
             title={captureEnabled ? "Stop capture" : "Start capture"}
+            aria-label={captureEnabled ? "Stop capture" : "Start capture"}
             onClick={() => {
               if (!runtimeRef.current.session.captureEnabled) {
                 runtimeRef.current.packets.clear();
@@ -93,11 +108,8 @@ export function App() {
             }}
           >
             <span className="capture-icon">{captureEnabled ? "■" : "▶"}</span>
-            <span>{captureEnabled ? "Stop capture" : "Start capture"}</span>
           </button>
           <StatusBadge state={connectionState} />
-          <span>Packets: {runtimeRef.current.packets.count}</span>
-          <span>Dropped: 0</span>
         </div>
       </header>
 
@@ -115,7 +127,11 @@ export function App() {
       </main>
 
       <footer className="app-status">
-        TODO | Packets: 10000 | Dropped: 0 | Buffer: Full
+        Packets: {runtimeRef.current.session.packageCount} | Dropped: 0 |
+        Buffer:{" "}
+        {runtimeRef.current.packets.count == runtimeRef.current.packets.capacity
+          ? "full"
+          : runtimeRef.current.packets.count}
       </footer>
     </div>
   );
