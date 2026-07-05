@@ -1,22 +1,29 @@
-import { useEffect, useRef, useState } from "preact/hooks";
+import { useEffect, useReducer, useRef, useState } from "preact/hooks";
 import { AnalyzerRuntime, createAnalyzerHost } from "../../analyzerRuntime";
 import { PluginPickerModal } from "./pluginPicker/PluginPicker";
 import { RawPlugin } from "../../plugins/RawPlugin";
 import { ssrModuleExportsKey } from "vite/module-runner";
 import { EmptyCaptureContent } from "./EmptyCaptureContent";
+import { CaptureControls } from "./CaptureControls";
 
 type CaptureScreenProps = {
   runtime: AnalyzerRuntime;
+  connectionState: string;
+  captureEnabled: boolean;
+  onControlsChanged: () => void;
   registerPacketRefreshCallback: (callback: () => void) => void;
 };
 
 export function CaptureScreen({
   runtime,
+  connectionState,
+  captureEnabled,
+  onControlsChanged,
   registerPacketRefreshCallback,
 }: CaptureScreenProps) {
-  // const [tab, setTab] = useState<"Raw" | "Add">("Raw");
   const [selectedViewId, setSelectedViewId] = useState("raw");
   const [isPluginPickerOpen, setPluginPickerOpen] = useState(false);
+  const [, bumpTabs] = useReducer((n) => n + 1, 0);
 
   const refreshScheduledRef = useRef(false);
   const [packetVersion, setPacketVersion] = useState(0);
@@ -41,11 +48,6 @@ export function CaptureScreen({
       registerPacketRefreshCallback(() => {});
     };
   }, []);
-  // console.log(
-  //   "selected tab is: ",
-  //   selectedViewId,
-  //   runtime.session.activePluginCount,
-  // );
 
   function closePlugin(id: string) {
     runtime.session.removeTab(id);
@@ -59,6 +61,8 @@ export function CaptureScreen({
         setSelectedViewId("");
       }
     }
+
+    bumpTabs(1);
   }
   function onPluginPickerClosed(id: string) {
     console.log("Plugin picker closed:", id);
@@ -67,41 +71,51 @@ export function CaptureScreen({
       setSelectedViewId(id);
     }
   }
-  // const View = runtime.session.get(selectedViewId).View;
   return (
     <>
       <div className="content-tabs">
-        {runtime.session.getAll().map((plugin) => (
-          <div
-            key={plugin.id}
-            className={
-              selectedViewId === plugin.id ? "tab-item active" : "tab-item"
-            }
+        <CaptureControls
+          runtime={runtime}
+          connectionState={connectionState}
+          captureEnabled={captureEnabled}
+          onAfterAction={() => {
+            requestPacketRefresh();
+            onControlsChanged();
+          }}
+        />
+        <div className="tabs-group">
+          {runtime.session.getAll().map((plugin) => (
+            <div
+              key={plugin.id}
+              className={
+                selectedViewId === plugin.id ? "tab-item active" : "tab-item"
+              }
+            >
+              <button
+                className="tab-main"
+                onClick={() => setSelectedViewId(plugin.id)}
+              >
+                {plugin.friendlyName}
+              </button>
+              <button
+                className="tab-close"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  closePlugin(plugin.id);
+                }}
+                title="Close tab"
+              >
+                ×
+              </button>
+            </div>
+          ))}
+          <button
+            className={"tab-button"}
+            onClick={() => setPluginPickerOpen(true)}
           >
-            <button
-              className="tab-main"
-              onClick={() => setSelectedViewId(plugin.id)}
-            >
-              {plugin.friendlyName}
-            </button>
-            <button
-              className="tab-close"
-              onClick={(e) => {
-                e.stopPropagation();
-                closePlugin(plugin.id);
-              }}
-              title="Close tab"
-            >
-              ×
-            </button>
-          </div>
-        ))}
-        <button
-          className={"tab-button"}
-          onClick={() => setPluginPickerOpen(true)}
-        >
-          +
-        </button>
+            +
+          </button>
+        </div>
         {isPluginPickerOpen && (
           <PluginPickerModal
             onClose={(id: string) => onPluginPickerClosed(id)}

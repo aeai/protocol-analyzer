@@ -7,7 +7,6 @@ import { useWebSocket } from "./hooks/webSocket.js";
 import { AnalyzerRuntime, createAnalyzerHost } from "./analyzerRuntime";
 import { CaptureScreen } from "./screens/capture/CaptureScreen";
 import { ProbesScreen } from "./screens/ProbesScreen";
-import { SettingsScreen } from "./screens/SettingsScreen";
 import { StatusBadge } from "./components/StatusBadge";
 import { AnalyzerPacket } from "../sdk";
 export function App() {
@@ -64,22 +63,15 @@ export function App() {
           className={screen === "capture" ? "nav-button active" : "nav-button"}
           onClick={() => setScreen("capture")}
         >
-          <span className="nav-icon">◉</span>
+          <span className="nav-icon nav-icon-capture" aria-hidden="true" />
           <span className="nav-label">Capture</span>
         </button>
         <button
           className={screen === "probes" ? "nav-button active" : "nav-button"}
           onClick={() => setScreen("probes")}
         >
-          <span className="nav-icon">⬡</span>
+          <span className="nav-icon nav-icon-probes" aria-hidden="true" />
           <span className="nav-label">Probes</span>
-        </button>
-        <button
-          className={screen === "settings" ? "nav-button active" : "nav-button"}
-          onClick={() => setScreen("settings")}
-        >
-          <span className="nav-icon">⚙</span>
-          <span className="nav-label">Settings</span>
         </button>
       </aside>
 
@@ -87,58 +79,9 @@ export function App() {
         <div className="titlebar-page">
           {screen === "capture" && "Capture"}
           {screen === "probes" && "Probes"}
-          {screen === "settings" && "Settings"}
         </div>
 
         <div className="titlebar-status">
-          <button
-            className={`capture-button ${
-              connectionState !== "open"
-                ? "disconnected"
-                : captureEnabled
-                  ? "capturing"
-                  : "stopped"
-            }`}
-            disabled={connectionState !== "open"}
-            title={
-              connectionState !== "open"
-                ? "Not connected"
-                : captureEnabled
-                  ? "Stop capture"
-                  : "Start capture"
-            }
-            aria-label={
-              connectionState !== "open"
-                ? "Not connected"
-                : captureEnabled
-                  ? "Stop capture"
-                  : "Start capture"
-            }
-            onClick={() => {
-              if (!runtimeRef.current.session.captureEnabled) {
-                runtimeRef.current.packets.clear();
-                runtimeRef.current.session.onSessionStart();
-                runtimeRef.current.cmdTranslator.enableCapture(true);
-              } else {
-                runtimeRef.current.session.onSessionEnd();
-                runtimeRef.current.cmdTranslator.enableCapture(false);
-              }
-            }}
-          >
-            <span className="capture-icon">
-              {connectionState !== "open" ? "▶" : captureEnabled ? "■" : "▶"}
-            </span>
-          </button>
-          <button
-            title="Clear Data"
-            aria-label="Clear Data"
-            onClick={() => {
-              runtimeRef.current.session.ClearData();
-              tick(1);
-            }}
-          >
-            <span className="capture-icon trash-icon" aria-hidden="true" />
-          </button>
           <StatusBadge state={connectionState} />
         </div>
       </header>
@@ -147,13 +90,15 @@ export function App() {
         {screen === "capture" && (
           <CaptureScreen
             runtime={runtimeRef.current}
+            connectionState={connectionState}
+            captureEnabled={captureEnabled}
+            onControlsChanged={() => tick(1)}
             registerPacketRefreshCallback={(callback) => {
               packetRefreshCallbackRef.current = callback;
             }}
           />
         )}
         {screen === "probes" && <ProbesScreen />}
-        {screen === "settings" && <SettingsScreen />}
       </main>
 
       <footer className="app-status">

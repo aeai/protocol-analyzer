@@ -88,7 +88,7 @@ select {
 }
 
 .app-container.nav-collapsed .nav-icon {
-  width: auto;
+  width: 20px;
   flex: none;
 }
 
@@ -181,7 +181,6 @@ select {
   justify-content: space-between;
   gap: 12px;
   padding: 0 12px;
-  border-bottom: 1px solid var(--border-soft);
   background: rgba(255, 255, 255, 0.02);
 }
 
@@ -204,7 +203,6 @@ select {
 .content-tabs {
   display: flex;
   align-items: flex-end;
-  gap: 2px;
   border-bottom: 1px solid var(--border-soft);
 }
 
@@ -229,6 +227,20 @@ select {
   color: inherit;
   padding: 8px 10px 8px 16px;
   border-radius: var(--radius-sm) 0 0 0;
+}
+
+/* Hover highlight belongs to the whole tab (name + close area), not just the
+   name button. Inactive tabs only — active tabs keep their selected gradient. */
+.tab-item:not(.active):hover {
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text);
+}
+
+/* The name button must not paint its own hover rectangle (would override the
+   global button:hover) — the highlight is on .tab-item instead. */
+.tab-main:hover {
+  background: transparent;
+  border-color: transparent;
 }
 
 .tab-close {
@@ -468,11 +480,30 @@ button:disabled {
   box-shadow: inset 3px 0 0 var(--accent);
 }
 
+/* Nav icons are single-colour mask SVGs painted with currentColor, so they
+   inherit the muted/active colouring below. */
 .nav-icon {
   width: 20px;
-  text-align: center;
+  height: 20px;
   flex: 0 0 20px;
   color: var(--muted);
+  background-color: currentColor;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+.nav-icon-capture {
+  -webkit-mask-image: url(/capture.svg);
+  mask-image: url(/capture.svg);
+}
+
+.nav-icon-probes {
+  -webkit-mask-image: url(/probes.svg);
+  mask-image: url(/probes.svg);
 }
 
 .nav-button.active .nav-icon {
@@ -1103,18 +1134,65 @@ input[type="number"]::-webkit-inner-spin-button {
 }
 
 
-/* Capture button: icon-only, inherits the global button chrome. */
+/* Capture controls: session-level cluster at the left of the capture tab
+   strip. Ghost icon-buttons (not a boxed widget, not a tab) separated from the
+   tabs by a divider, so they read as "controls the whole capture". */
+.capture-controls {
+  display: inline-flex;
+  align-items: center;
+  align-self: stretch;
+  gap: 2px;
+  padding: 0 8px;
+  /* Same tone as the titlebar so the cluster reads as an extension of the
+     header dropping into the tab strip; stretched full-height + no top gap so
+     it butts flush against the top bar. */
+  background: rgba(255, 255, 255, 0.02);
+}
+
+/* The tabs live in their own bordered group: a top border (the line above the
+   tabs) plus a left border (which replaces the old vertical divider, separating
+   the tabs from the seamless header/control band). */
+.tabs-group {
+  display: flex;
+  align-items: flex-end;
+  align-self: stretch;
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: 2px;
+  padding-left: 6px;
+  border-top: 1px solid var(--border-soft);
+  border-left: 1px solid var(--border-soft);
+}
+
+/* Capture buttons: icon-only ghost buttons, no persistent chrome. */
 .capture-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
   padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text);
+}
+
+.capture-button:not(.disconnected):hover {
+  background: rgba(255, 255, 255, 0.06);
 }
 
 .capture-button.stopped .capture-icon {
   color: var(--ok);
+}
+
+/* Live capture: red glyph plus a soft tinted pill so it clearly reads "live". */
+.capture-button.capturing {
+  background: rgba(248, 113, 113, 0.12);
+}
+
+.capture-button.capturing:hover {
+  background: rgba(248, 113, 113, 0.18);
 }
 
 .capture-button.capturing .capture-icon {
@@ -1134,12 +1212,13 @@ input[type="number"]::-webkit-inner-spin-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.95em;
+  font-size: 15px;
+  line-height: 1;
 }
 
 .trash-icon {
-  width: 16px;
-  height: 16px;
+  width: 17px;
+  height: 17px;
   background-color: currentColor;
   -webkit-mask: url(/trash.svg) center / contain no-repeat;
   mask: url(/trash.svg) center / contain no-repeat;
