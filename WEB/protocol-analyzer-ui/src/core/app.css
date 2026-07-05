@@ -1121,6 +1121,15 @@ input[type="number"]::-webkit-inner-spin-button {
   color: var(--danger);
 }
 
+.capture-button.disconnected {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.capture-button.disconnected .capture-icon {
+  color: var(--muted);
+}
+
 .capture-icon {
   display: inline-flex;
   align-items: center;

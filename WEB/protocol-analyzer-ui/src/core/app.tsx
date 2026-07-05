@@ -92,10 +92,28 @@ export function App() {
 
         <div className="titlebar-status">
           <button
-            className={`capture-button ${captureEnabled ? "capturing" : "stopped"}`}
+            className={`capture-button ${
+              connectionState !== "open"
+                ? "disconnected"
+                : captureEnabled
+                  ? "capturing"
+                  : "stopped"
+            }`}
             disabled={connectionState !== "open"}
-            title={captureEnabled ? "Stop capture" : "Start capture"}
-            aria-label={captureEnabled ? "Stop capture" : "Start capture"}
+            title={
+              connectionState !== "open"
+                ? "Not connected"
+                : captureEnabled
+                  ? "Stop capture"
+                  : "Start capture"
+            }
+            aria-label={
+              connectionState !== "open"
+                ? "Not connected"
+                : captureEnabled
+                  ? "Stop capture"
+                  : "Start capture"
+            }
             onClick={() => {
               if (!runtimeRef.current.session.captureEnabled) {
                 runtimeRef.current.packets.clear();
@@ -107,7 +125,9 @@ export function App() {
               }
             }}
           >
-            <span className="capture-icon">{captureEnabled ? "■" : "▶"}</span>
+            <span className="capture-icon">
+              {connectionState !== "open" ? "▶" : captureEnabled ? "■" : "▶"}
+            </span>
           </button>
           <StatusBadge state={connectionState} />
         </div>
