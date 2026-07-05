@@ -20,6 +20,9 @@ static const char *TAG = "net";
 #define SCRATCH_BUFSIZE 1024
 
 #define RECEIVE_BUFFER_SIZE 256
+#define EVENT_PING 0xA0
+#define CLIENT_PONG 0xF0
+
 static httpd_handle_t s_server = NULL;
 static receive_callback_t s_data_receive_callback = NULL;
 static uint8_t receiveBuffer[RECEIVE_BUFFER_SIZE];
@@ -337,20 +340,15 @@ void server_send_packet(uint8_t *packet, int size)
     }
 }
 
-static void send_ping(void *arg)
-{
-    int fd = (int)(intptr_t)arg;
-    httpd_ws_frame_t frame = {
-        .type = HTTPD_WS_TYPE_PING,
-        .payload = NULL,
-        .len = 0,
-    };
-    httpd_ws_send_frame_async(s_server, fd, &frame);
-}
-
 static bool check_client_alive_cb(wss_keep_alive_t h, int fd)
 {
-    return httpd_queue_work(s_server, send_ping, (void *)(intptr_t)fd) == ESP_OK;
+    static const uint8_t ping_payload[1] = {EVENT_PING};
+    httpd_ws_frame_t frame = {
+        .type = HTTPD_WS_TYPE_BINARY,
+        .payload = (uint8_t *)ping_payload,
+        .len = sizeof(ping_payload),
+    };
+    return httpd_ws_send_data_async(s_server, fd, &frame, NULL, NULL) == ESP_OK;
 }
 
 static bool client_not_alive_cb(wss_keep_alive_t h, int fd)
@@ -405,12 +403,6 @@ esp_err_t receiveCommand(httpd_req_t *req)
     int fd = httpd_req_to_sockfd(req);
     switch (ws_pkt.type)
     {
-    case HTTPD_WS_TYPE_PONG:
-        if (s_keep_alive != NULL)
-        {
-            wss_keep_alive_client_is_active(s_keep_alive, fd);
-        }
-        break;
     case HTTPD_WS_TYPE_PING:
         ws_pkt.type = HTTPD_WS_TYPE_PONG;
         httpd_ws_send_frame(req, &ws_pkt);
@@ -421,6 +413,14 @@ esp_err_t receiveCommand(httpd_req_t *req)
         httpd_ws_send_frame(req, &ws_pkt);
         break;
     case HTTPD_WS_TYPE_BINARY:
+        if (ws_pkt.len >= 1 && receiveBuffer[0] == CLIENT_PONG)
+        {
+            if (s_keep_alive != NULL)
+            {
+                wss_keep_alive_client_is_active(s_keep_alive, fd);
+            }
+            break;
+        }
         if (s_data_receive_callback != NULL)
         {
             s_data_receive_callback(receiveBuffer, ws_pkt.len);

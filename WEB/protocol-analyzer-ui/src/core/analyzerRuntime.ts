@@ -33,6 +33,12 @@ export function createAnalyzerHost(
     requestRender,
   };
 }
+
+export const PING_MSG = 0xa0;
+export const PONG_MSG = 0xf0;
+export const COMMAND_MSG = 0xcf;
+export const DATA_MSG = 0xab;
+
 export enum CommandType {
   UNKNOWN = 0,
   CONTROL_REGISTER = 1,
@@ -61,6 +67,11 @@ export class CommandTranslator {
     data[0] = 2;
     this.sendCommand(data);
     console.log("Refresh control register");
+  }
+  public sendPong() {
+    const data = new Uint8Array(1);
+    data[0] = PONG_MSG;
+    this.sendCommand(data);
   }
   public parseCommandEvent(data: Uint8Array) {
     const type = data[1];
