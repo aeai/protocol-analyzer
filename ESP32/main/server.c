@@ -29,6 +29,22 @@ static volatile uint32_t s_version = 0;
 
 static wss_keep_alive_t s_keep_alive = NULL;
 
+typedef struct
+{
+    int clients[SERVER_MAX_CLIENT_COUNT];
+    uint32_t version;
+} server_task_context_t;
+
+#define SEND_ITEM_MAX 640 // >= max bundle (packetizer boundle is 577)
+#define SEND_QUEUE_DEPTH 12
+typedef struct
+{
+    int len;
+    uint8_t data[SEND_ITEM_MAX];
+} send_item_t;
+static QueueHandle_t s_send_queue = NULL;
+static uint32_t s_dropped = 0;
+
 static void server_update_context(server_task_context_t *ctx)
 {
     if (ctx->version == s_version)
@@ -259,9 +275,8 @@ static esp_err_t root_get_handler(httpd_req_t *req)
     return ESP_FAIL;
 }
 
-void server_send_packet(server_task_context_t *ctx, uint8_t *packet, int size)
+static void broadcast_packet(server_task_context_t *ctx, uint8_t *packet, int size)
 {
-
     server_update_context(ctx);
     if (!hasAnyClient(ctx))
     {
@@ -290,6 +305,35 @@ void server_send_packet(server_task_context_t *ctx, uint8_t *packet, int size)
             ctx->clients[i] = -1;
             server_remove_client(i, -1);
         }
+    }
+}
+
+static void sender_task(void *arg)
+{
+    server_task_context_t ctx;
+    ctx.version = -1;
+    send_item_t item;
+    while (true)
+    {
+        if (xQueueReceive(s_send_queue, &item, portMAX_DELAY) == pdTRUE)
+        {
+            broadcast_packet(&ctx, item.data, item.len);
+        }
+    }
+}
+
+void server_send_packet(uint8_t *packet, int size)
+{
+    if (s_send_queue == NULL || size <= 0 || size > SEND_ITEM_MAX)
+    {
+        return;
+    }
+    send_item_t item;
+    item.len = size;
+    memcpy(item.data, packet, size);
+    if (xQueueSend(s_send_queue, &item, 0) != pdTRUE)
+    {
+        s_dropped++;
     }
 }
 
@@ -502,5 +546,16 @@ void init_server(void)
     {
         clients[i] = -1;
     }
-    // Keep-alive engine (and its task) is started in server_start().
+
+    s_send_queue = xQueueCreate(SEND_QUEUE_DEPTH, sizeof(send_item_t));
+    if (s_send_queue == NULL)
+    {
+        ESP_LOGE(TAG, "Failed to create send queue");
+        abort();
+    }
+    if (xTaskCreatePinnedToCore(sender_task, "ws_sender", 4096, NULL, 5, NULL, 0) != pdPASS)
+    {
+        ESP_LOGE(TAG, "Failed to start sender task");
+        abort();
+    }
 }

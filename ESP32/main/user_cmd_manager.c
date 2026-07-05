@@ -52,20 +52,18 @@ static QueueHandle_t command_queue;
 static QueueHandle_t receive_queue;
 static const char *TAG = "USER";
 
-static void send_control_register(server_task_context_t *ctx)
+static void send_control_register(void)
 {
     uint8_t reg[6];
     reg[0] = COMMAND_RESPONSE_MARKER;
     reg[1] = UCMDR_CONTROL_REGISTER;
     control_get_control_register(receive_queue, &reg[2]);
 
-    server_send_packet(ctx, reg, 6);
+    server_send_packet(reg, 6);
 }
 static void user_cmd_task(void *arg)
 {
     analyzer_command_t cmd;
-    server_task_context_t ctx;
-    ctx.version = -1;
     while (true)
     {
         if (xQueueReceive(command_queue, &cmd, portMAX_DELAY) == pdTRUE)
@@ -74,11 +72,11 @@ static void user_cmd_task(void *arg)
             {
             case UCMD_CAPTURE_SET:
                 control_enable_capture(cmd.capture_set.enabled);
-                send_control_register(&ctx);
+                send_control_register();
                 ESP_LOGI(TAG, "Set capture to %d", cmd.capture_set.enabled ? 1 : 0);
                 break;
             case UCMD_GET_CONTROL_REGISTER:
-                send_control_register(&ctx);
+                send_control_register();
                 ESP_LOGI(TAG, "Send control register");
                 break;
             default:
