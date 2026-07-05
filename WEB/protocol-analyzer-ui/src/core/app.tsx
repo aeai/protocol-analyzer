@@ -129,6 +129,16 @@ export function App() {
               {connectionState !== "open" ? "▶" : captureEnabled ? "■" : "▶"}
             </span>
           </button>
+          <button
+            title="Clear Data"
+            aria-label="Clear Data"
+            onClick={() => {
+              runtimeRef.current.session.ClearData();
+              tick(1);
+            }}
+          >
+            <span className="capture-icon trash-icon" aria-hidden="true" />
+          </button>
           <StatusBadge state={connectionState} />
         </div>
       </header>

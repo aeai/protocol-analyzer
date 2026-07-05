@@ -150,6 +150,13 @@ export class CaptureSession {
       plugin.onPacket(packet);
     });
   }
+
+  public ClearData() {
+    this.packageCount = 0;
+    this.pluginArray.forEach((plugin) => {
+      plugin.onClearData();
+    });
+  }
   constructor(translator: CommandTranslator) {
     translator.onCommand.subscribe((cr: ComandResponse) => {
       this.lastCommandResponse = cr;

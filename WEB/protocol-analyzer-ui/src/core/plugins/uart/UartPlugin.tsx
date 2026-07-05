@@ -105,6 +105,9 @@ export class UartPlugin implements AnalyzerPlugin {
     throw new Error("Method not implemented.");
   }
   onSessionStart(): void {
+    this.onClearData();
+  }
+  onClearData(): void {
     this.data.clear();
   }
   onSessionEnd(): void {}
