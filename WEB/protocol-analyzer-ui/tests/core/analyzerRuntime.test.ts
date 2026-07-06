@@ -1,8 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import {
-  CaptureSession,
-  CommandTranslator,
-} from "../../src/core/system/analyzerRuntime";
+import { CommandTranslator } from "../../src/core/system/analyzerRuntime";
+import { CaptureSession } from "../../src/core/system/CaptureSession";
 import { AnalyzerPlugin } from "../../src/sdk/AnalyzerPlugin";
 import { AnalyzerPacket, ProtocolType } from "../../src/sdk/AnalyzerPacket";
 
@@ -24,7 +22,7 @@ function newSession(): CaptureSession {
 
 function samplePacket(): AnalyzerPacket {
   return {
-    idx: 0n,
+    idx: 0,
     time: 0n,
     channel: 0,
     protocol: ProtocolType.UART,
@@ -84,7 +82,7 @@ describe("CaptureSession", () => {
     session.addTab(b);
     const packet = samplePacket();
 
-    session.onPacketArrive(packet);
+    session.onPacketsArrived([packet]);
 
     expect(a.onPacket).toHaveBeenCalledWith(packet);
     expect(b.onPacket).toHaveBeenCalledWith(packet);
@@ -92,6 +90,6 @@ describe("CaptureSession", () => {
 
   it("is a no-op when no tabs are registered", () => {
     const session = newSession();
-    expect(() => session.onPacketArrive(samplePacket())).not.toThrow();
+    expect(() => session.onPacketsArrived([samplePacket()])).not.toThrow();
   });
 });

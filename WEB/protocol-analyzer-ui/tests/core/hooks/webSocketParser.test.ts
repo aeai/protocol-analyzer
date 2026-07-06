@@ -55,12 +55,12 @@ describe("parseEventChunk", () => {
       payload: [0xde, 0xad, 0xbe, 0xef],
     });
 
-    const packet = parseEventChunk(chunk);
+    const packet = parseEventChunk(chunk, 0n);
 
     expect(packet.protocol).toBe(ProtocolType.UART);
     expect(packet.channel).toBe(7);
     expect(packet.idx).toBe(42);
-    expect(packet.time).toBe(256n);
+    expect(packet.time).toBe(2560n); // 256 ticks * 10ns
     expect(Array.from(packet.payload)).toEqual([0xde, 0xad, 0xbe, 0xef]);
   });
 
@@ -74,7 +74,7 @@ describe("parseEventChunk", () => {
       payload: [0, 0, 0, 0],
     });
 
-    expect(parseEventChunk(chunk).idx).toBe(4294967295);
+    expect(parseEventChunk(chunk, 0n).idx).toBe(4294967295);
   });
 
   it("reads all 6 timestamp bytes including the least-significant byte", () => {
@@ -86,7 +86,7 @@ describe("parseEventChunk", () => {
       payload: [0, 0, 0, 0],
     });
 
-    expect(parseEventChunk(chunk).time).toBe(0x1abn);
+    expect(parseEventChunk(chunk, 0n).time).toBe(0x1abn * 10n); // ticks * 10ns
   });
 
   it("derives the protocol from the top 3 bits of byte 0", () => {
@@ -98,7 +98,7 @@ describe("parseEventChunk", () => {
       payload: [0, 0, 0, 0],
     });
 
-    expect(parseEventChunk(chunk).protocol).toBe(ProtocolType.I2C);
+    expect(parseEventChunk(chunk, 0n).protocol).toBe(ProtocolType.I2C);
   });
 });
 
@@ -121,7 +121,7 @@ describe("parseEventBuffer", () => {
     // First byte is the bundle marker (0xAB), skipped by the parser.
     const buffer = new Uint8Array([0xab, ...a, ...b]);
 
-    const packets = parseEventBuffer(buffer);
+    const packets = parseEventBuffer(buffer, 0n);
 
     expect(packets).toHaveLength(2);
     expect(packets[0].idx).toBe(100);
@@ -131,6 +131,6 @@ describe("parseEventBuffer", () => {
   });
 
   it("returns an empty array for an empty buffer", () => {
-    expect(parseEventBuffer(new Uint8Array([]))).toEqual([]);
+    expect(parseEventBuffer(new Uint8Array([]), 0n)).toEqual([]);
   });
 });
