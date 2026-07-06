@@ -11,8 +11,6 @@ import { PluginRepository } from "../plugins/PluginRepository";
 import { CaptureSession } from "./CaptureSession";
 
 export class AnalyzerRuntime {
-  public readonly packets: RingBuffer<AnalyzerPacket> =
-    new MutableRingBuffer<AnalyzerPacket>(10_000);
   public readonly pluginRepository = new PluginRepository();
   public readonly cmdTranslator: CommandTranslator = new CommandTranslator();
   public readonly session: CaptureSession = new CaptureSession(
@@ -30,7 +28,7 @@ export function createAnalyzerHost(
   requestRender: () => void,
 ): AnalyzerHost {
   return {
-    packets: new ReadOnlyRingBufferView(runtime.packets),
+    packets: new ReadOnlyRingBufferView(runtime.session.packets),
     requestRender,
   };
 }

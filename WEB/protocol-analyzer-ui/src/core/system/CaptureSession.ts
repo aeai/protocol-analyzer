@@ -1,4 +1,9 @@
-import { AnalyzerPacket, AnalyzerPlugin } from "../../sdk";
+import {
+  AnalyzerPacket,
+  AnalyzerPlugin,
+  MutableRingBuffer,
+  RingBuffer,
+} from "../../sdk";
 import {
   ComandResponse,
   CommandTranslator,
@@ -7,6 +12,8 @@ import {
 
 export class CaptureSession {
   private readonly pluginMap = new Map<string, AnalyzerPlugin>();
+  public readonly packets: RingBuffer<AnalyzerPacket> =
+    new MutableRingBuffer<AnalyzerPacket>(10_000);
   private pluginArray: AnalyzerPlugin[] = [];
   private nextPluginIdx: number = 0;
   public packageCount: number = 0;
@@ -72,6 +79,7 @@ export class CaptureSession {
     }
 
     for (const packet of packets) {
+      this.packets.push(packet);
       this.triggerSource?.onPacket(packet);
       this.pluginArray.forEach((plugin) => {
         if (plugin != this.triggerSource) {
