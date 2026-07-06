@@ -17,7 +17,7 @@ analyzer_event_t analyzer_event[NUM_ANALYZERS];
 logic in_fifo_full[NUM_ANALYZERS];
 logic in_fifo_empty[NUM_ANALYZERS];
 logic in_fifo_rd_en[NUM_ANALYZERS];
-
+analyzer_package_idx_t index_counter, index_counter_nxt;
 for (genvar i = 0; i < NUM_ANALYZERS; i++) begin : g_analyzer_sync
     logic[ANALYZER_EVENT_SIZE-1:0] in_fifo_din;
     logic[ANALYZER_EVENT_SIZE-1:0] in_fifo_dout;
@@ -55,13 +55,19 @@ logic[$clog2(NUM_ANALYZERS)-1:0] round_robin_counter,round_robin_counter_nxt;
 always_ff @(posedge clk or negedge rst_n) begin
     if (!rst_n) begin
         round_robin_counter <= '0;
+        index_counter <= '0;
     end else begin
         round_robin_counter <= round_robin_counter_nxt;
+        if(capture_enable)
+            index_counter <= index_counter_nxt;
+        else
+            index_counter <= '0;
     end    
 end
 
 always_comb begin
     round_robin_counter_nxt = round_robin_counter + 1'b1;
+    index_counter_nxt =  index_counter;
     valid = 1'b0;
     out_event = '0;
     
@@ -70,10 +76,14 @@ always_comb begin
     end
 
     if(~in_fifo_empty[round_robin_counter]) begin
-        out_event = analyzer_event[round_robin_counter];
-        out_event.channel = round_robin_counter;
-        valid = 1'b1;
-        in_fifo_rd_en[round_robin_counter] = 1'b1;
+         in_fifo_rd_en[round_robin_counter] = 1'b1; 
+        if(capture_enable) begin
+            out_event = analyzer_event[round_robin_counter];
+            out_event.channel = round_robin_counter;
+            out_event.index = index_counter;
+            valid = 1'b1;
+            index_counter_nxt = index_counter + 1'b1;
+        end
     end
 end
 endmodule

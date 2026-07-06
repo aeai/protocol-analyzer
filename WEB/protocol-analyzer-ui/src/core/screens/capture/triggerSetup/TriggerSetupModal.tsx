@@ -15,11 +15,21 @@ export function TriggerSetupModal({
 }: TriggerSetupModalProps) {
   const tabs = runtime.session.getAll().filter((x) => x.trigger != null);
 
-  // Dummy form state — nothing is persisted or wired to real triggering yet.
   const [targetTab, setTargetTab] = useState(tabs[0]);
   const [triggerType, setTriggerType] = useState<TriggerType>("single");
-  const [preBuffer, setPreBuffer] = useState(100);
-  const [postBuffer, setPostBuffer] = useState(100);
+  // One pre/post trigger window pair per plugin tab, keyed by plugin id.
+  const [buffers, setBuffers] = useState<
+    Record<string, { pre: number; post: number }>
+  >(() =>
+    Object.fromEntries(tabs.map((tab) => [tab.id, { pre: 100, post: 100 }])),
+  );
+
+  function setBuffer(id: string, key: "pre" | "post", value: number) {
+    setBuffers((prev) => ({
+      ...prev,
+      [id]: { ...prev[id], [key]: value },
+    }));
+  }
 
   function OnSetTrigger() {
     if (targetTab === undefined) {
@@ -29,7 +39,8 @@ export function TriggerSetupModal({
     } else {
       for (let index = 0; index < tabs.length; index++) {
         let master = tabs[index] === targetTab;
-        tabs[index].trigger.Resize(preBuffer, postBuffer);
+        const window = buffers[tabs[index].id];
+        tabs[index].trigger.Resize(window.pre, window.post);
         tabs[index].trigger.DetachExternalTrigger();
         if (!master) {
           tabs[index].trigger.AttachExternalTrigger(
@@ -102,31 +113,47 @@ export function TriggerSetupModal({
                     <option value="continuous">Continuous</option>
                   </select>
                 </label>
+              </section>
 
-                <label className="field-label">
-                  Pre-trigger buffer
-                  <input
-                    className="text-input"
-                    type="number"
-                    min="0"
-                    value={preBuffer}
-                    onInput={(e) =>
-                      setPreBuffer(Number(e.currentTarget.value) || 0)
-                    }
-                  />
-                </label>
-                <label className="field-label">
-                  Post-trigger buffer
-                  <input
-                    className="text-input"
-                    type="number"
-                    min="0"
-                    value={postBuffer}
-                    onInput={(e) =>
-                      setPostBuffer(Number(e.currentTarget.value) || 0)
-                    }
-                  />
-                </label>
+              <section className="modal-section">
+                <h3>Trigger windows</h3>
+                {tabs.map((plugin) => (
+                  <div key={plugin.id} className="trigger-window-row">
+                    <h4 className="field-label">{plugin.friendlyName}</h4>
+                    <label className="field-label">
+                      Pre-trigger buffer
+                      <input
+                        className="text-input"
+                        type="number"
+                        min="0"
+                        value={buffers[plugin.id]?.pre ?? 0}
+                        onInput={(e) =>
+                          setBuffer(
+                            plugin.id,
+                            "pre",
+                            Number(e.currentTarget.value) || 0,
+                          )
+                        }
+                      />
+                    </label>
+                    <label className="field-label">
+                      Post-trigger buffer
+                      <input
+                        className="text-input"
+                        type="number"
+                        min="0"
+                        value={buffers[plugin.id]?.post ?? 0}
+                        onInput={(e) =>
+                          setBuffer(
+                            plugin.id,
+                            "post",
+                            Number(e.currentTarget.value) || 0,
+                          )
+                        }
+                      />
+                    </label>
+                  </div>
+                ))}
               </section>
             </>
           )}

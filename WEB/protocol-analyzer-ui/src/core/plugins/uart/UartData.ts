@@ -7,7 +7,7 @@ import { MatchingFilterModel } from "../../../sdk/filter/FilterModel";
 import { TriggerEngine } from "../../system";
 
 export interface UartLinePacket {
-  idx: bigint;
+  idx: number;
   time: bigint;
   receive: boolean;
   payload: string;
@@ -18,13 +18,13 @@ export class UartData {
   private readonly filteredBuffer: FilteredRingBuffer<UartLinePacket>;
   public triggerEngine: TriggerEngine<UartLinePacket>;
   private readonly currentRxLine: UartLinePacket = {
-    idx: 0n,
+    idx: 0,
     time: null,
     receive: true,
     payload: "",
   };
   private readonly currentTxLine: UartLinePacket = {
-    idx: 0n,
+    idx: 0,
     time: null,
     receive: false,
     payload: "",
@@ -82,10 +82,10 @@ export class UartData {
   public clear() {
     this.history.clear();
     this.filteredBuffer.clear();
-    this.currentRxLine.idx = 0n;
+    this.currentRxLine.idx = 0;
     this.currentRxLine.time = null;
     this.currentRxLine.payload = "";
-    this.currentTxLine.idx = 0n;
+    this.currentTxLine.idx = 0;
     this.currentTxLine.time = null;
     this.currentTxLine.payload = "";
   }

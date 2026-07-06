@@ -23,7 +23,7 @@ export type I2cByte = {
 };
 
 export interface I2cMessagePacket {
-  idx: bigint;
+  idx: number;
   time: bigint;
   read: boolean;
   address: number;

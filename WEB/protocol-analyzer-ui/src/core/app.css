@@ -650,6 +650,25 @@ button:disabled {
   font-size: 16px;
 }
 
+.trigger-window-row {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.trigger-window-row:first-of-type {
+  padding-top: 0;
+}
+
+.trigger-window-row:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.trigger-window-row h4 {
+  margin: 0 0 10px;
+  font-size: 14px;
+}
+
 .section-heading-row {
   display: flex;
   align-items: baseline;

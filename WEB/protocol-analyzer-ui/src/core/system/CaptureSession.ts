@@ -11,6 +11,8 @@ export class CaptureSession {
   private nextPluginIdx: number = 0;
   public packageCount: number = 0;
   public triggerSource: AnalyzerPlugin;
+  public startTimestamp: bigint = 0n;
+
   public get captureEnabled(): boolean {
     const reg = this.lastCommandResponse;
 
@@ -53,6 +55,7 @@ export class CaptureSession {
 
   public onSessionStart() {
     this.packageCount = 0;
+    this.startTimestamp = 0n;
     this.pluginArray.forEach((plugin) => {
       plugin.onSessionStart();
     });
@@ -63,6 +66,11 @@ export class CaptureSession {
     });
   }
   public onPacketsArrived(packets: AnalyzerPacket[]) {
+    this.packageCount += packets.length;
+    if (this.startTimestamp === 0n) {
+      this.startTimestamp = packets[0].time;
+    }
+
     for (const packet of packets) {
       this.triggerSource?.onPacket(packet);
       this.pluginArray.forEach((plugin) => {

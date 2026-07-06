@@ -15,12 +15,12 @@ export function protocolTypeFromNumber(value: number): ProtocolType {
 }
 
 export interface TimeSeries {
-  idx: bigint;
+  idx: number;
   time: bigint;
 }
 
 export interface AnalyzerPacket {
-  idx: bigint;
+  idx: number;
   time: bigint;
   channel: number;
   protocol: ProtocolType;

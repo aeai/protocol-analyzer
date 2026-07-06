@@ -26,90 +26,111 @@ describe("bytesToLong", () => {
   });
 });
 
-// Builds a 12-byte event: byte0 = protocol<<5, byte1 = channel,
-// bytes 2-7 = 48-bit big-endian timestamp, bytes 8-11 = payload.
+// Builds a 16-byte event: byte0 = protocol<<5, byte1 = channel,
+// bytes 2-5 = 32-bit big-endian index, bytes 6-11 = 48-bit big-endian
+// timestamp, bytes 12-15 = payload.
 function buildChunk(opts: {
   protocol: number;
   channel: number;
+  index: number[]; // 4 bytes, MSB first
   timestamp: number[]; // 6 bytes, MSB first
   payload: number[]; // 4 bytes
 }): Uint8Array {
-  const chunk = new Uint8Array(12);
+  const chunk = new Uint8Array(16);
   chunk[0] = (opts.protocol & 0x07) << 5;
   chunk[1] = opts.channel;
-  chunk.set(opts.timestamp, 2);
-  chunk.set(opts.payload, 8);
+  chunk.set(opts.index, 2);
+  chunk.set(opts.timestamp, 6);
+  chunk.set(opts.payload, 12);
   return chunk;
 }
 
 describe("parseEventChunk", () => {
-  it("decodes protocol, channel, timestamp and payload at the right offsets", () => {
+  it("decodes protocol, channel, index, timestamp and payload at the right offsets", () => {
     const chunk = buildChunk({
       protocol: 1, // UART
       channel: 7,
+      index: [0x00, 0x00, 0x00, 0x2a], // 42
       timestamp: [0x00, 0x00, 0x00, 0x00, 0x01, 0x00], // 256
       payload: [0xde, 0xad, 0xbe, 0xef],
     });
 
-    const packet = parseEventChunk(chunk, 42n);
+    const packet = parseEventChunk(chunk);
 
     expect(packet.protocol).toBe(ProtocolType.UART);
     expect(packet.channel).toBe(7);
+    expect(packet.idx).toBe(42);
     expect(packet.time).toBe(256n);
     expect(Array.from(packet.payload)).toEqual([0xde, 0xad, 0xbe, 0xef]);
-    expect(packet.idx).toBe(42n);
   });
 
-  it("reads all 6 timestamp bytes including the least-significant byte (byte 7)", () => {
-    // Regression guard for the off-by-one that dropped byte 7 (slice 2,7).
+  it("reads a full 32-bit index without sign overflow", () => {
+    // Regression guard: bit 31 set must stay positive (was broken by <<).
     const chunk = buildChunk({
       protocol: 0,
       channel: 0,
+      index: [0xff, 0xff, 0xff, 0xff], // 2**32 - 1
+      timestamp: [0, 0, 0, 0, 0, 0],
+      payload: [0, 0, 0, 0],
+    });
+
+    expect(parseEventChunk(chunk).idx).toBe(4294967295);
+  });
+
+  it("reads all 6 timestamp bytes including the least-significant byte", () => {
+    const chunk = buildChunk({
+      protocol: 0,
+      channel: 0,
+      index: [0, 0, 0, 0],
       timestamp: [0x00, 0x00, 0x00, 0x00, 0x01, 0xab], // 0x1AB = 427
       payload: [0, 0, 0, 0],
     });
 
-    expect(parseEventChunk(chunk, 0n).time).toBe(0x1abn);
+    expect(parseEventChunk(chunk).time).toBe(0x1abn);
   });
 
   it("derives the protocol from the top 3 bits of byte 0", () => {
     const chunk = buildChunk({
       protocol: 2, // I2C
       channel: 3,
+      index: [0, 0, 0, 0],
       timestamp: [0, 0, 0, 0, 0, 0],
       payload: [0, 0, 0, 0],
     });
 
-    expect(parseEventChunk(chunk, 0n).protocol).toBe(ProtocolType.I2C);
+    expect(parseEventChunk(chunk).protocol).toBe(ProtocolType.I2C);
   });
 });
 
 describe("parseEventBuffer", () => {
-  it("splits a buffer into 12-byte events with incrementing idx", () => {
+  it("splits a marker-prefixed buffer into 16-byte events", () => {
     const a = buildChunk({
       protocol: 1,
       channel: 1,
+      index: [0, 0, 0, 100],
       timestamp: [0, 0, 0, 0, 0, 1],
       payload: [0, 0, 0, 0],
     });
     const b = buildChunk({
       protocol: 2,
       channel: 2,
+      index: [0, 0, 0, 101],
       timestamp: [0, 0, 0, 0, 0, 2],
       payload: [0, 0, 0, 0],
     });
-    const buffer = new Uint8Array([...a, ...b]);
+    // First byte is the bundle marker (0xAB), skipped by the parser.
+    const buffer = new Uint8Array([0xab, ...a, ...b]);
 
-    const packets = parseEventBuffer(buffer, 100n);
+    const packets = parseEventBuffer(buffer);
 
     expect(packets).toHaveLength(2);
-    expect(packets[0].idx).toBe(100n);
+    expect(packets[0].idx).toBe(100);
     expect(packets[0].channel).toBe(1);
-    expect(packets[1].idx).toBe(101n);
+    expect(packets[1].idx).toBe(101);
     expect(packets[1].channel).toBe(2);
   });
 
   it("returns an empty array for an empty buffer", () => {
-    expect(parseEventBuffer(new Uint8Array([]), 0n)).toEqual([]);
+    expect(parseEventBuffer(new Uint8Array([]))).toEqual([]);
   });
 });

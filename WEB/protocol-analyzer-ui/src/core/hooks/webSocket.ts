@@ -18,7 +18,6 @@ export function useWebSocket(
   onPacketsChanged: () => void,
 ) {
   const wsRef = useRef(null);
-  const indx = useRef<bigint>(0n);
   const [connectionState, setConnectionState] = useState("connecting");
 
   const sendCommand = useCallback((data: Uint8Array | ArrayBuffer): boolean => {
@@ -101,8 +100,10 @@ export function useWebSocket(
           } else if (evtType === COMMAND_MSG) {
             runtime.cmdTranslator.parseCommandEvent(eventBytes);
           } else if (evtType === DATA_MSG) {
-            const packets = parseEventBuffer(eventBytes, indx.current);
-            indx.current += BigInt(packets.length);
+            const packets = parseEventBuffer(
+              eventBytes,
+              runtime.session.startTimestamp,
+            );
             runtime.session.onPacketsArrived(packets);
             onPacketsChanged();
           } else {

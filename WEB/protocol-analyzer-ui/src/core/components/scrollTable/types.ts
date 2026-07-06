@@ -6,8 +6,8 @@ export type ScrollTableProps<T extends TimeSeries> = {
   allColumns: ColumnInfo<T>[];
   getCount: () => number;
   getItem: (idx: number) => T;
-  selectedFrameId: bigint | null;
-  onSelectFrame: (id: bigint) => void;
+  selectedFrameId: number | null;
+  onSelectFrame: (id: number) => void;
 };
 
 export type DropPreview = {

@@ -12,6 +12,12 @@
 #define EVENT_BOUNDLE_MARKER 0xAB
 static const char *TAG = "PCKT";
 TaskHandle_t packetizerTask;
+
+static volatile bool s_capture_active = true;
+void packetizer_set_capture_active(bool active)
+{
+    s_capture_active = active;
+}
 void packetize(uint8_t *dataBuffer, int size)
 {
 }
@@ -155,32 +161,14 @@ static void packetizer_task(void *pvParameters)
                 boundle[0] = EVENT_BOUNDLE_MARKER;
             }
         }
-
-        if (boundle_idx >= 128)
+        // make sure we flush everything if capture is disabled otherwise we are batching
+        int flush_threshold = s_capture_active ? 128 : 2;
+        if (boundle_idx >= flush_threshold)
         {
             frameCounter = 0;
             if (boundle_idx > 1)
             {
-                // printf("Sending after frame: %d \n", boundle_idx);
                 server_send_packet(boundle, boundle_idx);
-                // printf("OK: ");
-
-                // for(int i = 0 ; i < boundle_idx;i++)
-                // {
-                //     printf("%02X ", boundle[i]);
-                // }
-                // printf("\n String: ");
-                // for(int i = 8 ; i < boundle_idx;i+=12)
-                // {
-                //     for (int j = 0 ; j < 4;j++)
-                //     {
-                //         if((boundle[i+j] >= 0x20 && boundle[i+j] <= 0x7F))
-                //         {
-                //             printf("%c(%d)", boundle[i+j],i+j);
-                //         }
-                //     }
-                // }
-                // printf("\n");
                 boundle_idx = 1;
                 boundle[0] = EVENT_BOUNDLE_MARKER;
             }

@@ -10,6 +10,7 @@
 #include "user_cmd_manager.h"
 #include "control.h"
 #include "server.h"
+#include "packetizer.h"
 
 #define COMMAND_QUEUE_LEN 8
 #define RECEIVE_QUEUE_LEN 4
@@ -71,6 +72,7 @@ static void user_cmd_task(void *arg)
             switch (cmd.type)
             {
             case UCMD_CAPTURE_SET:
+                packetizer_set_capture_active(cmd.capture_set.enabled);
                 control_enable_capture(cmd.capture_set.enabled);
                 send_control_register();
                 ESP_LOGI(TAG, "Set capture to %d", cmd.capture_set.enabled ? 1 : 0);

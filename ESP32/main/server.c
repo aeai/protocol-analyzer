@@ -334,6 +334,7 @@ void server_send_packet(uint8_t *packet, int size)
     send_item_t item;
     item.len = size;
     memcpy(item.data, packet, size);
+
     if (xQueueSend(s_send_queue, &item, 0) != pdTRUE)
     {
         s_dropped++;
@@ -501,7 +502,7 @@ void server_start(void)
     httpd_config_t config = HTTPD_DEFAULT_CONFIG();
     config.uri_match_fn = httpd_uri_match_wildcard;
     config.close_fn = ws_close_fn;
-
+    config.lru_purge_enable = true;
     if (httpd_start(&s_server, &config) == ESP_OK)
     {
         httpd_uri_t ws_uri = {

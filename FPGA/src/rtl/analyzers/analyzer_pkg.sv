@@ -5,7 +5,9 @@ package analyzer_pkg;
  localparam int unsigned ANALYZER_PAYLOAD_LENGTH_FIELD_WIDTH = 5;
  localparam int unsigned ANALYZER_MAX_PAYLOAD = 4;
  localparam int unsigned ANALYZER_CHANNEL_LENGTH = 8;
+ localparam int unsigned ANALYZER_INDEX_LENGTH = 32;
 typedef logic[TIMESTAMP_WIDTH-1:0] analyzer_timestamp_t;
+typedef logic[ANALYZER_INDEX_LENGTH-1:0] analyzer_package_idx_t;
 typedef logic[8*ANALYZER_MAX_PAYLOAD-1:0] analyzer_payload_t;
 typedef logic[ANALYZER_PAYLOAD_LENGTH_FIELD_WIDTH-1:0] analyzer_payload_length_t;
 typedef logic[ANALYZER_CHANNEL_LENGTH-1:0] analyzer_channel_length_t;
@@ -18,15 +20,17 @@ typedef enum logic [ANALYZER_TYPE_FIELD_WIDTH-1:0] {
 } analyzer_type_enum;
 
 
-//MSB        3                 8            56            LSB
-//+----------+-----------------+-----------+--------------+
-//| analyzer | payload_length  | timestamp | payload      |
-//+----------+-----------------+-----------+--------------+
+//MSB     3                5         8         32        48         32     LSB
+//+----------+----------------+---------+---------+-----------+-----------+
+//| analyzer | payload_length | channel |  index  | timestamp |  payload  |
+//+----------+----------------+---------+---------+-----------+-----------+
+// 128 bits / 16 bytes total. Keep in sync with ESP32 packetizer.h + WEB webSocketParser.ts.
 
 typedef struct packed{
     analyzer_type_enum analyzer;
     analyzer_payload_length_t payload_length;
     analyzer_channel_length_t channel;
+    analyzer_package_idx_t index;
     analyzer_timestamp_t timestamp;
     analyzer_payload_t payload;
 } analyzer_event_t;
