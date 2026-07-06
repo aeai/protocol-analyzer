@@ -1,6 +1,9 @@
 import { ComponentType } from "preact";
 import { AnalyzerPacket, ProtocolType } from "./AnalyzerPacket";
 import { AnalyzerHost } from "./AnalyzerHost";
+import { FilterModel } from "./filter";
+import { Signal } from "./Signal";
+import { TriggerConfigurable } from "../core/system";
 
 export interface AnalyzerPluginViewProps {
   runtime: AnalyzerHost;
@@ -18,7 +21,9 @@ export interface AnalyzerPlugin {
   dispose(): void;
   onSessionStart(): void;
   onSessionEnd(): void;
+  onClearData(): void;
   onPacket(packet: AnalyzerPacket): void;
+  trigger: TriggerConfigurable;
   id: string;
   friendlyName: string;
   readonly View: ComponentType<AnalyzerPluginViewProps>;

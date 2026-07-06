@@ -1,5 +1,5 @@
 import { AnalyzerPluginFactory } from "../../../sdk";
-import { AnalyzerRuntime } from "../../analyzerRuntime";
+import { AnalyzerRuntime } from "../../system/analyzerRuntime";
 
 type EmptyCaptureContentProps = {
   runtime: AnalyzerRuntime;

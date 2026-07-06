@@ -1,0 +1,87 @@
+import { AnalyzerPacket, AnalyzerPlugin } from "../../sdk";
+import {
+  ComandResponse,
+  CommandTranslator,
+  CommandType,
+} from "./analyzerRuntime";
+
+export class CaptureSession {
+  private readonly pluginMap = new Map<string, AnalyzerPlugin>();
+  private pluginArray: AnalyzerPlugin[] = [];
+  private nextPluginIdx: number = 0;
+  public packageCount: number = 0;
+  public triggerSource: AnalyzerPlugin;
+  public get captureEnabled(): boolean {
+    const reg = this.lastCommandResponse;
+
+    if (reg === null) {
+      return false;
+    }
+
+    if (reg.type !== CommandType.CONTROL_REGISTER) {
+      return false;
+    }
+    return reg.captureRunning;
+  }
+
+  private lastCommandResponse: ComandResponse = null;
+  public getAll(): readonly AnalyzerPlugin[] {
+    return this.pluginArray;
+  }
+
+  public get(viewId: string): AnalyzerPlugin | undefined {
+    return this.pluginMap.get(viewId);
+  }
+
+  public addTab(plugin: AnalyzerPlugin) {
+    this.pluginMap.set(plugin.id, plugin);
+    this.pluginArray = Array.from(this.pluginMap.values());
+  }
+
+  public removeTab(id: string) {
+    this.pluginMap.delete(id);
+    this.pluginArray = Array.from(this.pluginMap.values());
+  }
+
+  public get activePluginCount(): number {
+    return this.pluginMap.size;
+  }
+
+  public generatePluginId(prefix: string): string {
+    return `${prefix}-${this.nextPluginIdx++}`;
+  }
+
+  public onSessionStart() {
+    this.packageCount = 0;
+    this.pluginArray.forEach((plugin) => {
+      plugin.onSessionStart();
+    });
+  }
+  public onSessionEnd() {
+    this.pluginArray.forEach((plugin) => {
+      plugin.onSessionEnd();
+    });
+  }
+  public onPacketsArrived(packets: AnalyzerPacket[]) {
+    for (const packet of packets) {
+      this.triggerSource?.onPacket(packet);
+      this.pluginArray.forEach((plugin) => {
+        if (plugin != this.triggerSource) {
+          plugin.onPacket(packet);
+        }
+      });
+    }
+  }
+
+  public ClearData() {
+    this.packageCount = 0;
+    this.pluginArray.forEach((plugin) => {
+      plugin.onClearData();
+    });
+  }
+  constructor(translator: CommandTranslator) {
+    translator.onCommand.subscribe((cr: ComandResponse) => {
+      this.lastCommandResponse = cr;
+    });
+  }
+}

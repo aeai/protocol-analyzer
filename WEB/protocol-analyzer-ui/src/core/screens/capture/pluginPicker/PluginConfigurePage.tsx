@@ -1,6 +1,6 @@
 import { useState } from "preact/hooks";
 import { AnalyzerHost, AnalyzerPluginFactory } from "../../../../sdk";
-import { AnalyzerRuntime } from "../../../analyzerRuntime";
+import { AnalyzerRuntime } from "../../../system/analyzerRuntime";
 
 type PluginConfigurePageProps = {
   factory: AnalyzerPluginFactory;

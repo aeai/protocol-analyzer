@@ -4,7 +4,7 @@ import {
   I2cMessagePacket,
 } from "../../../../src/core/plugins/i2c/I2cInterperter";
 import { AnalyzerPacket, ProtocolType } from "../../../../src/sdk";
-import { FilterModel } from "../../../../src/sdk/filter/FilterModel";
+import { MatchingFilterModel } from "../../../../src/sdk/filter/FilterModel";
 import { Signal } from "../../../../src/sdk/Signal";
 
 // Flag bit layout — mirrors i2c_analyzer.sv localparams and the I2cFlag enum.
@@ -20,7 +20,7 @@ const FLAG = {
 } as const;
 
 // Pass-through filter so finished messages always land in the filtered buffer.
-class MatchAllFilter implements FilterModel<I2cMessagePacket> {
+class MatchAllFilter implements MatchingFilterModel<I2cMessagePacket> {
   filterTerms = [];
   private readonly source = Signal.create<void>();
   get onFilterChanged() {

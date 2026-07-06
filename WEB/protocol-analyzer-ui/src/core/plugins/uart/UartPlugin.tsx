@@ -15,12 +15,14 @@ import { FilterBar } from "../../components/FilterBar";
 import {
   FilterEngine,
   FilterModel,
+  MatchingFilterModel,
   ParseError,
 } from "../../../sdk/filter/FilterModel";
 import { Signal } from "../../../sdk/Signal";
 import { UartTermFactory } from "./UartTermFactory";
+import { TriggerConfigurable, TriggerEngine } from "../../system";
 
-class UartFilterModel implements FilterModel<UartLinePacket> {
+class UartFilterModel implements MatchingFilterModel<UartLinePacket> {
   private ast: FilterEngine<UartLinePacket>;
   filterTerms: { readonly name: string; readonly kind: string }[] = [
     { name: "time", kind: "column" },
@@ -82,7 +84,9 @@ export class UartPlugin implements AnalyzerPlugin {
       defaultVisible: true,
     },
   ];
-
+  public get trigger(): TriggerConfigurable {
+    return this.data.triggerEngine;
+  }
   View = ({ runtime, packetVersion }: AnalyzerPluginViewProps) => {
     const [selectedFrameId, setSelectedFrameId] = useState(null);
     return (
@@ -111,6 +115,7 @@ export class UartPlugin implements AnalyzerPlugin {
     this.data.clear();
   }
   onSessionEnd(): void {}
+
   onPacket(packet: AnalyzerPacket): void {
     if (packet.channel == this.settings.rxChannel) {
       this.data.addCharacter(packet, true);
@@ -137,6 +142,7 @@ export class UartPlugin implements AnalyzerPlugin {
       this.getLineDelimiter(),
       settings.maxLineLength,
       this.filterModel,
+      new UartFilterModel(),
     );
   }
 }

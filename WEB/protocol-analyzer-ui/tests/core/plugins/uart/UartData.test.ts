@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { UartData } from "../../../../src/core/plugins/uart/UartData";
 import { AnalyzerPacket, ProtocolType } from "../../../../src/sdk/AnalyzerPacket";
-import { FilterModel } from "../../../../src/sdk/filter/FilterModel";
+import { MatchingFilterModel } from "../../../../src/sdk/filter/FilterModel";
 import { Signal } from "../../../../src/sdk/Signal";
 
 // addCharacter only reads payload[3] (the 4th byte) as the character.
@@ -12,7 +12,7 @@ function charPacket(ch: string, time: bigint): AnalyzerPacket {
 }
 
 // A filter model that lets every line through, so tests exercise UartData alone.
-function acceptAll<T>(): FilterModel<T> {
+function acceptAll<T>(): MatchingFilterModel<T> {
   return {
     filterTerms: [],
     setFilter: () => null,

@@ -2,11 +2,11 @@ import { useRef, useState } from "preact/hooks";
 import { FilterSuggestion } from "./FilterSuggestion";
 import { FilterModel, ParseError } from "../../sdk/filter/FilterModel";
 
-type FilterBarProps<T> = {
-  model: FilterModel<T>;
+type FilterBarProps = {
+  model: FilterModel;
 };
 
-export function FilterBar<T>({ model }: FilterBarProps<T>) {
+export function FilterBar({ model }: FilterBarProps) {
   const [filterText, setFilterText] = useState("");
   const [filterError, setFilterError] = useState<ParseError | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);

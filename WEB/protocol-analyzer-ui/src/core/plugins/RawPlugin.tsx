@@ -18,12 +18,14 @@ import { FilterBar } from "../components/FilterBar";
 import {
   FilterEngine,
   FilterModel,
+  MatchingFilterModel,
   ParseError,
 } from "../../sdk/filter/FilterModel";
 import { RawTermFactory } from "./RawTermFactory";
 import { Signal } from "../../sdk/Signal";
+import { TriggerConfigurable, TriggerEngine } from "../system";
 
-class RawFilterModel implements FilterModel<AnalyzerPacket> {
+class RawFilterModel implements MatchingFilterModel<AnalyzerPacket> {
   private ast: FilterEngine<AnalyzerPacket>;
   filterTerms: { readonly name: string; readonly kind: string }[] = [
     { name: "idx", kind: "column" },
@@ -103,6 +105,12 @@ export class RawPlugin implements AnalyzerPlugin {
 
   private filterModel: RawFilterModel;
   private filteredBuffer: FilteredRingBuffer<AnalyzerPacket>;
+  private triggerEngine: TriggerEngine<AnalyzerPacket>;
+
+  public get trigger(): TriggerConfigurable {
+    return this.triggerEngine;
+  }
+
   private uint8ArrayToHex(bytes: Uint8Array) {
     return Array.from(bytes)
       .map((b) => b.toString(16).padStart(2, "0").toUpperCase())
@@ -142,7 +150,7 @@ export class RawPlugin implements AnalyzerPlugin {
   }
   onPacket(packet: AnalyzerPacket): void {
     //  console.log("Plugin: packet arrived");
-    this.filteredBuffer.push(packet);
+    this.triggerEngine.onPacket(packet);
   }
 
   constructor(
@@ -151,7 +159,12 @@ export class RawPlugin implements AnalyzerPlugin {
   ) {
     this.filterModel = new RawFilterModel();
     this.filteredBuffer = new FilteredRingBuffer(10000, this.filterModel);
+    this.triggerEngine = new TriggerEngine(
+      new RawFilterModel(),
+      (p: AnalyzerPacket) => this.filteredBuffer.push(p),
+    );
   }
+
   onSessionStart(): void {
     this.onClearData();
   }

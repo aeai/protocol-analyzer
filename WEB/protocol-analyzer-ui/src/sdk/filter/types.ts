@@ -81,9 +81,12 @@ export interface TermFactory<T> {
   ): FilterPredicate<T>;
 }
 
-export interface FilterModel<T> {
+export interface FilterModel {
   filterTerms: Array<FilterTerm>;
   setFilter(filterExpression: string): ParseError | null;
-  isMatching(value: T): boolean;
   onFilterChanged: Signal<void>;
+}
+
+export interface MatchingFilterModel<T> extends FilterModel {
+  isMatching(value: T): boolean;
 }

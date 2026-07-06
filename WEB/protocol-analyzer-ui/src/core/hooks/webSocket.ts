@@ -10,7 +10,7 @@ import {
   COMMAND_MSG,
   DATA_MSG,
   PING_MSG,
-} from "../analyzerRuntime";
+} from "../system/analyzerRuntime";
 import { parseEventBuffer } from "./webSocketParser";
 
 export function useWebSocket(
@@ -103,11 +103,7 @@ export function useWebSocket(
           } else if (evtType === DATA_MSG) {
             const packets = parseEventBuffer(eventBytes, indx.current);
             indx.current += BigInt(packets.length);
-
-            for (const msg of packets) {
-              runtime.packets.push(msg);
-              runtime.session.onPacketArrive(msg);
-            }
+            runtime.session.onPacketsArrived(packets);
             onPacketsChanged();
           } else {
             console.error("Unknown package received, type:", evtType);

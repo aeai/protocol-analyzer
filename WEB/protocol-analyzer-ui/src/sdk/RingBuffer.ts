@@ -1,4 +1,4 @@
-import { FilterModel } from "./filter/FilterModel";
+import { MatchingFilterModel } from "./filter/FilterModel";
 
 export interface RingBuffer<T> {
   count: number;
@@ -44,7 +44,7 @@ export class FilteredRingBuffer<T> implements RingBuffer<T> {
   }
   constructor(
     public readonly capacity: number = 100,
-    public filter: FilterModel<T>,
+    public filter: MatchingFilterModel<T>,
   ) {
     this.buffer = new MutableRingBuffer<T>(capacity);
     this.repopulate();

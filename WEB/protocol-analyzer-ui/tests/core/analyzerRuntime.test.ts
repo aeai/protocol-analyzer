@@ -1,5 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
-import { CaptureSession, CommandTranslator } from "../../src/core/analyzerRuntime";
+import {
+  CaptureSession,
+  CommandTranslator,
+} from "../../src/core/system/analyzerRuntime";
 import { AnalyzerPlugin } from "../../src/sdk/AnalyzerPlugin";
 import { AnalyzerPacket, ProtocolType } from "../../src/sdk/AnalyzerPacket";
 

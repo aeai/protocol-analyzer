@@ -8,7 +8,12 @@ import {
   FilteredRingBuffer,
   ProtocolType,
 } from "../../../sdk";
-import { FilterEngine, FilterModel, ParseError } from "../../../sdk/filter";
+import {
+  FilterEngine,
+  FilterModel,
+  MatchingFilterModel,
+  ParseError,
+} from "../../../sdk/filter";
 import { Signal } from "../../../sdk/Signal";
 import { ColumnInfo } from "../../components/scrollTable/types";
 import { RawTermFactory } from "../RawTermFactory";
@@ -16,8 +21,9 @@ import { FilterBar } from "../../components/FilterBar";
 import { ScrollTable } from "../../components/ScrollTable";
 import { I2cByte, I2cInterpreter, I2cMessagePacket } from "./I2cInterperter";
 import { I2cTermFactory } from "./I2cTermFactory";
+import { TriggerConfigurable } from "../../system";
 
-class I2cFilterModel implements FilterModel<I2cMessagePacket> {
+class I2cFilterModel implements MatchingFilterModel<I2cMessagePacket> {
   private ast: FilterEngine<I2cMessagePacket>;
   filterTerms: { readonly name: string; readonly kind: string }[] = [
     { name: "idx", kind: "column" },
@@ -173,7 +179,14 @@ export class I2cPlugin implements AnalyzerPlugin {
     public friendlyName: string,
   ) {
     this.filterModel = new I2cFilterModel();
-    this.interpreter = new I2cInterpreter(10000, this.filterModel);
+    this.interpreter = new I2cInterpreter(
+      10000,
+      this.filterModel,
+      new I2cFilterModel(),
+    );
+  }
+  public get trigger(): TriggerConfigurable {
+    return this.interpreter.triggerEngine;
   }
 }
 

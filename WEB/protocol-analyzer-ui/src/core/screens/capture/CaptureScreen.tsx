@@ -1,10 +1,14 @@
 import { useEffect, useReducer, useRef, useState } from "preact/hooks";
-import { AnalyzerRuntime, createAnalyzerHost } from "../../analyzerRuntime";
+import {
+  AnalyzerRuntime,
+  createAnalyzerHost,
+} from "../../system/analyzerRuntime";
 import { PluginPickerModal } from "./pluginPicker/PluginPicker";
 import { RawPlugin } from "../../plugins/RawPlugin";
 import { ssrModuleExportsKey } from "vite/module-runner";
 import { EmptyCaptureContent } from "./EmptyCaptureContent";
 import { CaptureControls } from "./CaptureControls";
+import { TriggerSetupModal } from "./triggerSetup/TriggerSetupModal";
 
 type CaptureScreenProps = {
   runtime: AnalyzerRuntime;
@@ -23,6 +27,7 @@ export function CaptureScreen({
 }: CaptureScreenProps) {
   const [selectedViewId, setSelectedViewId] = useState("raw");
   const [isPluginPickerOpen, setPluginPickerOpen] = useState(false);
+  const [isTriggerSetupOpen, setTriggerSetupOpen] = useState(false);
   const [, bumpTabs] = useReducer((n) => n + 1, 0);
 
   const refreshScheduledRef = useRef(false);
@@ -71,6 +76,11 @@ export function CaptureScreen({
       setSelectedViewId(id);
     }
   }
+  function rearm() {
+    runtime.session.getAll().forEach((element) => {
+      element.trigger.Rearm();
+    });
+  }
   return (
     <>
       <div className="content-tabs">
@@ -82,6 +92,8 @@ export function CaptureScreen({
             requestPacketRefresh();
             onControlsChanged();
           }}
+          onOpenTriggerSetup={() => setTriggerSetupOpen(true)}
+          onRearm={() => rearm()}
         />
         <div className="tabs-group">
           {runtime.session.getAll().map((plugin) => (
@@ -120,6 +132,12 @@ export function CaptureScreen({
           <PluginPickerModal
             onClose={(id: string) => onPluginPickerClosed(id)}
             runtime={runtime}
+          />
+        )}
+        {isTriggerSetupOpen && (
+          <TriggerSetupModal
+            runtime={runtime}
+            onClose={() => setTriggerSetupOpen(false)}
           />
         )}
       </div>

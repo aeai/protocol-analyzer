@@ -4,7 +4,7 @@ import viteLogo from "/vite.svg";
 import "./app.css";
 import { Card } from "./components/Card.js";
 import { useWebSocket } from "./hooks/webSocket.js";
-import { AnalyzerRuntime, createAnalyzerHost } from "./analyzerRuntime";
+import { AnalyzerRuntime, createAnalyzerHost } from "./system/analyzerRuntime";
 import { CaptureScreen } from "./screens/capture/CaptureScreen";
 import { ProbesScreen } from "./screens/ProbesScreen";
 import { StatusBadge } from "./components/StatusBadge";

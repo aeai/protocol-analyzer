@@ -3,7 +3,8 @@ import {
   FilteredRingBuffer,
   MutableRingBuffer,
 } from "../../../sdk";
-import { FilterModel } from "../../../sdk/filter";
+import { MatchingFilterModel } from "../../../sdk/filter";
+import { TriggerEngine } from "../../system";
 
 export type I2cAckState = "ack" | "nack" | "none";
 
@@ -50,14 +51,20 @@ export class I2cInterpreter {
   private readonly history: MutableRingBuffer<I2cMessagePacket>;
   private readonly filteredBuffer: FilteredRingBuffer<I2cMessagePacket>;
   private currentMessage: I2cMessagePacket = null;
-
+  public triggerEngine: TriggerEngine<I2cMessagePacket>;
   public get count(): number {
-    return this.filteredBuffer.count + (this.currentMessage != null ? 1 : 0);
+    return (
+      this.filteredBuffer.count +
+      (this.currentMessage != null && this.triggerEngine.status === "disabled"
+        ? 1
+        : 0)
+    );
   }
 
   constructor(
     public readonly capacity: number = 100,
-    filterModel: FilterModel<I2cMessagePacket>,
+    filterModel: MatchingFilterModel<I2cMessagePacket>,
+    triggerModel: MatchingFilterModel<I2cMessagePacket>,
   ) {
     if (capacity <= 0) {
       throw new Error("I2cInterpreter capacity must be greater than zero");
@@ -65,10 +72,21 @@ export class I2cInterpreter {
     this.history = new MutableRingBuffer<I2cMessagePacket>(capacity);
     this.filteredBuffer = new FilteredRingBuffer(1000, filterModel);
     this.filteredBuffer.source = this.history;
+    this.triggerEngine = new TriggerEngine(
+      triggerModel,
+      (p: I2cMessagePacket) => {
+        this.addPacketFromTrigger(p);
+      },
+    );
   }
   public clear() {
     this.history.clear();
     this.filteredBuffer.clear();
+    this.currentMessage = null;
+  }
+  private addPacketFromTrigger(packet: I2cMessagePacket) {
+    this.history.push(packet);
+    this.filteredBuffer.push(packet);
   }
   public addPacket(rawPacket: AnalyzerPacket) {
     const flags = rawPacket.payload[2];
@@ -122,8 +140,9 @@ export class I2cInterpreter {
 
   private finishMessage(status: I2cMessageStatus) {
     this.currentMessage.status = status;
-    this.history.push(this.currentMessage);
-    this.filteredBuffer.push(this.currentMessage);
+    //this.history.push(this.currentMessage);
+    // this.filteredBuffer.push(this.currentMessage);
+    this.triggerEngine.onPacket(this.currentMessage);
     this.currentMessage = null;
   }
 

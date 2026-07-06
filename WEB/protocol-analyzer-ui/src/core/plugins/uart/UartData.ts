@@ -3,7 +3,8 @@ import {
   FilteredRingBuffer,
   MutableRingBuffer,
 } from "../../../sdk";
-import { FilterModel } from "../../../sdk/filter/FilterModel";
+import { MatchingFilterModel } from "../../../sdk/filter/FilterModel";
+import { TriggerEngine } from "../../system";
 
 export interface UartLinePacket {
   idx: bigint;
@@ -15,6 +16,7 @@ export interface UartLinePacket {
 export class UartData {
   private readonly history: MutableRingBuffer<UartLinePacket>;
   private readonly filteredBuffer: FilteredRingBuffer<UartLinePacket>;
+  public triggerEngine: TriggerEngine<UartLinePacket>;
   private readonly currentRxLine: UartLinePacket = {
     idx: 0n,
     time: null,
@@ -29,11 +31,13 @@ export class UartData {
   };
   public get count(): number {
     let c = this.filteredBuffer.count;
-    if (this.currentRxLine.time != null) {
-      c++;
-    }
-    if (this.currentTxLine.time != null) {
-      c++;
+    if (this.triggerEngine.status === "disabled") {
+      if (this.currentRxLine.time != null) {
+        c++;
+      }
+      if (this.currentTxLine.time != null) {
+        c++;
+      }
     }
     return c;
   }
@@ -42,7 +46,8 @@ export class UartData {
     public readonly capacity: number = 100,
     private delimiter: string,
     private maxLineLength: number,
-    filterModel: FilterModel<UartLinePacket>,
+    filterModel: MatchingFilterModel<UartLinePacket>,
+    triggerFilter: MatchingFilterModel<UartLinePacket>,
   ) {
     if (capacity <= 0) {
       throw new Error("UartData capacity must be greater than zero");
@@ -51,8 +56,14 @@ export class UartData {
     this.history = new MutableRingBuffer<UartLinePacket>(capacity);
     this.filteredBuffer = new FilteredRingBuffer(1000, filterModel);
     this.filteredBuffer.source = this.history;
+    this.triggerEngine = new TriggerEngine(triggerFilter, (x: UartLinePacket) =>
+      this.addPackage(x),
+    );
   }
-
+  private addPackage(line: UartLinePacket) {
+    this.history.push(line);
+    this.filteredBuffer.push(line);
+  }
   public addCharacter(rawPacket: AnalyzerPacket, rx: boolean) {
     let line = rx ? this.currentRxLine : this.currentTxLine;
     let c: string = String.fromCharCode(rawPacket.payload[3]);
@@ -71,6 +82,12 @@ export class UartData {
   public clear() {
     this.history.clear();
     this.filteredBuffer.clear();
+    this.currentRxLine.idx = 0n;
+    this.currentRxLine.time = null;
+    this.currentRxLine.payload = "";
+    this.currentTxLine.idx = 0n;
+    this.currentTxLine.time = null;
+    this.currentTxLine.payload = "";
   }
   private finishLine(line: UartLinePacket) {
     const pckt: UartLinePacket = {
@@ -79,8 +96,8 @@ export class UartData {
       time: line.time,
       payload: line.payload,
     };
-    this.history.push(pckt);
-    this.filteredBuffer.push(pckt);
+    this.triggerEngine.onPacket(pckt);
+
     line.idx++;
     line.time = null;
     line.payload = "";
