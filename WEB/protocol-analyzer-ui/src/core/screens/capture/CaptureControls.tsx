@@ -73,7 +73,7 @@ export function CaptureControls({
         aria-label="Clear Data"
         onClick={clearData}
       >
-        <span className="capture-icon trash-icon" aria-hidden="true" />
+        <span className="capture-icon clear-icon" aria-hidden="true" />
       </button>
       <button
         className="capture-button"
@@ -81,7 +81,7 @@ export function CaptureControls({
         aria-label="Trigger Setup"
         onClick={onOpenTriggerSetup}
       >
-        <span className="capture-icon">⚡</span>
+        <span className="capture-icon trigger-icon" aria-hidden="true" />
       </button>
       <button
         className="capture-button"
@@ -89,7 +89,7 @@ export function CaptureControls({
         aria-label="Rearm"
         onClick={onRearm}
       >
-        <span className="capture-icon">⚡</span>
+        <span className="capture-icon rearm-icon" aria-hidden="true" />
       </button>
     </div>
   );

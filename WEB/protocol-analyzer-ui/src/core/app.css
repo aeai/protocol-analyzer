@@ -1257,10 +1257,26 @@ input[type="number"]::-webkit-inner-spin-button {
   line-height: 1;
 }
 
-.trash-icon {
-  width: 17px;
-  height: 17px;
+.clear-icon {
+  width: 18px;
+  height: 18px;
   background-color: currentColor;
-  -webkit-mask: url(/trash.svg) center / contain no-repeat;
-  mask: url(/trash.svg) center / contain no-repeat;
+  -webkit-mask: url(/eraser.svg) center / contain no-repeat;
+  mask: url(/eraser.svg) center / contain no-repeat;
+}
+
+.trigger-icon {
+  width: 18px;
+  height: 18px;
+  background-color: currentColor;
+  -webkit-mask: url(/trigger.svg) center / contain no-repeat;
+  mask: url(/trigger.svg) center / contain no-repeat;
+}
+
+.rearm-icon {
+  width: 18px;
+  height: 18px;
+  background-color: currentColor;
+  -webkit-mask: url(/rearm.svg) center / contain no-repeat;
+  mask: url(/rearm.svg) center / contain no-repeat;
 }

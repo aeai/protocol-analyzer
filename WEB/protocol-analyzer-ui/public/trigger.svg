@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Trigger setup">
+  <!-- Rising edge of the bus signal -->
+  <path d="M3 18 H11 V6 H21"/>
+  <!-- Trigger threshold level -->
+  <line x1="2" y1="12" x2="22" y2="12" stroke-dasharray="2.5 2"/>
+  <!-- Trigger point: edge crossing the threshold -->
+  <circle cx="11" cy="12" r="1.8" fill="#000" stroke="none"/>
+</svg>
