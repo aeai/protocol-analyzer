@@ -1,4 +1,4 @@
-import { ColumnInfo } from "./types.js";
+import { ColumnInfo, ColumnMenuItem } from "./types.js";
 import { ColumnMenuMode } from "./useColumnMenu.js";
 
 type ColumnMenuProps<T> = {
@@ -11,6 +11,7 @@ type ColumnMenuProps<T> = {
   onHideColumn: (columnId: string) => void;
   onResetWidth: (columnId: string) => void;
   onAddColumn: (columnId: string) => void;
+  onCustomItem: (item: ColumnMenuItem) => void;
 };
 
 export function ColumnMenu<T>({
@@ -23,7 +24,9 @@ export function ColumnMenu<T>({
   onHideColumn,
   onResetWidth,
   onAddColumn,
+  onCustomItem,
 }: ColumnMenuProps<T>) {
+  const customItems = column.menuItems?.() ?? [];
   return (
     <div
       className={
@@ -35,6 +38,27 @@ export function ColumnMenu<T>({
           <button onClick={() => onHideColumn(column.id)}>Hide column</button>
           <button onClick={() => onResetWidth(column.id)}>Reset width</button>
           <button onClick={() => onSetMode("add")}>Add Column</button>
+          {customItems.length > 0 && (
+            <>
+              <div className="column-menu-divider" />
+              {customItems.map((item) => (
+                <button
+                  key={item.label}
+                  className={
+                    item.checked
+                      ? "column-menu-item column-menu-item-checked"
+                      : "column-menu-item"
+                  }
+                  onClick={() => onCustomItem(item)}
+                >
+                  <span className="column-menu-check">
+                    {item.checked ? "✓" : ""}
+                  </span>
+                  {item.label}
+                </button>
+              ))}
+            </>
+          )}
         </>
       ) : (
         <>

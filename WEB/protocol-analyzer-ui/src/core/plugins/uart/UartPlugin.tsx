@@ -19,6 +19,7 @@ import {
   ParseError,
 } from "../../../sdk/filter/FilterModel";
 import { Signal } from "../../../sdk/Signal";
+import { timeColumn } from "../timeColumn";
 import { UartTermFactory } from "./UartTermFactory";
 import { TriggerConfigurable, TriggerEngine } from "../../system";
 
@@ -56,15 +57,7 @@ export class UartPlugin implements AnalyzerPlugin {
   private readonly data: UartData;
   private filterModel: UartFilterModel;
   private readonly allColumns: ColumnInfo<UartLinePacket>[] = [
-    {
-      id: "time",
-      title: "Time",
-      width: "120px",
-      render: (data: UartLinePacket) => (
-        <div className="mono">{data.time.toString()}</div>
-      ),
-      defaultVisible: true,
-    },
+    timeColumn<UartLinePacket>(),
     {
       id: "direction",
       title: "Direction",

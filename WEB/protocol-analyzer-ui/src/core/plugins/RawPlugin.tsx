@@ -22,6 +22,7 @@ import {
   ParseError,
 } from "../../sdk/filter/FilterModel";
 import { RawTermFactory } from "./RawTermFactory";
+import { timeColumn } from "./timeColumn";
 import { Signal } from "../../sdk/Signal";
 import { TriggerConfigurable, TriggerEngine } from "../system";
 
@@ -67,13 +68,7 @@ export class RawPlugin implements AnalyzerPlugin {
       render: (data: AnalyzerPacket) => <div>{data.idx.toString()}</div>,
       defaultVisible: true,
     },
-    {
-      id: "time",
-      title: "Time",
-      width: "90px",
-      render: (data: AnalyzerPacket) => <div>{data.time.toString()}</div>,
-      defaultVisible: true,
-    },
+    timeColumn<AnalyzerPacket>({ width: "90px" }),
     {
       id: "channel",
       title: "Channel",

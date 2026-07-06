@@ -961,6 +961,28 @@ input[type="number"]::-webkit-inner-spin-button {
   background: rgba(96, 165, 250, 0.12);
 }
 
+.column-menu-divider {
+  height: 1px;
+  margin: 6px 4px;
+  background: var(--border-soft);
+}
+
+.column-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.column-menu-check {
+  display: inline-block;
+  width: 12px;
+  color: var(--accent, #60a5fa);
+}
+
+.column-menu-item-checked {
+  color: var(--text);
+}
+
 .column-drop-preview {
   position: absolute;
   top: 0;

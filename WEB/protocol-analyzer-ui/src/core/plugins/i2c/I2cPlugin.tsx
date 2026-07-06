@@ -20,6 +20,7 @@ import { RawTermFactory } from "../RawTermFactory";
 import { FilterBar } from "../../components/FilterBar";
 import { ScrollTable } from "../../components/ScrollTable";
 import { I2cByte, I2cInterpreter, I2cMessagePacket } from "./I2cInterperter";
+import { timeColumn } from "../timeColumn";
 import { I2cTermFactory } from "./I2cTermFactory";
 import { TriggerConfigurable } from "../../system";
 
@@ -84,13 +85,7 @@ export class I2cPlugin implements AnalyzerPlugin {
       render: (data: I2cMessagePacket) => <div>{data.idx.toString()}</div>,
       defaultVisible: true,
     },
-    {
-      id: "time",
-      title: "Time",
-      width: "90px",
-      render: (data: I2cMessagePacket) => <div>{data.time.toString()}</div>,
-      defaultVisible: true,
-    },
+    timeColumn<I2cMessagePacket>({ width: "90px" }),
     {
       id: "address",
       title: "Address",

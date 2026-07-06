@@ -1,6 +1,7 @@
+import { useState } from "preact/hooks";
 import { Card } from "./Card.js";
 import { TimeSeries } from "../../sdk/index.js";
-import { ColumnInfo, ScrollTableProps } from "./scrollTable/types.js";
+import { ColumnInfo, ColumnMenuItem, ScrollTableProps } from "./scrollTable/types.js";
 import { useLiveTail } from "./scrollTable/useLiveTail.js";
 import { useColumnVisibility } from "./scrollTable/useColumnVisibility.js";
 import { useColumnOrder } from "./scrollTable/useColumnOrder.js";
@@ -38,6 +39,13 @@ export function ScrollTable<T extends TimeSeries>({
     .join(" ");
 
   const menu = useColumnMenu();
+  const [, setTick] = useState(0);
+
+  const onCustomItem = (item: ColumnMenuItem) => {
+    item.onClick();
+    menu.closeMenu();
+    setTick((t) => t + 1);
+  };
 
   const onHideColumn = (id: string) => {
     menu.closeMenu();
@@ -85,6 +93,7 @@ export function ScrollTable<T extends TimeSeries>({
           onHideColumn={onHideColumn}
           onResetWidth={onResetWidth}
           onAddColumn={onAddColumn}
+          onCustomItem={onCustomItem}
         />
 
         <TableBody

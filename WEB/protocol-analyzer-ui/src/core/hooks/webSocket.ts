@@ -104,7 +104,8 @@ export function useWebSocket(
               eventBytes,
               runtime.session.startTimestamp,
             );
-            runtime.session.onPacketsArrived(packets);
+            runtime.session.startTimestamp = packets.time;
+            runtime.session.onPacketsArrived(packets.events);
             onPacketsChanged();
           } else {
             console.error("Unknown package received, type:", evtType);

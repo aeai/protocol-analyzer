@@ -22,6 +22,12 @@ export type DropIndicator = {
   left: number;
 } | null;
 
+export type ColumnMenuItem = {
+  label: string;
+  onClick: () => void;
+  checked?: boolean;
+};
+
 export type ColumnInfo<TRowData> = {
   id: string;
   title: string;
@@ -29,4 +35,5 @@ export type ColumnInfo<TRowData> = {
   minWidth?: number;
   defaultVisible: boolean;
   render: (data: TRowData) => ComponentChildren;
+  menuItems?: () => ColumnMenuItem[];
 };

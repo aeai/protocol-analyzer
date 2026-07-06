@@ -102,11 +102,12 @@ export function App() {
       </main>
 
       <footer className="app-status">
-        Packets: {runtimeRef.current.session.packageCount} | Dropped: 0 |
-        Buffer:{" "}
-        {runtimeRef.current.packets.count == runtimeRef.current.packets.capacity
+        Packets: {runtimeRef.current.session.packageCount} | Dropped:{" "}
+        {runtimeRef.current.session.droppedPackages} | Buffer:{" "}
+        {runtimeRef.current.session.packets.count ==
+        runtimeRef.current.session.packets.capacity
           ? "full"
-          : runtimeRef.current.packets.count}
+          : runtimeRef.current.session.packets.count}
       </footer>
     </div>
   );

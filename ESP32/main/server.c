@@ -338,6 +338,7 @@ void server_send_packet(uint8_t *packet, int size)
     if (xQueueSend(s_send_queue, &item, 0) != pdTRUE)
     {
         s_dropped++;
+        ESP_LOGW(TAG, "Dropped package, current drop count %d", s_dropped);
     }
 }
 

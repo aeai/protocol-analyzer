@@ -1,7 +1,7 @@
 import { RefObject, TargetedDragEvent, TargetedPointerEvent } from "preact";
 import { ColumnMenu } from "./ColumnMenu.js";
 import { ColumnMenuMode } from "./useColumnMenu.js";
-import { ColumnInfo } from "./types.js";
+import { ColumnInfo, ColumnMenuItem } from "./types.js";
 
 type TableHeaderProps<T> = {
   headerRef: RefObject<HTMLDivElement | null>;
@@ -34,6 +34,7 @@ type TableHeaderProps<T> = {
   onHideColumn: (columnId: string) => void;
   onResetWidth: (columnId: string) => void;
   onAddColumn: (columnId: string) => void;
+  onCustomItem: (item: ColumnMenuItem) => void;
 };
 
 export function TableHeader<T>(props: TableHeaderProps<T>) {
@@ -95,6 +96,7 @@ export function TableHeader<T>(props: TableHeaderProps<T>) {
               onHideColumn={props.onHideColumn}
               onResetWidth={props.onResetWidth}
               onAddColumn={props.onAddColumn}
+              onCustomItem={props.onCustomItem}
             />
           )}
         </div>

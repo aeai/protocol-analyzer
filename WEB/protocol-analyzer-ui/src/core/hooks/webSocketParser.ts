@@ -18,44 +18,54 @@ export function bytesToLong(bytes: Uint8Array): bigint {
 
   return value;
 }
-
+type EventWithTime = {
+  time: bigint;
+  event: AnalyzerPacket;
+};
+export type EventsWithTime = {
+  time: bigint;
+  events: AnalyzerPacket[];
+};
 export function parseEventChunk(
   chunk: Uint8Array,
   timeOffset: bigint,
-): AnalyzerPacket {
+): EventWithTime {
   const protocolNum = (chunk[0] >> 5) & 0x07;
   const channel = chunk[1];
   const index = Number(bytesToLong(chunk.slice(2, 6)));
-  let timestamp: bigint = bytesToLong(chunk.slice(6, 12)) * 10n; //value is in ns
+  const timestamp: bigint = bytesToLong(chunk.slice(6, 12)) * 10n; //value is in ns
+  let timestampRet: bigint;
   if (timeOffset != 0n) {
-    timestamp = timestamp - timeOffset;
-    if (timestamp < 0n) {
-      console.log(timestamp);
-    }
+    timestampRet = timestamp - timeOffset;
+  } else {
+    timestampRet = 0n;
   }
   const payload = chunk.slice(12, 16);
 
   return {
-    idx: index,
+    event: {
+      idx: index,
+      time: timestampRet,
+      channel,
+      protocol: protocolTypeFromNumber(protocolNum),
+      payload,
+    },
     time: timestamp,
-    channel,
-    protocol: protocolTypeFromNumber(protocolNum),
-    payload,
   };
 }
 
 export function parseEventBuffer(
   data: Uint8Array,
   timeOffset: bigint,
-): AnalyzerPacket[] {
+): EventsWithTime {
   const packets: AnalyzerPacket[] = [];
   for (let i = 1; i < data.length; i += EVENT_SIZE) {
     const evt = parseEventChunk(data.slice(i, i + EVENT_SIZE), timeOffset);
     if (timeOffset === 0n) {
       timeOffset = evt.time;
     }
-    packets.push(evt);
+    packets.push(evt.event);
   }
 
-  return packets;
+  return { events: packets, time: timeOffset };
 }

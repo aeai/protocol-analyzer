@@ -21,7 +21,7 @@ export function CaptureControls({
 
   function toggleCapture() {
     if (!runtime.session.captureEnabled) {
-      runtime.packets.clear();
+      runtime.session.packets.clear();
       runtime.session.onSessionStart();
       runtime.cmdTranslator.enableCapture(true);
     } else {
