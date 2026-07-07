@@ -17,7 +17,7 @@ export const UartTermFactory: TermFactory<UartLinePacket> = {
       case "idx":
         return numericTerm<UartLinePacket>(parameter, (itm) => itm.idx);
       case "time":
-        return numericTerm<UartLinePacket>(parameter, (itm) => itm.time);
+        return numericTerm<UartLinePacket>(parameter, (itm) => itm.time, -9);
       case "indexList":
         return numberArrayTerm<UartLinePacket>(
           parameter,

@@ -34,7 +34,7 @@ import { TriggerConfigurable } from "../../system";
 class I2cFilterModel extends ASTFilterModel<I2cMessagePacket> {
   filterTerms: FilterTerm[] = [
     { name: "idx", type: "num" },
-    { name: "time", type: "num" },
+    { name: "time", type: "time" },
     { name: "indexList", type: "list" },
     { name: "direction", type: "text", example: "read, write" },
     { name: "address", type: "num" },

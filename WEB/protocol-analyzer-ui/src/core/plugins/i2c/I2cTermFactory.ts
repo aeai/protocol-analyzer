@@ -18,7 +18,7 @@ export const I2cTermFactory: TermFactory<I2cMessagePacket> = {
       case "idx":
         return numericTerm<I2cMessagePacket>(parameter, (itm) => itm.idx);
       case "time":
-        return numericTerm<I2cMessagePacket>(parameter, (itm) => itm.time);
+        return numericTerm<I2cMessagePacket>(parameter, (itm) => itm.time, -9);
       case "address":
         return numericTerm<I2cMessagePacket>(parameter, (itm) => itm.address);
       case "indexList":

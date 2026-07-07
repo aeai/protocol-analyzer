@@ -17,7 +17,11 @@ const FIELD_TYPE_INFO: Record<
 > = {
   num: {
     example: ">100",
-    hint: "number — 50, hex hFF, binary b1010, compare > < >= <=",
+    hint: "number — 50, hex hFF, binary b1010, SI prefix 4k, compare > < >= <=",
+  },
+  time: {
+    example: "<100m",
+    hint: "time — default ns, SI prefix 100n 100u 100m 1k (ns µs ms), compare > < >= <=",
   },
   text: {
     example: '"He*"',

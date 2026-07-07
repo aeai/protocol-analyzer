@@ -1,7 +1,7 @@
 import { FilterEngine } from ".";
 import { Signal } from "../Signal";
 
-export type FilterFieldType = "num" | "text" | "bytes" | "list";
+export type FilterFieldType = "num" | "time" | "text" | "bytes" | "list";
 
 export type FilterTerm = {
   readonly name: string;
@@ -57,6 +57,7 @@ export type ValueLeaf =
       raw: string;
       address: ValueLiteralAddress;
       comparison: ComparisonOp;
+      prefixExp?: number;
     }
   | {
       type: "bitPattern";

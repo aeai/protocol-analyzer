@@ -32,7 +32,7 @@ import { TriggerConfigurable, TriggerEngine } from "../system";
 class RawFilterModel extends ASTFilterModel<AnalyzerPacket> {
   filterTerms: FilterTerm[] = [
     { name: "idx", type: "num" },
-    { name: "time", type: "num" },
+    { name: "time", type: "time" },
     { name: "channel", type: "num" },
     { name: "indexList", type: "list" },
     { name: "protocol", type: "text", example: "uart, i2c" },

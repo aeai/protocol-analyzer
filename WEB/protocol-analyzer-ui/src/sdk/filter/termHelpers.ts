@@ -27,17 +27,23 @@ function sliceByAddress(text: string, addr: ValueLiteralAddress): string {
 export function numericTerm<T>(
   param: ValueExpression,
   get: (itm: T) => number | bigint,
+  nativeExp = 0,
 ): FilterPredicate<T> {
   if (param.type !== "number") {
     return FALSE;
   }
   const cmp = param.comparison;
+  const scaleExp = (param.prefixExp ?? nativeExp) - nativeExp;
   const raw = param.value;
   return (itm: T): boolean => {
     const actual = get(itm);
-    return typeof actual === "bigint"
-      ? compare(actual, cmp, BigInt(raw))
-      : compare(actual, cmp, raw);
+    if (typeof actual === "bigint") {
+      if (scaleExp >= 0) {
+        return compare(actual, cmp, BigInt(raw) * 10n ** BigInt(scaleExp));
+      }
+      return compare(Number(actual), cmp, raw * Math.pow(10, scaleExp));
+    }
+    return compare(actual, cmp, scaleExp === 0 ? raw : raw * Math.pow(10, scaleExp));
   };
 }
 

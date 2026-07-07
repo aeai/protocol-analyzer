@@ -146,18 +146,33 @@ export function parseValueExpression(
   return parseCombinator(token, createLiteral, createValueExpression);
 }
 
+export const SI_PREFIX_EXP: Record<string, number> = {
+  f: -15,
+  p: -12,
+  n: -9,
+  u: -6,
+  "µ": -6,
+  m: -3,
+  k: 3,
+  M: 6,
+  G: 9,
+  T: 12,
+  P: 15,
+};
+
 export function createNumericLiteral(
   token: StringToken,
   addr: ValueLiteralAddress,
 ): ParseResult<ValueExpression> {
-  let val = token.value.toLowerCase().trim();
+  const raw = token.value.trim();
+  const lower = raw.toLowerCase();
 
-  if (val[0] === "b") {
-    return createBinaryNumericLiteral(val.substring(1), token.position, addr);
-  } else if (val[0] === "h") {
-    return createHexNumericLiteral(val.substring(1), token.position, addr);
+  if (lower[0] === "b") {
+    return createBinaryNumericLiteral(lower.substring(1), token.position, addr);
+  } else if (lower[0] === "h") {
+    return createHexNumericLiteral(lower.substring(1), token.position, addr);
   } else {
-    return createDecimalNumericLiteral(val, token.position, addr);
+    return createDecimalNumericLiteral(raw, token.position, addr);
   }
 }
 
@@ -351,6 +366,16 @@ export function createDecimalNumericLiteral(
   pos: number,
   addr: ValueLiteralAddress,
 ): ParseResult<ValueExpression> {
+  let prefixExp: number | undefined;
+  if (val.length >= 2) {
+    const last = val[val.length - 1];
+    const exp = SI_PREFIX_EXP[last];
+    if (exp !== undefined) {
+      prefixExp = exp;
+      val = val.substring(0, val.length - 1);
+    }
+  }
+
   if (val.length === 0) {
     return {
       ok: false,
@@ -394,6 +419,7 @@ export function createDecimalNumericLiteral(
       address: addr,
       raw: val,
       comparison: "eq",
+      prefixExp,
     },
   };
 }

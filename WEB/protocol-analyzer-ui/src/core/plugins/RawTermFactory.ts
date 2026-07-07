@@ -18,7 +18,7 @@ export const RawTermFactory: TermFactory<AnalyzerPacket> = {
       case "idx":
         return numericTerm<AnalyzerPacket>(parameter, (itm) => itm.idx);
       case "time":
-        return numericTerm<AnalyzerPacket>(parameter, (itm) => itm.time);
+        return numericTerm<AnalyzerPacket>(parameter, (itm) => itm.time, -9);
       case "channel":
         return numericTerm<AnalyzerPacket>(parameter, (itm) => itm.channel);
       case "indexList":

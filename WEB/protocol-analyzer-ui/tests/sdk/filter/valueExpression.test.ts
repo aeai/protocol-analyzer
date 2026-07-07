@@ -178,6 +178,70 @@ describe("createNumericLiteral", () => {
   });
 });
 
+describe("decimal SI prefixes", () => {
+  it("captures a lowercase milli prefix and keeps the base value", () => {
+    const res = createNumericLiteral(tok("100m"), everywhere);
+    expect(res.ok).toBe(true);
+    if (res.ok && res.value.type === "number") {
+      expect(res.value.value).toBe(100);
+      expect(res.value.prefixExp).toBe(-3);
+    } else {
+      throw new Error("expected a number leaf");
+    }
+  });
+
+  it("distinguishes case: m is milli, M is mega", () => {
+    const milli = createNumericLiteral(tok("5m"), everywhere);
+    const mega = createNumericLiteral(tok("5M"), everywhere);
+    if (milli.ok && milli.value.type === "number")
+      expect(milli.value.prefixExp).toBe(-3);
+    if (mega.ok && mega.value.type === "number")
+      expect(mega.value.prefixExp).toBe(6);
+  });
+
+  it("supports the full range including nano and peta", () => {
+    const nano = createNumericLiteral(tok("100n"), everywhere);
+    const peta = createNumericLiteral(tok("2P"), everywhere);
+    if (nano.ok && nano.value.type === "number")
+      expect(nano.value.prefixExp).toBe(-9);
+    if (peta.ok && peta.value.type === "number")
+      expect(peta.value.prefixExp).toBe(15);
+  });
+
+  it("accepts the micro sign as an alias for u", () => {
+    const res = createNumericLiteral(tok("7µ"), everywhere);
+    if (res.ok && res.value.type === "number")
+      expect(res.value.prefixExp).toBe(-6);
+  });
+
+  it("leaves prefixExp undefined when no prefix is present", () => {
+    const res = createNumericLiteral(tok("100"), everywhere);
+    if (res.ok && res.value.type === "number")
+      expect(res.value.prefixExp).toBeUndefined();
+  });
+
+  it("carries the prefix through a comparison operator", () => {
+    const res = createLiteral(tok("<100m"));
+    if (res.ok && res.value.type === "number") {
+      expect(res.value.comparison).toBe("lt");
+      expect(res.value.value).toBe(100);
+      expect(res.value.prefixExp).toBe(-3);
+    } else {
+      throw new Error("expected a number leaf");
+    }
+  });
+
+  it("does not strip prefix-looking trailing hex digits", () => {
+    const res = createNumericLiteral(tok("hff"), everywhere);
+    if (res.ok && res.value.type === "number") {
+      expect(res.value.value).toBe(0xff);
+      expect(res.value.prefixExp).toBeUndefined();
+    } else {
+      throw new Error("expected a number leaf");
+    }
+  });
+});
+
 describe("createHexNumericLiteral bit patterns", () => {
   it("builds a masked byte for a hex wildcard nibble", () => {
     const res = createHexNumericLiteral("a?", 0, everywhere);

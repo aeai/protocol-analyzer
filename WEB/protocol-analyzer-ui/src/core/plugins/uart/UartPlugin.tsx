@@ -28,7 +28,7 @@ import { TriggerConfigurable, TriggerEngine } from "../../system";
 class UartFilterModel extends ASTFilterModel<UartLinePacket> {
   filterTerms: FilterTerm[] = [
     { name: "idx", type: "num" },
-    { name: "time", type: "num" },
+    { name: "time", type: "time" },
     { name: "indexList", type: "list" },
     { name: "direction", type: "text", example: "rx, tx" },
     { name: "text", type: "text" },
