@@ -14,7 +14,7 @@ export function protocolTypeFromNumber(value: number): ProtocolType {
     : ProtocolType.UNKNOWN;
 }
 
-export type IndicatorVariant = "drop" | "info" | "milestone";
+export type IndicatorVariant = "drop" | "info" | "trigger";
 
 export interface IndicatorInfo {
   message: string;

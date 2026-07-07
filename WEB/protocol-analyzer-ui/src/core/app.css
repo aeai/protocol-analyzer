@@ -566,12 +566,12 @@ select {
   color: var(--danger);
 }
 
-.virtual-table-row.indicator-milestone {
-  background: rgba(96, 165, 250, 0.12);
-  box-shadow: inset 0 1px 0 var(--accent), inset 0 -1px 0 var(--accent);
+.virtual-table-row.indicator-trigger {
+  background: var(--trigger-soft);
+  box-shadow: inset 0 1px 0 var(--trigger), inset 0 -1px 0 var(--trigger);
 }
-.virtual-table-row.indicator-milestone .indicator-cell {
-  color: var(--accent);
+.virtual-table-row.indicator-trigger .indicator-cell {
+  color: var(--trigger);
 }
 
 .virtual-table-row.indicator-info .indicator-cell {

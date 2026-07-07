@@ -1,4 +1,4 @@
-import { MutableRingBuffer, RingBuffer, TimeSeries } from "../../sdk";
+import { makeIndicator, MutableRingBuffer, RingBuffer, TimeSeries } from "../../sdk";
 import { FilterModel, MatchingFilterModel } from "../../sdk/filter";
 import { Signal } from "../../sdk/Signal";
 
@@ -115,16 +115,22 @@ export class TriggerEngine<
       case "triggered":
         this.postTriggerBuffer.push(packet);
         if (this.postTriggerBuffer.count === this.postTriggerBuffer.capacity) {
+          const matched =
+            this.bufferContainsTrigger(this.preTriggerBuffer) ||
+            this.bufferContainsTrigger(this.postTriggerBuffer);
           for (let index = 0; index < this.preTriggerBuffer.count; index++) {
             const p = this.preTriggerBuffer.get(index);
-            if (this.triggeredIndexList.includes(p.idx)) {
+            if (this.isTriggeredRow(p)) {
               p.style = "trigger-row";
             }
             this.addPackage(p);
           }
+          if (!matched) {
+            this.addPackage(this.makeTriggerIndicator());
+          }
           for (let index = 0; index < this.postTriggerBuffer.count; index++) {
             const p = this.postTriggerBuffer.get(index);
-            if (this.triggeredIndexList.includes(p.idx)) {
+            if (this.isTriggeredRow(p)) {
               p.style = "trigger-row";
             }
             this.addPackage(p);
@@ -137,6 +143,31 @@ export class TriggerEngine<
         break;
     }
   }
+  private isTriggeredRow(packet: T): boolean {
+    return packet.indexList.some((idx) => this.triggeredIndexList.includes(idx));
+  }
+
+  private bufferContainsTrigger(buffer: RingBuffer<T>): boolean {
+    for (let index = 0; index < buffer.count; index++) {
+      if (this.isTriggeredRow(buffer.get(index))) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private makeTriggerIndicator(): T {
+    const post = this.postTriggerBuffer;
+    const pre = this.preTriggerBuffer;
+    const time =
+      post.count > 0
+        ? post.get(0).time
+        : pre.count > 0
+          ? pre.get(pre.count - 1).time
+          : 0n;
+    return makeIndicator("⭑ Trigger", time, "trigger") as unknown as T;
+  }
+
   constructor(
     private triggerFilter: MatchingFilterModel<T>,
     private addPackage: (packet: T) => void,
