@@ -47,32 +47,41 @@ class RawFilterModel extends ASTFilterModel<AnalyzerPacket> {
 export class RawPlugin implements AnalyzerPlugin {
   private readonly allColumns: ColumnInfo<AnalyzerPacket>[] = [
     {
-      id: "index",
+      id: "idx",
       title: "Index",
-      width: "90px",
+      width: "150px",
       render: (data: AnalyzerPacket) => <div>{data.idx.toString()}</div>,
       defaultVisible: true,
     },
-    timeColumn<AnalyzerPacket>({ width: "90px" }),
+    {
+      id: "indexList",
+      title: "Index List",
+      width: "160px",
+      render: (data: AnalyzerPacket) => (
+        <div className="mono">{data.indexList.join(", ")}</div>
+      ),
+      defaultVisible: false,
+    },
+    timeColumn<AnalyzerPacket>({ width: "150px" }),
     {
       id: "channel",
       title: "Channel",
-      width: "120px",
+      width: "150px",
       render: (data: AnalyzerPacket) => <div>{data.channel}</div>,
       defaultVisible: true,
     },
     {
       id: "protocol",
       title: "Protocol",
-      width: "130px",
+      width: "150px",
       render: (data: AnalyzerPacket) => (
         <div>{ProtocolType[data.protocol]}</div>
       ),
       defaultVisible: true,
     },
     {
-      id: "raw",
-      title: "Raw Data",
+      id: "payload",
+      title: "Payload",
       width: "1fr",
       render: (data: AnalyzerPacket) => (
         <div className="mono">

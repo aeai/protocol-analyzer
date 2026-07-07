@@ -43,11 +43,27 @@ export class UartPlugin implements AnalyzerPlugin {
   private readonly data: UartData;
   private filterModel: UartFilterModel;
   private readonly allColumns: ColumnInfo<UartLinePacket>[] = [
-    timeColumn<UartLinePacket>(),
+    {
+      id: "idx",
+      title: "Index",
+      width: "150px",
+      render: (data: UartLinePacket) => <div>{data.idx.toString()}</div>,
+      defaultVisible: true,
+    },
+    {
+      id: "indexList",
+      title: "Index List",
+      width: "160px",
+      render: (data: UartLinePacket) => (
+        <div className="mono">{data.indexList.join(", ")}</div>
+      ),
+      defaultVisible: false,
+    },
+    timeColumn<UartLinePacket>({ width: "150px" }),
     {
       id: "direction",
       title: "Direction",
-      width: "90px",
+      width: "150px",
       render: (data: UartLinePacket) => (
         <div className="mono">{data.receive ? "Rx" : "Tx"}</div>
       ),
