@@ -107,6 +107,9 @@ export class TriggerEngine<
       return;
     }
     this.state = "armed";
+    this.preTriggerBuffer?.clear();
+    this.postTriggerBuffer?.clear();
+    this.triggeredIndexList = [];
   }
 
   // Drop any buffered/in-flight capture and return to a clean armed slate,

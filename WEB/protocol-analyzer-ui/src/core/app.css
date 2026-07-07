@@ -232,13 +232,6 @@ select {
   }
 }
 
-.trigger-bar-master {
-  color: var(--accent);
-  font-size: 12px;
-  line-height: 1;
-  flex: none;
-}
-
 .trigger-bar.is-master .trigger-bar-label {
   color: var(--text);
   font-weight: 700;
@@ -619,6 +612,54 @@ select {
 
 .status-closed .status-dot {
   background: var(--muted);
+}
+
+/* Trigger status button (Trigger Setup + live state, combined) */
+
+.capture-button.trigger-status {
+  width: auto;
+  gap: 7px;
+  padding: 0 11px 0 9px;
+}
+
+.trigger-status-label {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* State encoding — the masked icons inherit `color`, so tinting the button
+   re-colors the glyph. Shared by the status pill and (in single-shot mode) the
+   rearm button, so the linked pair reads as one control. */
+.capture-button.state-armed {
+  color: var(--accent);
+}
+
+.capture-button.state-stopped {
+  color: var(--ok);
+}
+
+.capture-button.state-disabled {
+  color: var(--muted);
+}
+
+.capture-button.state-triggered {
+  color: var(--warn);
+}
+
+/* Triggering = live: only the status pill blinks + gets the tinted pill, so the
+   blink unambiguously marks the state indicator (not the rearm action). */
+.capture-button.trigger-status.state-triggered {
+  background: rgba(251, 191, 36, 0.14);
+}
+
+.capture-button.trigger-status.state-triggered:not(.disconnected):hover {
+  background: rgba(251, 191, 36, 0.2);
+}
+
+.capture-button.trigger-status.state-triggered .trigger-icon {
+  animation: trigger-dot-pulse 1s ease-in-out infinite;
 }
 
 /* Buttons */

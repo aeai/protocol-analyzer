@@ -19,7 +19,10 @@ export function TriggerSetupModal({
   const [targetTab, setTargetTab] = useState(() =>
     tabs.find((tab) => tab.trigger.bufferState.isMaster),
   );
-  const [triggerType, setTriggerType] = useState<TriggerType>("single");
+  const [triggerType, setTriggerType] = useState<TriggerType>(() => {
+    const master = tabs.find((tab) => tab.trigger.bufferState.isMaster);
+    return master?.trigger.bufferState.continuous ? "continuous" : "single";
+  });
   // One pre/post trigger window pair per plugin tab, keyed by plugin id.
   const [buffers, setBuffers] = useState<
     Record<string, { pre: number; post: number }>

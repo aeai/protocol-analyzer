@@ -31,11 +31,6 @@ function TriggerTimeline({
       }`}
       title={title}
     >
-      {state.isMaster && (
-        <span className="trigger-bar-master" aria-label="trigger master">
-          ⌖
-        </span>
-      )}
       <span className="trigger-bar-dot" aria-hidden="true">
         {STATE_GLYPH[state.state]}
       </span>

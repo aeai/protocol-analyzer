@@ -80,6 +80,8 @@ export function CaptureScreen({
     runtime.session.getAll().forEach((element) => {
       element.trigger.Rearm();
     });
+    requestPacketRefresh();
+    onControlsChanged();
   }
   return (
     <>

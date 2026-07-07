@@ -23,6 +23,22 @@ export function CaptureControls({
     return state != null && state.state !== "disabled" && !state.continuous;
   });
 
+  const master = runtime.session
+    .getAll()
+    .find((p) => p.trigger?.bufferState.isMaster);
+  const triggerState = master?.trigger.bufferState.state ?? "disabled";
+  const triggerMode =
+    master == null
+      ? "Off"
+      : master.trigger.bufferState.continuous
+        ? "Continuous"
+        : "Single";
+  const triggerTitle =
+    master == null
+      ? "Trigger Setup — trigger disabled"
+      : `Trigger Setup — ${triggerMode}, ${triggerState}` +
+        ` (master: ${master.friendlyName})`;
+
   function toggleCapture() {
     if (!runtime.session.captureEnabled) {
       runtime.session.onSessionStart();
@@ -79,15 +95,18 @@ export function CaptureControls({
         <span className="capture-icon clear-icon" aria-hidden="true" />
       </button>
       <button
-        className="capture-button"
-        title="Trigger Setup"
-        aria-label="Trigger Setup"
+        className={`capture-button trigger-status state-${triggerState}`}
+        title={triggerTitle}
+        aria-label={triggerTitle}
         onClick={onOpenTriggerSetup}
       >
         <span className="capture-icon trigger-icon" aria-hidden="true" />
+        <span className="trigger-status-label">{triggerMode}</span>
       </button>
       <button
-        className="capture-button"
+        className={`capture-button ${
+          rearmEnabled && triggerMode === "Single" ? `state-${triggerState}` : ""
+        }`}
         title={
           rearmEnabled ? "Rearm" : "Rearm (single-shot triggers only)"
         }
