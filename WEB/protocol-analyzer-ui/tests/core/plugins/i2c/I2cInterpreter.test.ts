@@ -121,7 +121,7 @@ describe("I2cInterpreter", () => {
 
     const msgs = drain(interp);
     expect(msgs).toHaveLength(2);
-    expect(msgs[0].status).toBe("repeated_start");
+    expect(msgs[0].status).toBe("restart");
     expect(msgs[0].read).toBe(false);
     expect(msgs[0].payload).toEqual([{ data: 0x33, ack: "ack" }]);
     expect(msgs[1].status).toBe("ok");
@@ -129,14 +129,14 @@ describe("I2cInterpreter", () => {
     expect(msgs[1].payload).toEqual([{ data: 0x44, ack: "ack" }]);
   });
 
-  it("flags a dropped transaction as data_loss when a new start arrives unterminated", () => {
+  it("flags a dropped transaction as desync when a new start arrives unterminated", () => {
     interp.addPacket(packet(0xa0, FLAG.AfterStart | FLAG.Ack)); // never terminated
     interp.addPacket(packet(0xb0, FLAG.AfterStart | FLAG.Ack)); // forces the flush
     interp.addPacket(packet(0x55, FLAG.TransactionEnd | FLAG.Ack));
 
     const msgs = drain(interp);
     expect(msgs).toHaveLength(2);
-    expect(msgs[0].status).toBe("data_loss");
+    expect(msgs[0].status).toBe("desync");
     expect(msgs[0].address).toBe(0x50);
     expect(msgs[0].payload).toEqual([]);
     expect(msgs[1].status).toBe("ok");

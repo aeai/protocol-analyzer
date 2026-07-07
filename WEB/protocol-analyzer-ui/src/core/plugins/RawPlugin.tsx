@@ -19,6 +19,7 @@ import {
   ASTFilterModel,
   FilterEngine,
   FilterModel,
+  FilterTerm,
   MatchingFilterModel,
   ParseError,
 } from "../../sdk/filter/FilterModel";
@@ -29,13 +30,13 @@ import { Signal } from "../../sdk/Signal";
 import { TriggerConfigurable, TriggerEngine } from "../system";
 
 class RawFilterModel extends ASTFilterModel<AnalyzerPacket> {
-  filterTerms: { readonly name: string; readonly kind: string }[] = [
-    { name: "idx", kind: "column" },
-    { name: "time", kind: "column" },
-    { name: "channel", kind: "column" },
-    { name: "indexList", kind: "column" },
-    { name: "protocol", kind: "column" },
-    { name: "payload", kind: "column" },
+  filterTerms: FilterTerm[] = [
+    { name: "idx", type: "num" },
+    { name: "time", type: "num" },
+    { name: "channel", type: "num" },
+    { name: "indexList", type: "list" },
+    { name: "protocol", type: "text", example: "uart, i2c" },
+    { name: "payload", type: "bytes" },
   ];
 
   constructor() {

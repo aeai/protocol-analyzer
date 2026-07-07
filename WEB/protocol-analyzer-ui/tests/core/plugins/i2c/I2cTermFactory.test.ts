@@ -55,11 +55,8 @@ describe("I2cTermFactory string terms (glob, case-insensitive)", () => {
   });
 
   it("status glob", () => {
-    const pred = I2cTermFactory.createTerm(
-      cat("status"),
-      stringExpr("interrupted_*"),
-    );
-    expect(pred(msg({ status: "interrupted_stop" }))).toBe(true);
+    const pred = I2cTermFactory.createTerm(cat("status"), stringExpr("brk-*"));
+    expect(pred(msg({ status: "brk-stop" }))).toBe(true);
     expect(pred(msg({ status: "ok" }))).toBe(false);
   });
 

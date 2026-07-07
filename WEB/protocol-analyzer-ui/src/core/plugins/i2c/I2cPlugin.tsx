@@ -11,6 +11,7 @@ import {
   ASTFilterModel,
   FilterEngine,
   FilterModel,
+  FilterTerm,
   MatchingFilterModel,
   ParseError,
 } from "../../../sdk/filter";
@@ -26,16 +27,16 @@ import { I2cTermFactory } from "./I2cTermFactory";
 import { TriggerConfigurable } from "../../system";
 
 class I2cFilterModel extends ASTFilterModel<I2cMessagePacket> {
-  filterTerms: { readonly name: string; readonly kind: string }[] = [
-    { name: "idx", kind: "column" },
-    { name: "time", kind: "column" },
-    { name: "indexList", kind: "column" },
-    { name: "direction", kind: "column" },
-    { name: "address", kind: "column" },
-    { name: "addressAck", kind: "column" },
-    { name: "status", kind: "column" },
-    { name: "marginal", kind: "column" },
-    { name: "payload", kind: "column" },
+  filterTerms: FilterTerm[] = [
+    { name: "idx", type: "num" },
+    { name: "time", type: "num" },
+    { name: "indexList", type: "list" },
+    { name: "direction", type: "text", example: "read, write" },
+    { name: "address", type: "num" },
+    { name: "addressAck", type: "text", example: "ack, nack" },
+    { name: "status", type: "text", example: "ok, brk-*, restart" },
+    { name: "marginal", type: "text", example: '"true", "false"' },
+    { name: "payload", type: "bytes" },
   ];
   constructor() {
     super(I2cTermFactory);

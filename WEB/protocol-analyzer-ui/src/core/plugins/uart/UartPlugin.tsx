@@ -16,6 +16,7 @@ import {
   ASTFilterModel,
   FilterEngine,
   FilterModel,
+  FilterTerm,
   MatchingFilterModel,
   ParseError,
 } from "../../../sdk/filter/FilterModel";
@@ -25,12 +26,12 @@ import { UartTermFactory } from "./UartTermFactory";
 import { TriggerConfigurable, TriggerEngine } from "../../system";
 
 class UartFilterModel extends ASTFilterModel<UartLinePacket> {
-  filterTerms: { readonly name: string; readonly kind: string }[] = [
-    { name: "idx", kind: "column" },
-    { name: "time", kind: "column" },
-    { name: "indexList", kind: "column" },
-    { name: "direction", kind: "column" },
-    { name: "text", kind: "column" },
+  filterTerms: FilterTerm[] = [
+    { name: "idx", type: "num" },
+    { name: "time", type: "num" },
+    { name: "indexList", type: "list" },
+    { name: "direction", type: "text", example: "rx, tx" },
+    { name: "text", type: "text" },
   ];
 
   constructor() {

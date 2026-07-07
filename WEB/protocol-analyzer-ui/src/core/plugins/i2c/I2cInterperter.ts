@@ -13,10 +13,10 @@ export type I2cDirection = "read" | "write";
 export type I2cMessageStatus =
   | "ok"
   | "pending"
-  | "interrupted_start"
-  | "interrupted_stop"
-  | "repeated_start"
-  | "data_loss";
+  | "brk-start"
+  | "brk-stop"
+  | "restart"
+  | "desync";
 
 export type I2cByte = {
   data: number;
@@ -124,20 +124,20 @@ export class I2cInterpreter {
       this.finishMessage("ok");
     } else if (hasFlag(flags, I2cFlag.InterruptStartCondition)) {
       this.currentMessage.marginal = hasFlag(flags, I2cFlag.StartMarginal);
-      this.finishMessage("interrupted_start");
+      this.finishMessage("brk-start");
     } else if (hasFlag(flags, I2cFlag.RepeatStartCondition)) {
       this.currentMessage.marginal = hasFlag(flags, I2cFlag.StartMarginal);
-      this.finishMessage("repeated_start");
+      this.finishMessage("restart");
     } else if (hasFlag(flags, I2cFlag.InterruptStopCondition)) {
       this.currentMessage.marginal = hasFlag(flags, I2cFlag.StopMarginal);
-      this.finishMessage("interrupted_stop");
+      this.finishMessage("brk-stop");
     }
   }
 
   private startMessage(rawPacket: AnalyzerPacket, flags: number) {
     //previous message didn't completed yet, but the fpga didn't flag it so most likely we lost data
     if (this.currentMessage != null) {
-      this.finishMessage("data_loss");
+      this.finishMessage("desync");
     }
     this.currentMessage = {
       idx: rawPacket.idx,

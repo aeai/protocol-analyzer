@@ -1,9 +1,12 @@
 import { FilterEngine } from ".";
 import { Signal } from "../Signal";
 
+export type FilterFieldType = "num" | "text" | "bytes" | "list";
+
 export type FilterTerm = {
   readonly name: string;
-  readonly kind: string;
+  readonly type: FilterFieldType;
+  readonly example?: string;
 };
 
 export type FilterPredicate<T> = (value: T) => boolean;
