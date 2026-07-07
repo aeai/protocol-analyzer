@@ -33,6 +33,8 @@ export interface I2cMessagePacket {
   addressAckState: I2cAckState;
   status: I2cMessageStatus;
   marginal: boolean;
+  // Bitwise-OR of every raw flag byte (payload[2]) seen across this message.
+  flags: number;
   payload: I2cByte[];
 }
 
@@ -120,6 +122,8 @@ export class I2cInterpreter {
       return;
     }
 
+    this.currentMessage.flags |= flags;
+
     if (hasFlag(flags, I2cFlag.TransactionEnd)) {
       this.finishMessage("ok");
     } else if (hasFlag(flags, I2cFlag.InterruptStartCondition)) {
@@ -149,6 +153,7 @@ export class I2cInterpreter {
       address: rawPacket.payload[3] >> 1,
       addressAckState: hasFlag(flags, I2cFlag.Ack) ? "ack" : "nack",
       read: (rawPacket.payload[3] & 0x01) === 1,
+      flags: flags,
       payload: [],
     };
   }

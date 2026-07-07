@@ -21,7 +21,12 @@ import { RawTermFactory } from "../RawTermFactory";
 import { FilterBar } from "../../components/FilterBar";
 import { ScrollTable } from "../../components/ScrollTable";
 import { useRowSelection } from "../../components/scrollTable/useRowSelection";
-import { I2cByte, I2cInterpreter, I2cMessagePacket } from "./I2cInterperter";
+import {
+  I2cAckState,
+  I2cByte,
+  I2cInterpreter,
+  I2cMessagePacket,
+} from "./I2cInterperter";
 import { timeColumn } from "../timeColumn";
 import { I2cTermFactory } from "./I2cTermFactory";
 import { TriggerConfigurable } from "../../system";
@@ -36,6 +41,7 @@ class I2cFilterModel extends ASTFilterModel<I2cMessagePacket> {
     { name: "addressAck", type: "text", example: "ack, nack" },
     { name: "status", type: "text", example: "ok, brk-*, restart" },
     { name: "marginal", type: "text", example: '"true", "false"' },
+    { name: "flags", type: "bytes", example: "hE0, b1???????" },
     { name: "payload", type: "bytes" },
   ];
   constructor() {
@@ -63,43 +69,100 @@ export class I2cPlugin implements AnalyzerPlugin {
     );
   }
 
+  private renderAckBadge(state: I2cAckState, text: string) {
+    return (
+      <span className="i2c-payload">
+        <span
+          className={`i2c-byte i2c-byte-${state}`}
+          title={state === "ack" ? "ACK" : state === "nack" ? "NACK" : "No ACK"}
+        >
+          {text}
+        </span>
+      </span>
+    );
+  }
+
   private readonly allColumns: ColumnInfo<I2cMessagePacket>[] = [
     {
-      id: "index",
+      id: "idx",
       title: "Index",
-      width: "90px",
+      width: "150px",
       render: (data: I2cMessagePacket) => <div>{data.idx.toString()}</div>,
       defaultVisible: true,
     },
-    timeColumn<I2cMessagePacket>({ width: "90px" }),
+    {
+      id: "indexList",
+      title: "Index List",
+      width: "160px",
+      render: (data: I2cMessagePacket) => (
+        <div className="mono">{data.indexList.join(", ")}</div>
+      ),
+      defaultVisible: false,
+    },
+    timeColumn<I2cMessagePacket>({ width: "150px" }),
     {
       id: "address",
       title: "Address",
-      width: "90px",
-      render: (data: I2cMessagePacket) => (
-        <div>{data.address.toString(16).padStart(2, "0").toUpperCase()}</div>
-      ),
+      width: "150px",
+      render: (data: I2cMessagePacket) =>
+        this.renderAckBadge(
+          data.addressAckState,
+          data.address.toString(16).padStart(2, "0").toUpperCase(),
+        ),
       defaultVisible: true,
+    },
+    {
+      id: "addressAck",
+      title: "Address ACK",
+      width: "150px",
+      render: (data: I2cMessagePacket) =>
+        this.renderAckBadge(
+          data.addressAckState,
+          data.addressAckState.toUpperCase(),
+        ),
+      defaultVisible: false,
     },
     {
       id: "direction",
       title: "Direction",
-      width: "90px",
+      width: "150px",
       render: (data: I2cMessagePacket) => (
         <div>{data.read ? "read" : "write"}</div>
       ),
       defaultVisible: true,
     },
     {
-      id: "event",
-      title: "Event",
-      width: "100px",
+      id: "status",
+      title: "Status",
+      width: "150px",
       render: (data: I2cMessagePacket) => (
         <div className={`mono ${data.marginal ? "i2c-status-marginal" : ""}`}>
           {data.status.toUpperCase()}
         </div>
       ),
       defaultVisible: true,
+    },
+    {
+      id: "marginal",
+      title: "Marginal",
+      width: "150px",
+      render: (data: I2cMessagePacket) => (
+        <div className={data.marginal ? "i2c-status-marginal" : ""}>
+          {data.marginal ? "yes" : "—"}
+        </div>
+      ),
+      defaultVisible: false,
+    },
+    {
+      id: "flags",
+      title: "Flags",
+      width: "150px",
+      render: (data: I2cMessagePacket) => (
+        <div className="mono" title={data.flags.toString(2).padStart(8, "0")}>
+          {data.flags.toString(16).padStart(2, "0").toUpperCase()}
+        </div>
+      ),
+      defaultVisible: false,
     },
     {
       id: "payload",

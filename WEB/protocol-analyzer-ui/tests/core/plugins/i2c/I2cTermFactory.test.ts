@@ -28,6 +28,18 @@ function stringExpr(value: string): ValueExpression {
   return { type: "string", value, address: ValueLiteralAddressEverything };
 }
 
+function bitPatternExpr(value: number, mask: number): ValueExpression {
+  return {
+    type: "bitPattern",
+    pattern: {
+      values: new Uint8Array([value]),
+      masks: new Uint8Array([mask]),
+    },
+    raw: "",
+    address: ValueLiteralAddressEverything,
+  };
+}
+
 function bytes(...data: number[]): I2cByte[] {
   return data.map((d) => ({ data: d, ack: "ack" as const }));
 }
@@ -43,6 +55,7 @@ function msg(fields: Partial<I2cMessagePacket> = {}): I2cMessagePacket {
     addressAckState: fields.addressAckState ?? "ack",
     status: fields.status ?? "ok",
     marginal: fields.marginal ?? false,
+    flags: fields.flags ?? 0,
     payload: fields.payload ?? [],
   };
 }
@@ -117,5 +130,23 @@ describe("I2cTermFactory payload", () => {
     expect(
       pred(msg({ payload: bytes(0, 1, 2, 3, 4, 0x07, 0x06) })),
     ).toBe(false);
+  });
+});
+
+describe("I2cTermFactory flags", () => {
+  it("matches the exact flag byte", () => {
+    const pred = I2cTermFactory.createTerm(cat("flags"), numberExpr(0xe0));
+    expect(pred(msg({ flags: 0xe0 }))).toBe(true);
+    expect(pred(msg({ flags: 0xa0 }))).toBe(false);
+  });
+
+  it("matches a masked flag bit with a bit pattern", () => {
+    // bit 7 set, remaining bits are don't-care
+    const pred = I2cTermFactory.createTerm(
+      cat("flags"),
+      bitPatternExpr(0x80, 0x80),
+    );
+    expect(pred(msg({ flags: 0x81 }))).toBe(true);
+    expect(pred(msg({ flags: 0x7f }))).toBe(false);
   });
 });

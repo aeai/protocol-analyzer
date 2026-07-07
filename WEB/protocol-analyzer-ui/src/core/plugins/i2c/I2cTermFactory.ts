@@ -48,6 +48,12 @@ export const I2cTermFactory: TermFactory<I2cMessagePacket> = {
           (itm) => (itm.marginal ? "true" : "false"),
           { caseInsensitive: true },
         );
+      case "flags":
+        return byteArrayTerm<I2cMessagePacket>(
+          parameter,
+          (itm, i) => (i === 0 ? itm.flags : undefined),
+          () => 1,
+        );
       case "payload":
         return byteArrayTerm<I2cMessagePacket>(
           parameter,
