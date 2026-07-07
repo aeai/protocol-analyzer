@@ -8,6 +8,7 @@ import { AnalyzerRuntime, createAnalyzerHost } from "./system/analyzerRuntime";
 import { CaptureScreen } from "./screens/capture/CaptureScreen";
 import { ProbesScreen } from "./screens/ProbesScreen";
 import { StatusBadge } from "./components/StatusBadge";
+import { TriggerBars } from "./components/TriggerBars";
 import { AnalyzerPacket } from "../sdk";
 export function App() {
   const runtimeRef = useRef(new AnalyzerRuntime());
@@ -102,12 +103,15 @@ export function App() {
       </main>
 
       <footer className="app-status">
-        Packets: {runtimeRef.current.session.packageCount} | Dropped:{" "}
-        {runtimeRef.current.session.droppedPackages} | Buffer:{" "}
-        {runtimeRef.current.session.packets.count ==
-        runtimeRef.current.session.packets.capacity
-          ? "full"
-          : runtimeRef.current.session.packets.count}
+        <span className="app-status-counters">
+          Packets: {runtimeRef.current.session.packageCount} | Dropped:{" "}
+          {runtimeRef.current.session.droppedPackages} | Buffer:{" "}
+          {runtimeRef.current.session.packets.count ==
+          runtimeRef.current.session.packets.capacity
+            ? "full"
+            : runtimeRef.current.session.packets.count}
+        </span>
+        <TriggerBars plugins={runtimeRef.current.session.getAll()} />
       </footer>
     </div>
   );

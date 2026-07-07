@@ -172,6 +172,140 @@ select {
   font-size: 12px;
   color: var(--muted);
   background: var(--bg);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  overflow: hidden;
+}
+
+.app-status-counters {
+  flex: none;
+  white-space: nowrap;
+}
+
+.trigger-bars {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  overflow-x: auto;
+  margin-left: auto;
+}
+
+.trigger-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+.trigger-bar-dot {
+  font-size: 10px;
+  line-height: 1;
+  flex: none;
+}
+
+.trigger-bar.state-armed .trigger-bar-dot {
+  color: var(--accent);
+}
+
+.trigger-bar.state-triggered .trigger-bar-dot {
+  color: var(--trigger);
+  animation: trigger-dot-pulse 1s ease-in-out infinite;
+}
+
+.trigger-bar.state-stopped .trigger-bar-dot {
+  color: var(--ok);
+}
+
+.trigger-bar.state-disabled .trigger-bar-dot {
+  color: var(--muted-2);
+}
+
+@keyframes trigger-dot-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.trigger-bar-master {
+  color: var(--accent);
+  font-size: 12px;
+  line-height: 1;
+  flex: none;
+}
+
+.trigger-bar.is-master .trigger-bar-label {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.trigger-bar-label {
+  color: var(--muted-2);
+  font-size: 11px;
+  white-space: nowrap;
+  max-width: 90px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.trigger-bar-track {
+  position: relative;
+  width: 96px;
+  height: 9px;
+  border-radius: 5px;
+  background: var(--panel-2);
+  border: 1px solid var(--border-soft);
+  overflow: hidden;
+}
+
+.trigger-bar-pre,
+.trigger-bar-post {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  transition: width 0.15s linear;
+}
+
+.trigger-bar-pre {
+  right: 50%;
+  background: var(--accent);
+  opacity: 0.75;
+}
+
+.trigger-bar-post {
+  left: 50%;
+  background: var(--trigger);
+}
+
+.trigger-bar-tick {
+  position: absolute;
+  left: 50%;
+  top: -1px;
+  bottom: -1px;
+  width: 1px;
+  transform: translateX(-0.5px);
+  background: var(--text);
+  opacity: 0.5;
+}
+
+.trigger-bar.state-stopped .trigger-bar-pre,
+.trigger-bar.state-stopped .trigger-bar-post {
+  background: var(--ok);
+  opacity: 1;
+}
+
+.trigger-bar.state-disabled {
+  opacity: 0.4;
+}
+
+.trigger-bar.state-disabled .trigger-bar-pre,
+.trigger-bar.state-disabled .trigger-bar-post {
+  background: var(--muted-2);
 }
 
 .app-titlebar {

@@ -4,9 +4,19 @@ import { Signal } from "../../sdk/Signal";
 
 export type TriggerState = "armed" | "triggered" | "stopped" | "disabled";
 
+export interface TriggerBufferState {
+  state: TriggerState;
+  isMaster: boolean;
+  preCount: number;
+  preCapacity: number;
+  postCount: number;
+  postCapacity: number;
+}
+
 export interface TriggerConfigurable {
   onTrigger: Signal<number[]>;
   filter: FilterModel;
+  bufferState: TriggerBufferState;
   Rearm(): void;
   setEnabled(enabled: boolean): void;
   DetachExternalTrigger(): void;
@@ -32,6 +42,16 @@ export class TriggerEngine<
   }
   public get filter(): FilterModel {
     return this.triggerFilter;
+  }
+  public get bufferState(): TriggerBufferState {
+    return {
+      state: this.state,
+      isMaster: this.state !== "disabled" && this.triggerControlLocal,
+      preCount: this.preTriggerBuffer?.count ?? 0,
+      preCapacity: this.preTriggerBuffer?.capacity ?? 0,
+      postCount: this.postTriggerBuffer?.count ?? 0,
+      postCapacity: this.postTriggerBuffer?.capacity ?? 0,
+    };
   }
 
   public setEnabled(enabled: boolean) {
