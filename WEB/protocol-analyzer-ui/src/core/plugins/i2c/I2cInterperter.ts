@@ -24,8 +24,10 @@ export type I2cByte = {
 
 export interface I2cMessagePacket {
   idx: number;
+  indexList: number[];
   time: bigint;
   read: boolean;
+  style: string;
   address: number;
   addressAckState: I2cAckState;
   status: I2cMessageStatus;
@@ -97,6 +99,7 @@ export class I2cInterpreter {
       if (this.currentMessage == null) {
         return;
       }
+      this.currentMessage.indexList.push(rawPacket.idx);
       this.currentMessage.payload.push({
         data: rawPacket.payload[3],
         ack: hasFlag(flags, I2cFlag.Ack) ? "ack" : "nack",
@@ -128,7 +131,9 @@ export class I2cInterpreter {
     }
     this.currentMessage = {
       idx: rawPacket.idx,
+      indexList: [rawPacket.idx],
       time: rawPacket.time,
+      style: "",
       status: "pending",
       marginal: hasFlag(flags, I2cFlag.StartMarginal),
       address: rawPacket.payload[3] >> 1,

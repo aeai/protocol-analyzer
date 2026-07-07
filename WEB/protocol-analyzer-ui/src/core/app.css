@@ -11,6 +11,8 @@
   --muted-2: #64748b;
   --accent: #60a5fa;
   --accent-soft: rgba(96, 165, 250, 0.14);
+  --trigger: #fbbf24;
+  --trigger-soft: rgba(251, 191, 36, 0.12);
   --danger: #f87171;
   --warn: #fbbf24;
   --ok: #34d399;
@@ -387,6 +389,16 @@ select {
 .virtual-table-row.selected {
   background: var(--accent-soft);
   box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.virtual-table-row.trigger-row {
+  background: var(--trigger-soft);
+  box-shadow: inset 3px 0 0 var(--trigger);
+}
+
+.virtual-table-row.trigger-row.selected {
+  background: rgba(251, 191, 36, 0.18);
+  box-shadow: inset 3px 0 0 var(--trigger), inset 6px 0 0 var(--accent);
 }
 
 .empty-cell {

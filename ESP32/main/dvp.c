@@ -39,7 +39,7 @@ static esp_cam_ctlr_handle_t dvp_handle = NULL;
 static uint32_t current_frame_idx = 0;
 uint32_t dvp_get_current_frame_idx()
 {
- return current_frame_idx;
+    return current_frame_idx;
 }
 static IRAM_ATTR bool dvp_on_new_transaction(esp_cam_ctlr_handle_t handle, esp_cam_ctlr_trans_t *trans, void *user_data)
 {
@@ -53,12 +53,11 @@ static IRAM_ATTR bool dvp_on_new_transaction(esp_cam_ctlr_handle_t handle, esp_c
     return false;
 }
 
-
 static IRAM_ATTR bool dvp_on_transaction_finished(esp_cam_ctlr_handle_t handle, esp_cam_ctlr_trans_t *trans, void *user_data)
 {
     // this called 27000 times between printouts lets grab the first frame only and see if its aligned
     current_frame_idx++;
-    xMessageBufferSendFromISR(messageBuffer, trans->buffer, DVP_FRAME_SIZE,NULL);
+    xMessageBufferSendFromISR(messageBuffer, trans->buffer, DVP_FRAME_SIZE, NULL);
 
     return false;
 }
@@ -71,10 +70,10 @@ void init_dvp()
         .data_width = CAM_CTLR_DATA_WIDTH_8,
         .data_io = {PIN_D0, PIN_D1, PIN_D2, PIN_D3, PIN_D4, PIN_D5, PIN_D6, PIN_D7,
                     -1, -1, -1, -1, -1, -1, -1, -1}, // only 8-bit used
-        .vsync_io = PIN_VSYNC, //vsync signal
-        .de_io = PIN_HREF, // DE/HREF line
-        .pclk_io = PIN_PCLK, //external clock
-        .xclk_io = GPIO_NUM_NC, // -1 means no XCLK output
+        .vsync_io = PIN_VSYNC,                       // vsync signal
+        .de_io = PIN_HREF,                           // DE/HREF line
+        .pclk_io = PIN_PCLK,                         // external clock
+        .xclk_io = GPIO_NUM_NC,                      // -1 means no XCLK output
     };
 
     esp_cam_ctlr_dvp_config_t cfg = {
@@ -83,7 +82,7 @@ void init_dvp()
         .h_res = DVP_FRAME_W,
         .v_res = DVP_FRAME_H + 2,
         .input_data_color_type = CAM_CTLR_COLOR_RAW8, // 8-bit raw
-        .dma_burst_size = 64,                         
+        .dma_burst_size = 64,
         .pin = &pin_cfg,
         .bk_buffer_dis = 1, // no backup buffer
         .xclk_freq = 0,     // don’t drive XCLK
@@ -96,7 +95,7 @@ void init_dvp()
     };
 
     ESP_ERROR_CHECK(esp_cam_new_dvp_ctlr(&cfg, &dvp_handle)); // alloc + init
-    
+
     for (int i = 0; i < DVP_BUFFER_COUNT; i++)
     {
         dvp_buffers[i].buffer = esp_cam_ctlr_alloc_buffer(dvp_handle, DVP_FRAME_SIZE, MALLOC_CAP_INTERNAL | MALLOC_CAP_DMA);
@@ -104,24 +103,24 @@ void init_dvp()
         memset(dvp_buffers[i].buffer, i, DVP_FRAME_SIZE);
     }
 
-    messageBuffer = xMessageBufferCreate( DVP_MSG_BUFFER_SIZE );
-    if(!messageBuffer)
+    messageBuffer = xMessageBufferCreate(DVP_MSG_BUFFER_SIZE);
+    if (!messageBuffer)
     {
-         ESP_LOGE(TAG, "DVP message buffer creation failed");
-         abort();
+        ESP_LOGE(TAG, "DVP message buffer creation failed");
+        abort();
     }
     ESP_ERROR_CHECK(esp_cam_ctlr_register_event_callbacks(dvp_handle, &callbacks, NULL));
     ESP_ERROR_CHECK(esp_cam_ctlr_enable(dvp_handle)); // enable
     ESP_ERROR_CHECK(esp_cam_ctlr_start(dvp_handle));  // start capture engine
 }
 
-void dvp_receive_frame(uint8_t* buffer)
+void dvp_receive_frame(uint8_t *buffer)
 {
-    if(xMessageBufferIsFull(messageBuffer) == pdTRUE)
+    if (xMessageBufferIsFull(messageBuffer) == pdTRUE)
     {
         ESP_LOGE(TAG, "Buffer full");
     }
-     xMessageBufferReceive(messageBuffer, buffer, DVP_FRAME_SIZE, portMAX_DELAY );
+    xMessageBufferReceive(messageBuffer, buffer, DVP_FRAME_SIZE, portMAX_DELAY);
 }
 
 void dvp_cleanup()

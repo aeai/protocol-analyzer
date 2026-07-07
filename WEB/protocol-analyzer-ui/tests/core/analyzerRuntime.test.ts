@@ -24,6 +24,7 @@ function samplePacket(): AnalyzerPacket {
   return {
     idx: 0,
     time: 0n,
+    style: "",
     channel: 0,
     protocol: ProtocolType.UART,
     payload: new Uint8Array(4),

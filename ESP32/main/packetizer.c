@@ -90,7 +90,13 @@ static size_t process_analyzer_event(const uint8_t *buf, size_t startIdx, analyz
                 else
                 {
                     printf("WrongEnd %02X \n", c);
-                    hexdump_head(buf, 0, DVP_FRAME_SIZE);
+                    size_t dumpStart = currentIdx >= 16 ? currentIdx - 16 : 0;
+                    size_t dumpLen = DVP_FRAME_SIZE - dumpStart;
+                    if (dumpLen > 32)
+                    {
+                        dumpLen = 32;
+                    }
+                    hexdump_head(buf, dumpStart, dumpLen);
                     evt->status = AEPS_ERROR;
                     return currentIdx + 1;
                 }

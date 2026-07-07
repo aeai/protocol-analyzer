@@ -45,7 +45,9 @@ export function parseEventChunk(
   return {
     event: {
       idx: index,
+      indexList: [index],
       time: timestampRet,
+      style: "",
       channel,
       protocol: protocolTypeFromNumber(protocolNum),
       payload,

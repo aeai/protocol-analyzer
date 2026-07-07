@@ -10,8 +10,8 @@ type TableBodyProps<T extends TimeSeries> = {
   orderedColumns: ColumnInfo<T>[];
   gridTemplateColumns: string;
   getItem: (idx: number) => T;
-  selectedFrameId: bigint | null;
-  onSelectFrame: (id: bigint) => void;
+  selectedFrameId: number | null;
+  onSelectFrame: (id: number) => void;
   onScroll: () => void;
   dragActive: boolean;
 };
@@ -57,14 +57,18 @@ export function TableBody<T extends TimeSeries>({
             return null;
           }
 
+          const classes = ["virtual-table-row"];
+          if (rowItem.idx === selectedFrameId) {
+            classes.push("selected");
+          }
+          if (rowItem.style) {
+            classes.push(rowItem.style);
+          }
+
           return (
             <div
               key={row.key}
-              className={
-                rowItem.idx === selectedFrameId
-                  ? "virtual-table-row selected"
-                  : "virtual-table-row"
-              }
+              className={classes.join(" ")}
               onClick={() => onSelectFrame(rowItem.idx)}
               style={{
                 position: "absolute",

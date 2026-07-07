@@ -8,7 +8,9 @@ import { TriggerEngine } from "../../system";
 
 export interface UartLinePacket {
   idx: number;
+  indexList: number[];
   time: bigint;
+  style: string;
   receive: boolean;
   payload: string;
 }
@@ -19,13 +21,17 @@ export class UartData {
   public triggerEngine: TriggerEngine<UartLinePacket>;
   private readonly currentRxLine: UartLinePacket = {
     idx: 0,
+    indexList: [],
     time: null,
+    style: "",
     receive: true,
     payload: "",
   };
   private readonly currentTxLine: UartLinePacket = {
     idx: 0,
+    indexList: [],
     time: null,
+    style: "",
     receive: false,
     payload: "",
   };
@@ -75,31 +81,39 @@ export class UartData {
     } else {
       if (line.time === null) {
         line.time = rawPacket.time;
+        line.idx = rawPacket.idx;
       }
       line.payload = line.payload + c;
+      line.indexList.push(rawPacket.idx);
     }
   }
   public clear() {
     this.history.clear();
     this.filteredBuffer.clear();
     this.currentRxLine.idx = 0;
+    this.currentRxLine.indexList = [];
     this.currentRxLine.time = null;
+    this.currentRxLine.style = "";
     this.currentRxLine.payload = "";
     this.currentTxLine.idx = 0;
+    this.currentTxLine.indexList = [];
     this.currentTxLine.time = null;
+    this.currentTxLine.style = "";
     this.currentTxLine.payload = "";
   }
   private finishLine(line: UartLinePacket) {
     const pckt: UartLinePacket = {
       idx: line.idx,
+      indexList: [...line.indexList],
       receive: line.receive,
       time: line.time,
+      style: line.style,
       payload: line.payload,
     };
     this.triggerEngine.onPacket(pckt);
-
-    line.idx++;
+    line.indexList = [];
     line.time = null;
+    line.style = "";
     line.payload = "";
   }
 

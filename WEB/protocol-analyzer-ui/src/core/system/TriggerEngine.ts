@@ -1,30 +1,33 @@
-import { MutableRingBuffer, RingBuffer } from "../../sdk";
+import { MutableRingBuffer, RingBuffer, TimeSeries } from "../../sdk";
 import { FilterModel, MatchingFilterModel } from "../../sdk/filter";
 import { Signal } from "../../sdk/Signal";
 
 export type TriggerState = "armed" | "triggered" | "stopped" | "disabled";
 
 export interface TriggerConfigurable {
-  onTrigger: Signal<void>;
+  onTrigger: Signal<number[]>;
   filter: FilterModel;
   Rearm(): void;
   setEnabled(enabled: boolean): void;
   DetachExternalTrigger(): void;
-  AttachExternalTrigger(signal: Signal<void>);
+  AttachExternalTrigger(signal: Signal<number[]>);
   Resize(preTriggerSize: number, postTriggerSize: number);
 }
 
-export class TriggerEngine<T> implements TriggerConfigurable {
+export class TriggerEngine<
+  T extends TimeSeries,
+> implements TriggerConfigurable {
   private preTriggerBuffer: RingBuffer<T> = null;
   private postTriggerBuffer: RingBuffer<T> = null;
   private state: TriggerState = "disabled";
   public triggerControlLocal: boolean = false;
-  private readonly onTriggerSource = Signal.create<void>();
+  private readonly onTriggerSource = Signal.create<number[]>();
+  private triggeredIndexList: number[];
   private unsubscribeTrigger: () => void;
   public get status(): TriggerState {
     return this.state;
   }
-  public get onTrigger(): Signal<void> {
+  public get onTrigger(): Signal<number[]> {
     return this.onTriggerSource.signal;
   }
   public get filter(): FilterModel {
@@ -45,11 +48,12 @@ export class TriggerEngine<T> implements TriggerConfigurable {
     this.triggerControlLocal = true;
   }
 
-  public AttachExternalTrigger(signal: Signal<void>) {
+  public AttachExternalTrigger(signal: Signal<number[]>) {
     this.unsubscribeTrigger?.();
     this.triggerControlLocal = false;
-    this.unsubscribeTrigger = signal.subscribe(() => {
+    this.unsubscribeTrigger = signal.subscribe((indexes) => {
       this.state = "triggered";
+      this.triggeredIndexList = [...indexes];
       console.log("triggering");
     });
   }
@@ -83,20 +87,31 @@ export class TriggerEngine<T> implements TriggerConfigurable {
         this.preTriggerBuffer.push(packet);
         if (this.triggerControlLocal && this.triggerFilter.isMatching(packet)) {
           this.state = "triggered";
-          this.onTriggerSource.trigger();
+          this.triggeredIndexList = packet.indexList;
+          //  packet.style = "trigger-row";
+          this.onTriggerSource.trigger(packet.indexList);
         }
         break;
       case "triggered":
         this.postTriggerBuffer.push(packet);
         if (this.postTriggerBuffer.count === this.postTriggerBuffer.capacity) {
           for (let index = 0; index < this.preTriggerBuffer.count; index++) {
-            this.addPackage(this.preTriggerBuffer.get(index));
+            const p = this.preTriggerBuffer.get(index);
+            if (this.triggeredIndexList.includes(p.idx)) {
+              p.style = "trigger-row";
+            }
+            this.addPackage(p);
           }
           for (let index = 0; index < this.postTriggerBuffer.count; index++) {
-            this.addPackage(this.postTriggerBuffer.get(index));
+            const p = this.postTriggerBuffer.get(index);
+            if (this.triggeredIndexList.includes(p.idx)) {
+              p.style = "trigger-row";
+            }
+            this.addPackage(p);
           }
           this.preTriggerBuffer.clear();
           this.postTriggerBuffer.clear();
+          this.triggeredIndexList = [];
           this.state = "stopped";
         }
         break;

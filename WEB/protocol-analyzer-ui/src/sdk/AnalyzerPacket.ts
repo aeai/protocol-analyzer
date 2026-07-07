@@ -16,12 +16,16 @@ export function protocolTypeFromNumber(value: number): ProtocolType {
 
 export interface TimeSeries {
   idx: number;
+  indexList: number[];
   time: bigint;
+  style: string;
 }
 
 export interface AnalyzerPacket {
   idx: number;
+  indexList: number[];
   time: bigint;
+  style: string;
   channel: number;
   protocol: ProtocolType;
   payload: Uint8Array;
