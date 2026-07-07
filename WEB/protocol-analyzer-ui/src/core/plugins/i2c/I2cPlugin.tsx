@@ -1,4 +1,3 @@
-import { useState } from "preact/hooks";
 import {
   AnalyzerPacket,
   AnalyzerPlugin,
@@ -19,6 +18,7 @@ import { ColumnInfo } from "../../components/scrollTable/types";
 import { RawTermFactory } from "../RawTermFactory";
 import { FilterBar } from "../../components/FilterBar";
 import { ScrollTable } from "../../components/ScrollTable";
+import { useRowSelection } from "../../components/scrollTable/useRowSelection";
 import { I2cByte, I2cInterpreter, I2cMessagePacket } from "./I2cInterperter";
 import { timeColumn } from "../timeColumn";
 import { I2cTermFactory } from "./I2cTermFactory";
@@ -134,7 +134,7 @@ export class I2cPlugin implements AnalyzerPlugin {
   }
 
   View = ({ runtime, packetVersion }: AnalyzerPluginViewProps) => {
-    const [selectedFrameId, setSelectedFrameId] = useState(null);
+    const { selectedSet, onSelectRow } = useRowSelection(runtime);
     return (
       <div className="plugin-table-layout">
         <FilterBar model={this.filterModel} />
@@ -145,8 +145,8 @@ export class I2cPlugin implements AnalyzerPlugin {
             version={packetVersion}
             getCount={() => this.interpreter.count}
             getItem={(idx: number) => this.interpreter.get(idx)}
-            selectedFrameId={selectedFrameId}
-            onSelectFrame={setSelectedFrameId}
+            selectedSet={selectedSet}
+            onSelectRow={onSelectRow}
           />
         </div>
       </div>

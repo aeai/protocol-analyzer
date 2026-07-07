@@ -9,11 +9,13 @@ import {
   CommandTranslator,
   CommandType,
 } from "./analyzerRuntime";
+import { SelectionBus } from "./SelectionBus";
 
 export class CaptureSession {
   private readonly pluginMap = new Map<string, AnalyzerPlugin>();
   public readonly packets: RingBuffer<AnalyzerPacket> =
     new MutableRingBuffer<AnalyzerPacket>(10_000);
+  public readonly selection = new SelectionBus();
   private pluginArray: AnalyzerPlugin[] = [];
   private nextPluginIdx: number = 0;
   public packageCount: number = 0;
@@ -67,6 +69,7 @@ export class CaptureSession {
     this.droppedPackages = 0;
     this.eventIndexTracker = 0;
     this.startTimestamp = 0n;
+    this.selection.clear();
     this.pluginArray.forEach((plugin) => {
       plugin.onSessionStart();
     });
@@ -97,6 +100,7 @@ export class CaptureSession {
 
   public ClearData() {
     this.packageCount = 0;
+    this.selection.clear();
     this.pluginArray.forEach((plugin) => {
       plugin.onClearData();
     });

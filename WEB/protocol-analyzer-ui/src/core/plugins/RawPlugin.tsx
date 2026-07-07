@@ -11,7 +11,6 @@ import {
   AnalyzerPluginFactoryCreationSettingsProp,
   AnalyzerPluginViewProps,
 } from "../../sdk/AnalyzerPlugin";
-import { useRef, useState } from "preact/hooks";
 import { ScrollTable } from "../components/ScrollTable";
 import { ColumnInfo } from "../components/scrollTable/types";
 import { FilterBar } from "../components/FilterBar";
@@ -22,6 +21,7 @@ import {
   ParseError,
 } from "../../sdk/filter/FilterModel";
 import { RawTermFactory } from "./RawTermFactory";
+import { useRowSelection } from "../components/scrollTable/useRowSelection";
 import { timeColumn } from "./timeColumn";
 import { Signal } from "../../sdk/Signal";
 import { TriggerConfigurable, TriggerEngine } from "../system";
@@ -118,7 +118,7 @@ export class RawPlugin implements AnalyzerPlugin {
   }
 
   View = ({ runtime, packetVersion }: AnalyzerPluginViewProps) => {
-    const [selectedFrameId, setSelectedFrameId] = useState(null);
+    const { selectedSet, onSelectRow } = useRowSelection(runtime);
     if (this.filteredBuffer.source == null) {
       this.filteredBuffer.source = runtime.packets;
     }
@@ -132,8 +132,8 @@ export class RawPlugin implements AnalyzerPlugin {
             version={packetVersion}
             getCount={() => this.filteredBuffer.count}
             getItem={(idx: number) => this.filteredBuffer.get(idx)}
-            selectedFrameId={selectedFrameId}
-            onSelectFrame={setSelectedFrameId}
+            selectedSet={selectedSet}
+            onSelectRow={onSelectRow}
           />
         </div>
       </div>

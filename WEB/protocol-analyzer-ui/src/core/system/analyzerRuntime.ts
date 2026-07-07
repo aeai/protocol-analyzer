@@ -29,6 +29,7 @@ export function createAnalyzerHost(
 ): AnalyzerHost {
   return {
     packets: new ReadOnlyRingBufferView(runtime.session.packets),
+    selection: runtime.session.selection,
     requestRender,
   };
 }

@@ -7,9 +7,9 @@ import {
   AnalyzerPluginViewProps,
   createSettingsUpdater,
 } from "../../../sdk/AnalyzerPlugin";
-import { useRef, useState } from "preact/hooks";
 import { UartData, UartLinePacket } from "./UartData";
 import { ScrollTable } from "../../components/ScrollTable";
+import { useRowSelection } from "../../components/scrollTable/useRowSelection";
 import { ColumnInfo } from "../../components/scrollTable/types";
 import { FilterBar } from "../../components/FilterBar";
 import {
@@ -81,7 +81,7 @@ export class UartPlugin implements AnalyzerPlugin {
     return this.data.triggerEngine;
   }
   View = ({ runtime, packetVersion }: AnalyzerPluginViewProps) => {
-    const [selectedFrameId, setSelectedFrameId] = useState(null);
+    const { selectedSet, onSelectRow } = useRowSelection(runtime);
     return (
       <div className="plugin-table-layout">
         <FilterBar model={this.filterModel} />
@@ -91,8 +91,8 @@ export class UartPlugin implements AnalyzerPlugin {
           allColumns={this.allColumns}
           getCount={() => this.data.count}
           getItem={(idx: number) => this.data.get(idx)}
-          selectedFrameId={selectedFrameId}
-          onSelectFrame={setSelectedFrameId}
+          selectedSet={selectedSet}
+          onSelectRow={onSelectRow}
         />
       </div>
     );

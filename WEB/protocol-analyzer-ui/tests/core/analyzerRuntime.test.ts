@@ -23,6 +23,7 @@ function newSession(): CaptureSession {
 function samplePacket(): AnalyzerPacket {
   return {
     idx: 0,
+    indexList: [0],
     time: 0n,
     style: "",
     channel: 0,

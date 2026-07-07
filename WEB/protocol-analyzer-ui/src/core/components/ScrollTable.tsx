@@ -16,8 +16,8 @@ export function ScrollTable<T extends TimeSeries>({
   allColumns,
   getCount,
   getItem,
-  selectedFrameId,
-  onSelectFrame,
+  selectedSet,
+  onSelectRow,
 }: ScrollTableProps<T>) {
   const { parentRef, autoScrollRef, rowVirtualizer, handleScroll, jumpToEnd } =
     useLiveTail(getCount, version);
@@ -104,8 +104,8 @@ export function ScrollTable<T extends TimeSeries>({
           orderedColumns={orderedColumns}
           gridTemplateColumns={gridTemplateColumns}
           getItem={getItem}
-          selectedFrameId={selectedFrameId}
-          onSelectFrame={onSelectFrame}
+          selectedSet={selectedSet}
+          onSelectRow={onSelectRow}
           onScroll={handleScroll}
           dragActive={!!order.dragColumnId}
         />
