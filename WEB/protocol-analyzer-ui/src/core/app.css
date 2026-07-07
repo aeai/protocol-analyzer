@@ -535,6 +535,49 @@ select {
   box-shadow: inset 3px 0 0 var(--trigger), inset 6px 0 0 var(--accent);
 }
 
+.virtual-table-row.indicator-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: default;
+  padding: 0 8px;
+}
+
+.virtual-table-row.indicator-row:hover {
+  background: transparent;
+}
+
+.indicator-cell {
+  width: 100%;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.virtual-table-row.indicator-drop {
+  background: rgba(248, 113, 113, 0.12);
+  box-shadow: inset 0 1px 0 var(--danger), inset 0 -1px 0 var(--danger);
+}
+.virtual-table-row.indicator-drop .indicator-cell {
+  color: var(--danger);
+}
+
+.virtual-table-row.indicator-milestone {
+  background: rgba(96, 165, 250, 0.12);
+  box-shadow: inset 0 1px 0 var(--accent), inset 0 -1px 0 var(--accent);
+}
+.virtual-table-row.indicator-milestone .indicator-cell {
+  color: var(--accent);
+}
+
+.virtual-table-row.indicator-info .indicator-cell {
+  color: var(--muted);
+}
+
 .empty-cell {
   padding: 16px;
   text-align: center;

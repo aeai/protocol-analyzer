@@ -117,6 +117,13 @@ export class UartPlugin implements AnalyzerPlugin {
     }
   }
 
+  onDroppedPackets(count: number, time: bigint): void {
+    this.data.pushIndicator(
+      `⚠ ${count} packet${count === 1 ? "" : "s"} dropped`,
+      time,
+    );
+  }
+
   private getLineDelimiter(): string {
     return lineDelimiterFor(
       this.settings.delimiterMode,

@@ -2,8 +2,9 @@ import { ComponentType } from "preact";
 import {
   AnalyzerPacket,
   FilteredRingBuffer,
+  makeIndicator,
+  MutableRingBuffer,
   ProtocolType,
-  ReadOnlyRingBufferView,
 } from "../../sdk";
 import {
   AnalyzerPlugin,
@@ -99,6 +100,7 @@ export class RawPlugin implements AnalyzerPlugin {
   ];
 
   private filterModel: RawFilterModel;
+  private history: MutableRingBuffer<AnalyzerPacket>;
   private filteredBuffer: FilteredRingBuffer<AnalyzerPacket>;
   private triggerEngine: TriggerEngine<AnalyzerPacket>;
 
@@ -119,9 +121,6 @@ export class RawPlugin implements AnalyzerPlugin {
 
   View = ({ runtime, packetVersion }: AnalyzerPluginViewProps) => {
     const { selectedSet, onSelectRow } = useRowSelection(runtime);
-    if (this.filteredBuffer.source == null) {
-      this.filteredBuffer.source = runtime.packets;
-    }
     return (
       <div className="plugin-table-layout">
         <FilterBar model={this.filterModel} />
@@ -148,15 +147,30 @@ export class RawPlugin implements AnalyzerPlugin {
     this.triggerEngine.onPacket(packet);
   }
 
+  onDroppedPackets(count: number, time: bigint): void {
+    const row = makeIndicator(
+      `⚠ ${count} packet${count === 1 ? "" : "s"} dropped`,
+      time,
+      "drop",
+    ) as unknown as AnalyzerPacket;
+    this.history.push(row);
+    this.filteredBuffer.push(row);
+  }
+
   constructor(
     public id: string,
     public friendlyName: string,
   ) {
     this.filterModel = new RawFilterModel();
+    this.history = new MutableRingBuffer<AnalyzerPacket>(10000);
     this.filteredBuffer = new FilteredRingBuffer(10000, this.filterModel);
+    this.filteredBuffer.source = this.history;
     this.triggerEngine = new TriggerEngine(
       new RawFilterModel(),
-      (p: AnalyzerPacket) => this.filteredBuffer.push(p),
+      (p: AnalyzerPacket) => {
+        this.history.push(p);
+        this.filteredBuffer.push(p);
+      },
     );
   }
 
@@ -165,6 +179,7 @@ export class RawPlugin implements AnalyzerPlugin {
   }
   onSessionEnd(): void {}
   onClearData(): void {
+    this.history.clear();
     this.filteredBuffer.clear();
   }
 }

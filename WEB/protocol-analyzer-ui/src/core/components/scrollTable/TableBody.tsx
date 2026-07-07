@@ -57,6 +57,26 @@ export function TableBody<T extends TimeSeries>({
             return null;
           }
 
+          if (rowItem.indicator) {
+            return (
+              <div
+                key={row.key}
+                className={`virtual-table-row indicator-row indicator-${
+                  rowItem.indicator.variant ?? "info"
+                }`}
+                style={{
+                  position: "absolute",
+                  top: `${row.start}px`,
+                  left: 0,
+                  width: "100%",
+                  height: `${row.size}px`,
+                }}
+              >
+                <div className="indicator-cell">{rowItem.indicator.message}</div>
+              </div>
+            );
+          }
+
           const classes = ["virtual-table-row"];
           if (rowItem.indexList.some((i) => selectedSet.has(i))) {
             classes.push("selected");

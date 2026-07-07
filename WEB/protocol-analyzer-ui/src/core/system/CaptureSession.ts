@@ -1,9 +1,4 @@
-import {
-  AnalyzerPacket,
-  AnalyzerPlugin,
-  MutableRingBuffer,
-  RingBuffer,
-} from "../../sdk";
+import { AnalyzerPacket, AnalyzerPlugin } from "../../sdk";
 import {
   ComandResponse,
   CommandTranslator,
@@ -13,8 +8,6 @@ import { SelectionBus } from "./SelectionBus";
 
 export class CaptureSession {
   private readonly pluginMap = new Map<string, AnalyzerPlugin>();
-  public readonly packets: RingBuffer<AnalyzerPacket> =
-    new MutableRingBuffer<AnalyzerPacket>(10_000);
   public readonly selection = new SelectionBus();
   private pluginArray: AnalyzerPlugin[] = [];
   private nextPluginIdx: number = 0;
@@ -83,12 +76,15 @@ export class CaptureSession {
     this.packageCount += packets.length;
     for (const packet of packets) {
       if (this.eventIndexTracker != packet.idx) {
-        this.droppedPackages += packet.idx - this.eventIndexTracker;
+        const gap = packet.idx - this.eventIndexTracker;
+        this.droppedPackages += gap;
         this.eventIndexTracker = packet.idx + 1;
+        this.pluginArray.forEach((plugin) => {
+          plugin.onDroppedPackets?.(gap, packet.time);
+        });
       } else {
         this.eventIndexTracker++;
       }
-      this.packets.push(packet);
       this.triggerSource?.onPacket(packet);
       this.pluginArray.forEach((plugin) => {
         if (plugin != this.triggerSource) {

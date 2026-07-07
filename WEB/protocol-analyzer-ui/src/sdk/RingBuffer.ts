@@ -1,4 +1,5 @@
 import { MatchingFilterModel } from "./filter/FilterModel";
+import { TimeSeries } from "./AnalyzerPacket";
 
 export interface RingBuffer<T> {
   count: number;
@@ -69,7 +70,7 @@ export class FilteredRingBuffer<T> implements RingBuffer<T> {
   }
 
   public push(item: T) {
-    if (this.filter.isMatching(item)) {
+    if ((item as unknown as TimeSeries).indicator || this.filter.isMatching(item)) {
       this.buffer.push(item);
     }
   }

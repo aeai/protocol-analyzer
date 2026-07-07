@@ -1,5 +1,57 @@
 import { describe, expect, it } from "vitest";
-import { MutableRingBuffer } from "../../src/sdk/RingBuffer";
+import {
+  FilteredRingBuffer,
+  MutableRingBuffer,
+} from "../../src/sdk/RingBuffer";
+import { makeIndicator, TimeSeries } from "../../src/sdk/AnalyzerPacket";
+import { Signal } from "../../src/sdk/Signal";
+import { MatchingFilterModel } from "../../src/sdk/filter";
+
+class RejectAllFilter implements MatchingFilterModel<TimeSeries> {
+  filterTerms = [];
+  private readonly source = Signal.create<void>();
+  public get onFilterChanged(): Signal<void> {
+    return this.source.signal;
+  }
+  setFilter(): null {
+    this.source.trigger();
+    return null;
+  }
+  isMatching(): boolean {
+    return false;
+  }
+}
+
+function row(idx: number): TimeSeries {
+  return { idx, indexList: [idx], time: 0n, style: "" };
+}
+
+describe("FilteredRingBuffer indicator exemption", () => {
+  it("keeps indicator rows even when the filter rejects everything", () => {
+    const fb = new FilteredRingBuffer<TimeSeries>(10, new RejectAllFilter());
+
+    fb.push(row(1));
+    fb.push(makeIndicator("2 packets dropped", 5n, "drop"));
+
+    expect(fb.count).toBe(1);
+    expect(fb.get(0).indicator?.message).toBe("2 packets dropped");
+  });
+
+  it("retains indicators across a repopulate (filter change)", () => {
+    const history = new MutableRingBuffer<TimeSeries>(10);
+    history.push(row(1));
+    history.push(makeIndicator("gap", 5n, "drop"));
+    history.push(row(2));
+
+    const fb = new FilteredRingBuffer<TimeSeries>(10, new RejectAllFilter());
+    fb.source = history;
+
+    fb.filter.setFilter("");
+
+    expect(fb.count).toBe(1);
+    expect(fb.get(0).indicator?.message).toBe("gap");
+  });
+});
 
 describe("RingBuffer", () => {
   it("creates an empty buffer with the default capacity", () => {

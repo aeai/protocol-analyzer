@@ -1,6 +1,7 @@
 import {
   AnalyzerPacket,
   FilteredRingBuffer,
+  makeIndicator,
   MutableRingBuffer,
 } from "../../../sdk";
 import { MatchingFilterModel } from "../../../sdk/filter/FilterModel";
@@ -69,6 +70,11 @@ export class UartData {
   private addPackage(line: UartLinePacket) {
     this.history.push(line);
     this.filteredBuffer.push(line);
+  }
+  public pushIndicator(message: string, time: bigint) {
+    const row = makeIndicator(message, time, "drop") as unknown as UartLinePacket;
+    this.history.push(row);
+    this.filteredBuffer.push(row);
   }
   public addCharacter(rawPacket: AnalyzerPacket, rx: boolean) {
     let line = rx ? this.currentRxLine : this.currentTxLine;

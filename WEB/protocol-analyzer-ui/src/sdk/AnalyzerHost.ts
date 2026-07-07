@@ -1,5 +1,3 @@
-import { AnalyzerPacket } from "./AnalyzerPacket";
-import { RingBuffer } from "./RingBuffer";
 import { Signal } from "./Signal";
 
 export interface SelectionChannel {
@@ -9,7 +7,6 @@ export interface SelectionChannel {
 }
 
 export interface AnalyzerHost {
-  readonly packets: RingBuffer<AnalyzerPacket>;
   readonly selection: SelectionChannel;
   requestRender(): void;
 }

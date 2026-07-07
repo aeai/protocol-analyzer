@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  makeIndicator,
   ProtocolType,
   protocolTypeFromNumber,
 } from "../../src/sdk/AnalyzerPacket";
@@ -24,5 +25,23 @@ describe("protocolTypeFromNumber", () => {
   it("falls back to UNKNOWN for negative and non-integer values", () => {
     expect(protocolTypeFromNumber(-1)).toBe(ProtocolType.UNKNOWN);
     expect(protocolTypeFromNumber(1.5)).toBe(ProtocolType.UNKNOWN);
+  });
+});
+
+describe("makeIndicator", () => {
+  it("builds a selection-inert row carrying the message and variant", () => {
+    const row = makeIndicator("3 packets dropped", 42n, "drop");
+
+    expect(row.indicator).toEqual({
+      message: "3 packets dropped",
+      variant: "drop",
+    });
+    expect(row.time).toBe(42n);
+    expect(row.indexList).toEqual([]);
+    expect(row.style).toBe("");
+  });
+
+  it("defaults the variant to info", () => {
+    expect(makeIndicator("hi", 0n).indicator.variant).toBe("info");
   });
 });

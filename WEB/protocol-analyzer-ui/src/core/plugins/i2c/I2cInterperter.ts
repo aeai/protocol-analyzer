@@ -1,6 +1,7 @@
 import {
   AnalyzerPacket,
   FilteredRingBuffer,
+  makeIndicator,
   MutableRingBuffer,
 } from "../../../sdk";
 import { MatchingFilterModel } from "../../../sdk/filter";
@@ -89,6 +90,15 @@ export class I2cInterpreter {
   private addPacketFromTrigger(packet: I2cMessagePacket) {
     this.history.push(packet);
     this.filteredBuffer.push(packet);
+  }
+  public pushIndicator(message: string, time: bigint) {
+    const row = makeIndicator(
+      message,
+      time,
+      "drop",
+    ) as unknown as I2cMessagePacket;
+    this.history.push(row);
+    this.filteredBuffer.push(row);
   }
   public addPacket(rawPacket: AnalyzerPacket) {
     const flags = rawPacket.payload[2];

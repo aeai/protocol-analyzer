@@ -105,11 +105,7 @@ export function App() {
       <footer className="app-status">
         <span className="app-status-counters">
           Packets: {runtimeRef.current.session.packageCount} | Dropped:{" "}
-          {runtimeRef.current.session.droppedPackages} | Buffer:{" "}
-          {runtimeRef.current.session.packets.count ==
-          runtimeRef.current.session.packets.capacity
-            ? "full"
-            : runtimeRef.current.session.packets.count}
+          {runtimeRef.current.session.droppedPackages}
         </span>
         <TriggerBars plugins={runtimeRef.current.session.getAll()} />
       </footer>

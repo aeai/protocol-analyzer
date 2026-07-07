@@ -14,11 +14,37 @@ export function protocolTypeFromNumber(value: number): ProtocolType {
     : ProtocolType.UNKNOWN;
 }
 
+export type IndicatorVariant = "drop" | "info" | "milestone";
+
+export interface IndicatorInfo {
+  message: string;
+  variant?: IndicatorVariant;
+}
+
 export interface TimeSeries {
   idx: number;
   indexList: number[];
   time: bigint;
   style: string;
+  indicator?: IndicatorInfo;
+}
+
+export interface IndicatorRow extends TimeSeries {
+  indicator: IndicatorInfo;
+}
+
+export function makeIndicator(
+  message: string,
+  time: bigint,
+  variant: IndicatorVariant = "info",
+): IndicatorRow {
+  return {
+    idx: 0,
+    indexList: [],
+    time,
+    style: "",
+    indicator: { message, variant },
+  };
 }
 
 export interface AnalyzerPacket {

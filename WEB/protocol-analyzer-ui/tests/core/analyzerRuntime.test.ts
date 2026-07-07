@@ -11,7 +11,10 @@ function stubPlugin(id: string): AnalyzerPlugin {
     dispose: vi.fn(),
     onSessionStart: vi.fn(),
     onSessionEnd: vi.fn(),
+    onClearData: vi.fn(),
     onPacket: vi.fn(),
+    onDroppedPackets: vi.fn(),
+    trigger: {} as AnalyzerPlugin["trigger"],
     View: (() => null) as unknown as AnalyzerPlugin["View"],
   };
 }
@@ -93,5 +96,34 @@ describe("CaptureSession", () => {
   it("is a no-op when no tabs are registered", () => {
     const session = newSession();
     expect(() => session.onPacketsArrived([samplePacket()])).not.toThrow();
+  });
+
+  it("notifies plugins of a gap with the number of missing packets", () => {
+    const session = newSession();
+    const a = stubPlugin("a");
+    session.addTab(a);
+
+    const first = { ...samplePacket(), idx: 0 };
+    const afterGap = { ...samplePacket(), idx: 3, time: 99n };
+    session.onPacketsArrived([first, afterGap]);
+
+    expect(a.onDroppedPackets).toHaveBeenCalledTimes(1);
+    expect(a.onDroppedPackets).toHaveBeenCalledWith(2, 99n);
+    expect(session.droppedPackages).toBe(2);
+  });
+
+  it("does not report drops for a contiguous sequence", () => {
+    const session = newSession();
+    const a = stubPlugin("a");
+    session.addTab(a);
+
+    session.onPacketsArrived([
+      { ...samplePacket(), idx: 0 },
+      { ...samplePacket(), idx: 1 },
+      { ...samplePacket(), idx: 2 },
+    ]);
+
+    expect(a.onDroppedPackets).not.toHaveBeenCalled();
+    expect(session.droppedPackages).toBe(0);
   });
 });

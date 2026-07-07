@@ -162,6 +162,13 @@ export class I2cPlugin implements AnalyzerPlugin {
     }
   }
 
+  onDroppedPackets(count: number, time: bigint): void {
+    this.interpreter.pushIndicator(
+      `⚠ ${count} packet${count === 1 ? "" : "s"} dropped`,
+      time,
+    );
+  }
+
   onSessionStart(): void {
     this.onClearData();
   }

@@ -23,6 +23,7 @@ export interface AnalyzerPlugin {
   onSessionEnd(): void;
   onClearData(): void;
   onPacket(packet: AnalyzerPacket): void;
+  onDroppedPackets?(count: number, time: bigint): void;
   trigger: TriggerConfigurable;
   id: string;
   friendlyName: string;
