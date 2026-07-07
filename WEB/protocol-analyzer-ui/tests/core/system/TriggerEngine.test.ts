@@ -242,6 +242,21 @@ describe("TriggerEngine continuous mode", () => {
   });
 });
 
+describe("TriggerEngine.setEnabled", () => {
+  it("does not throw when the trigger was never resized (null buffers)", () => {
+    // A fresh engine has null pre/post buffers until Resize() is called;
+    // toggling enabled must not dereference them.
+    const engine = new TriggerEngine<TimeSeries>(
+      new NeverMatchFilter(),
+      () => {},
+    );
+
+    expect(() => engine.setEnabled(false)).not.toThrow();
+    expect(() => engine.setEnabled(true)).not.toThrow();
+    expect(engine.status).toBe("armed");
+  });
+});
+
 describe("TriggerEngine manual rearm", () => {
   it("re-arms a stopped single-shot trigger", () => {
     const { engine } = makeEngine();

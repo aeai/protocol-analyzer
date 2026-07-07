@@ -58,11 +58,7 @@ export function restoreTrigger(
 
   if (master == null) {
     for (const tab of tabs) {
-      // Only disable triggers that are actually enabled; a fresh trigger has
-      // null pre/post buffers and setEnabled(false) would dereference them.
-      if (tab.trigger.bufferState.state !== "disabled") {
-        tab.trigger.setEnabled(false);
-      }
+      tab.trigger.setEnabled(false);
     }
     return;
   }

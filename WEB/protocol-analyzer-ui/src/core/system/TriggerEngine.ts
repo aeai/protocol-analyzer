@@ -74,8 +74,8 @@ export class TriggerEngine<
     if (this.state === "disabled") {
       this.DetachExternalTrigger();
     }
-    this.preTriggerBuffer.clear();
-    this.postTriggerBuffer.clear();
+    this.preTriggerBuffer?.clear();
+    this.postTriggerBuffer?.clear();
   }
   public DetachExternalTrigger(): void {
     this.unsubscribeTrigger?.();
