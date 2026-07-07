@@ -21,15 +21,26 @@ function numberExpr(
   return { type: "number", value, raw: String(value), address, comparison };
 }
 
+function stringExpr(
+  value: string,
+  address: ValueLiteralAddress = ValueLiteralAddressEverything,
+): ValueExpression {
+  return { type: "string", value, address };
+}
+
 function packet(
   payload: number[],
-  fields: Partial<Pick<AnalyzerPacket, "idx" | "time" | "channel">> = {},
+  fields: Partial<
+    Pick<AnalyzerPacket, "idx" | "time" | "channel" | "indexList" | "protocol">
+  > = {},
 ): AnalyzerPacket {
   return {
-    idx: fields.idx ?? 0n,
+    idx: fields.idx ?? 0,
     time: fields.time ?? 0n,
     channel: fields.channel ?? 0,
-    protocol: ProtocolType.RAW,
+    indexList: fields.indexList ?? [],
+    style: "",
+    protocol: fields.protocol ?? ProtocolType.RAW,
     payload: new Uint8Array(payload),
   };
 }
@@ -144,13 +155,49 @@ describe("RawTermFactory comparison operators", () => {
     expect(pred(packet([], { time: 999n }))).toBe(false);
   });
 
-  it("compares the bigint idx field", () => {
+  it("compares the idx field", () => {
     const pred = RawTermFactory.createTerm(
       cat("idx"),
       numberExpr(5, ValueLiteralAddressEverything, "lte"),
     );
-    expect(pred(packet([], { idx: 4n }))).toBe(true);
-    expect(pred(packet([], { idx: 5n }))).toBe(true);
-    expect(pred(packet([], { idx: 6n }))).toBe(false);
+    expect(pred(packet([], { idx: 4 }))).toBe(true);
+    expect(pred(packet([], { idx: 5 }))).toBe(true);
+    expect(pred(packet([], { idx: 6 }))).toBe(false);
+  });
+});
+
+describe("RawTermFactory payload any-match (no address)", () => {
+  it("matches when any byte equals the value", () => {
+    const pred = RawTermFactory.createTerm(cat("payload"), numberExpr(0x55));
+    expect(pred(packet([0x01, 0x55, 0x02, 0x03]))).toBe(true);
+    expect(pred(packet([0x01, 0x02, 0x03, 0x04]))).toBe(false);
+  });
+});
+
+describe("RawTermFactory indexList", () => {
+  it("matches when any index satisfies the comparison", () => {
+    const pred = RawTermFactory.createTerm(
+      cat("indexList"),
+      numberExpr(100, ValueLiteralAddressEverything, "gt"),
+    );
+    expect(pred(packet([], { indexList: [10, 20, 101] }))).toBe(true);
+    expect(pred(packet([], { indexList: [10, 20] }))).toBe(false);
+  });
+
+  it("targets a single element by address", () => {
+    const pred = RawTermFactory.createTerm(
+      cat("indexList"),
+      numberExpr(42, { address: [1] }),
+    );
+    expect(pred(packet([], { indexList: [0, 42] }))).toBe(true);
+    expect(pred(packet([], { indexList: [42, 0] }))).toBe(false);
+  });
+});
+
+describe("RawTermFactory protocol glob", () => {
+  it("matches the protocol name case-insensitively with wildcards", () => {
+    const pred = RawTermFactory.createTerm(cat("protocol"), stringExpr("ua*"));
+    expect(pred(packet([], { protocol: ProtocolType.UART }))).toBe(true);
+    expect(pred(packet([], { protocol: ProtocolType.I2C }))).toBe(false);
   });
 });

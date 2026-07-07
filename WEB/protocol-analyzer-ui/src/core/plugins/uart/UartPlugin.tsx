@@ -26,7 +26,9 @@ import { TriggerConfigurable, TriggerEngine } from "../../system";
 
 class UartFilterModel extends ASTFilterModel<UartLinePacket> {
   filterTerms: { readonly name: string; readonly kind: string }[] = [
+    { name: "idx", kind: "column" },
     { name: "time", kind: "column" },
+    { name: "indexList", kind: "column" },
     { name: "direction", kind: "column" },
     { name: "text", kind: "column" },
   ];
@@ -67,7 +69,7 @@ export class UartPlugin implements AnalyzerPlugin {
     const { selectedSet, onSelectRow } = useRowSelection(runtime);
     return (
       <div className="plugin-table-layout">
-        <FilterBar model={this.filterModel} />
+        <FilterBar model={this.filterModel} host={runtime} />
 
         <ScrollTable
           version={packetVersion}

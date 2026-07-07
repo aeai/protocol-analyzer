@@ -1,12 +1,14 @@
 import { useRef, useState } from "preact/hooks";
 import { FilterSuggestion } from "./FilterSuggestion";
 import { FilterModel, ParseError } from "../../sdk/filter/FilterModel";
+import { AnalyzerHost } from "../../sdk/AnalyzerHost";
 
 type FilterBarProps = {
   model: FilterModel;
+  host?: AnalyzerHost;
 };
 
-export function FilterBar({ model }: FilterBarProps) {
+export function FilterBar({ model, host }: FilterBarProps) {
   const [filterText, setFilterText] = useState(() => model.currentFilter);
   const [filterError, setFilterError] = useState<ParseError | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -35,7 +37,13 @@ export function FilterBar({ model }: FilterBarProps) {
     filterText,
     inputRef.current?.selectionStart,
   );
+  function isWildcardToken(filterToken: string) {
+    return filterToken.trim() === "?";
+  }
   function getSuggestions(filterToken: string) {
+    if (isWildcardToken(filterToken)) {
+      return model.filterTerms;
+    }
     if (filterToken.includes(":") || filterToken.trim() === "") {
       return [];
     }
@@ -46,6 +54,7 @@ export function FilterBar({ model }: FilterBarProps) {
   function applyFilter() {
     let res = model.setFilter(filterText);
     setFilterError(res);
+    host?.requestRender();
   }
   function applySuggestion(name: string) {
     const cursor = inputRef.current?.selectionStart ?? filterText.length;
@@ -77,7 +86,7 @@ export function FilterBar({ model }: FilterBarProps) {
           }
         }}
         onBlur={applyFilter}
-        placeholder='Filter, e.g. protocol:uart and text:"OK"'
+        placeholder='Filter, e.g. protocol:uart and text:"OK"  ( ? lists all fields )'
       />
       {filterError && (
         <div className="filter-error">
@@ -96,7 +105,10 @@ export function FilterBar({ model }: FilterBarProps) {
               }}
             >
               <span className="filter-suggestion-name">
-                <FilterSuggestion text={s.name} filter={filterToken} />
+                <FilterSuggestion
+                  text={s.name}
+                  filter={isWildcardToken(filterToken) ? "" : filterToken}
+                />
               </span>
               <span className="filter-suggestion-kind">{s.kind}</span>
             </button>

@@ -45,8 +45,10 @@ describe("UartPlugin.onPacket", () => {
 
   function packet(channel: number): AnalyzerPacket {
     return {
-      idx: 0n,
+      idx: 0,
+      indexList: [0],
       time: 0n,
+      style: "",
       channel,
       protocol: ProtocolType.UART,
       payload: new Uint8Array(4),

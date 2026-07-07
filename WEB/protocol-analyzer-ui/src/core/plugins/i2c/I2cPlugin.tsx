@@ -29,7 +29,12 @@ class I2cFilterModel extends ASTFilterModel<I2cMessagePacket> {
   filterTerms: { readonly name: string; readonly kind: string }[] = [
     { name: "idx", kind: "column" },
     { name: "time", kind: "column" },
+    { name: "indexList", kind: "column" },
+    { name: "direction", kind: "column" },
+    { name: "address", kind: "column" },
+    { name: "addressAck", kind: "column" },
     { name: "status", kind: "column" },
+    { name: "marginal", kind: "column" },
     { name: "payload", kind: "column" },
   ];
   constructor() {
@@ -117,7 +122,7 @@ export class I2cPlugin implements AnalyzerPlugin {
     const { selectedSet, onSelectRow } = useRowSelection(runtime);
     return (
       <div className="plugin-table-layout">
-        <FilterBar model={this.filterModel} />
+        <FilterBar model={this.filterModel} host={runtime} />
 
         <div className="plugin-table-content">
           <ScrollTable

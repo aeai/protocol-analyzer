@@ -7,6 +7,9 @@ type PartialSuggestion = {
   strong: boolean;
 };
 export function FilterSuggestion({ text, filter }: FilterSuggestionProps) {
+  if (filter.trim() === "") {
+    return <>{text}</>;
+  }
   function fuzzySelect(text: string, filter: string): PartialSuggestion[] {
     const a = text.toLowerCase();
     const b = filter.toLowerCase();

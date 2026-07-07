@@ -8,7 +8,15 @@ import { Signal } from "../../../../src/sdk/Signal";
 function charPacket(ch: string, time: bigint): AnalyzerPacket {
   const payload = new Uint8Array(4);
   payload[3] = ch.charCodeAt(0);
-  return { idx: 0n, time, channel: 0, protocol: ProtocolType.UART, payload };
+  return {
+    idx: 0,
+    indexList: [0],
+    time,
+    style: "",
+    channel: 0,
+    protocol: ProtocolType.UART,
+    payload,
+  };
 }
 
 // A filter model that lets every line through, so tests exercise UartData alone.
@@ -27,23 +35,23 @@ const NO_LIMIT = 1000;
 describe("UartData", () => {
   describe("construction", () => {
     it("throws for a non-positive capacity", () => {
-      expect(() => new UartData(0, "\n", NO_LIMIT, acceptAll())).toThrow(
+      expect(() => new UartData(0, "\n", NO_LIMIT, acceptAll(), acceptAll())).toThrow(
         "UartData capacity must be greater than zero",
       );
       expect(
-        () => new UartData(-1, "\n", NO_LIMIT, acceptAll()),
+        () => new UartData(-1, "\n", NO_LIMIT, acceptAll(), acceptAll()),
       ).toThrow("UartData capacity must be greater than zero");
     });
 
     it("starts empty", () => {
-      const d = new UartData(100, "\n", NO_LIMIT, acceptAll());
+      const d = new UartData(100, "\n", NO_LIMIT, acceptAll(), acceptAll());
       expect(d.count).toBe(0);
     });
   });
 
   describe("character accumulation", () => {
     it("accumulates characters into a single in-progress line", () => {
-      const d = new UartData(100, "\n", NO_LIMIT, acceptAll());
+      const d = new UartData(100, "\n", NO_LIMIT, acceptAll(), acceptAll());
 
       d.addCharacter(charPacket("H", 1n), true);
       d.addCharacter(charPacket("i", 2n), true);
@@ -54,7 +62,7 @@ describe("UartData", () => {
     });
 
     it("stamps the line time from the first character only", () => {
-      const d = new UartData(100, "\n", NO_LIMIT, acceptAll());
+      const d = new UartData(100, "\n", NO_LIMIT, acceptAll(), acceptAll());
 
       d.addCharacter(charPacket("H", 5n), true);
       d.addCharacter(charPacket("i", 9n), true);
@@ -65,7 +73,7 @@ describe("UartData", () => {
 
   describe("delimiter handling", () => {
     it("finishes the line on the delimiter and does not store the delimiter", () => {
-      const d = new UartData(100, "\n", NO_LIMIT, acceptAll());
+      const d = new UartData(100, "\n", NO_LIMIT, acceptAll(), acceptAll());
 
       d.addCharacter(charPacket("H", 1n), true);
       d.addCharacter(charPacket("i", 2n), true);
@@ -76,7 +84,7 @@ describe("UartData", () => {
     });
 
     it("starts a fresh empty line after the delimiter", () => {
-      const d = new UartData(100, "\n", NO_LIMIT, acceptAll());
+      const d = new UartData(100, "\n", NO_LIMIT, acceptAll(), acceptAll());
 
       d.addCharacter(charPacket("H", 1n), true);
       d.addCharacter(charPacket("i", 2n), true);
@@ -91,7 +99,7 @@ describe("UartData", () => {
 
   describe("max line length", () => {
     it("finishes a line once it reaches maxLineLength and drops the triggering char", () => {
-      const d = new UartData(100, "\n", 3, acceptAll());
+      const d = new UartData(100, "\n", 3, acceptAll(), acceptAll());
 
       d.addCharacter(charPacket("a", 1n), true);
       d.addCharacter(charPacket("b", 2n), true);
@@ -111,13 +119,13 @@ describe("UartData", () => {
     it("returns a single in-progress line regardless of direction", () => {
       // Regression guard: previously get() returned undefined when only one
       // direction was in progress, even though count included it.
-      const rxOnly = new UartData(100, "\n", NO_LIMIT, acceptAll());
+      const rxOnly = new UartData(100, "\n", NO_LIMIT, acceptAll(), acceptAll());
       rxOnly.addCharacter(charPacket("A", 5n), true);
       expect(rxOnly.count).toBe(1);
       expect(rxOnly.get(0).payload).toBe("A");
       expect(rxOnly.get(0).receive).toBe(true);
 
-      const txOnly = new UartData(100, "\n", NO_LIMIT, acceptAll());
+      const txOnly = new UartData(100, "\n", NO_LIMIT, acceptAll(), acceptAll());
       txOnly.addCharacter(charPacket("B", 5n), false);
       expect(txOnly.count).toBe(1);
       expect(txOnly.get(0).payload).toBe("B");
@@ -125,7 +133,7 @@ describe("UartData", () => {
     });
 
     it("orders two in-progress lines by time, earliest first", () => {
-      const d = new UartData(100, "\n", NO_LIMIT, acceptAll());
+      const d = new UartData(100, "\n", NO_LIMIT, acceptAll(), acceptAll());
 
       d.addCharacter(charPacket("R", 5n), true); // Rx at t=5
       d.addCharacter(charPacket("T", 3n), false); // Tx at t=3
@@ -138,7 +146,7 @@ describe("UartData", () => {
     });
 
     it("counts finished history plus in-progress lines", () => {
-      const d = new UartData(100, "\n", NO_LIMIT, acceptAll());
+      const d = new UartData(100, "\n", NO_LIMIT, acceptAll(), acceptAll());
 
       d.addCharacter(charPacket("H", 1n), true);
       d.addCharacter(charPacket("\n", 2n), true); // finish one Rx line
@@ -151,7 +159,7 @@ describe("UartData", () => {
 
   describe("bounds", () => {
     it("throws RangeError for out-of-range indices", () => {
-      const d = new UartData(100, "\n", NO_LIMIT, acceptAll());
+      const d = new UartData(100, "\n", NO_LIMIT, acceptAll(), acceptAll());
       d.addCharacter(charPacket("A", 1n), true);
 
       expect(() => d.get(-1)).toThrow(RangeError);

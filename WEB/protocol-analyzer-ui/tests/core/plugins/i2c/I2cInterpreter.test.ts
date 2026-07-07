@@ -35,14 +35,17 @@ class MatchAllFilter implements MatchingFilterModel<I2cMessagePacket> {
   }
 }
 
-let idxCounter = 0n;
+let idxCounter = 0;
 
 // Build a wire packet the way webSocketParser produces it: payload is a 4-byte
 // big-endian slice where byte[2] = meta flags and byte[3] = data.
 function packet(data: number, flags: number): AnalyzerPacket {
+  const idx = idxCounter++;
   return {
-    idx: idxCounter++,
-    time: idxCounter,
+    idx,
+    indexList: [idx],
+    time: BigInt(idx),
+    style: "",
     channel: 0,
     protocol: ProtocolType.I2C,
     payload: new Uint8Array([0, 0, flags, data]),
@@ -61,8 +64,8 @@ describe("I2cInterpreter", () => {
   let interp: I2cInterpreter;
 
   beforeEach(() => {
-    idxCounter = 0n;
-    interp = new I2cInterpreter(100, new MatchAllFilter());
+    idxCounter = 0;
+    interp = new I2cInterpreter(100, new MatchAllFilter(), new MatchAllFilter());
   });
 
   it("decodes a normal multi-byte write", () => {

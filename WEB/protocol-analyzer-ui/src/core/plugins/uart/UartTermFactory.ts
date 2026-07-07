@@ -1,6 +1,7 @@
 import {
-  compare,
-  compileGlob,
+  globTerm,
+  numberArrayTerm,
+  numericTerm,
   StringToken,
   TermFactory,
   ValueExpression,
@@ -13,33 +14,25 @@ export const UartTermFactory: TermFactory<UartLinePacket> = {
     parameter: ValueExpression,
   ): (T: UartLinePacket) => boolean {
     switch (category.value) {
+      case "idx":
+        return numericTerm<UartLinePacket>(parameter, (itm) => itm.idx);
       case "time":
-        if (parameter.type === "number") {
-          const v = BigInt(parameter.value);
-          const cmp = parameter.comparison;
-          return (itm: UartLinePacket): boolean => compare(itm.time, cmp, v);
-        }
-        break;
+        return numericTerm<UartLinePacket>(parameter, (itm) => itm.time);
+      case "indexList":
+        return numberArrayTerm<UartLinePacket>(
+          parameter,
+          (itm) => itm.indexList,
+        );
       case "direction":
-        if (parameter.type === "string") {
-          const matcher = compileGlob(parameter.value.toLowerCase());
-          return (itm: UartLinePacket): boolean => {
-            return itm.receive ? matcher("rx") : matcher("tx");
-          };
-        }
-        break;
+        return globTerm<UartLinePacket>(
+          parameter,
+          (itm) => (itm.receive ? "rx" : "tx"),
+          { caseInsensitive: true },
+        );
       case "text":
-        if (parameter.type === "string") {
-          const matcher = compileGlob(parameter.value);
-          return (itm: UartLinePacket): boolean => {
-            return matcher(itm.payload);
-          };
-        }
-        break;
+        return globTerm<UartLinePacket>(parameter, (itm) => itm.payload);
       default:
-        return (itm): boolean => false;
+        return (): boolean => false;
     }
-
-    return (itm: UartLinePacket): boolean => false;
   },
 };

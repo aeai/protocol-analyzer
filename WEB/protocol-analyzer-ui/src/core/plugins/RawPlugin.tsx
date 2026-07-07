@@ -33,6 +33,7 @@ class RawFilterModel extends ASTFilterModel<AnalyzerPacket> {
     { name: "idx", kind: "column" },
     { name: "time", kind: "column" },
     { name: "channel", kind: "column" },
+    { name: "indexList", kind: "column" },
     { name: "protocol", kind: "column" },
     { name: "payload", kind: "column" },
   ];
@@ -105,7 +106,7 @@ export class RawPlugin implements AnalyzerPlugin {
     const { selectedSet, onSelectRow } = useRowSelection(runtime);
     return (
       <div className="plugin-table-layout">
-        <FilterBar model={this.filterModel} />
+        <FilterBar model={this.filterModel} host={runtime} />
 
         <div className="plugin-table-content">
           <ScrollTable
