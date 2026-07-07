@@ -18,6 +18,7 @@ function stubPlugin(id: string): AnalyzerPlugin {
       bufferState: {
         state: "disabled",
         isMaster: false,
+        continuous: false,
         preCount: 0,
         preCapacity: 0,
         postCount: 0,

@@ -57,7 +57,8 @@ export class CaptureSession {
     }
     const window = master.trigger.bufferState;
     plugin.trigger.Resize(window.preCapacity, window.postCapacity);
-    plugin.trigger.AttachExternalTrigger(master.trigger.onTrigger);
+    plugin.trigger.setMode(window.continuous ? "continuous" : "single");
+    plugin.trigger.AttachExternalTrigger(master.trigger);
     plugin.trigger.setEnabled(true);
   }
 
@@ -81,11 +82,13 @@ export class CaptureSession {
     this.startTimestamp = 0n;
     this.selection.clear();
     this.pluginArray.forEach((plugin) => {
+      plugin.trigger?.Reset();
       plugin.onSessionStart();
     });
   }
   public onSessionEnd() {
     this.pluginArray.forEach((plugin) => {
+      plugin.trigger?.Reset();
       plugin.onSessionEnd();
     });
   }

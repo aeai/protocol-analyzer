@@ -55,11 +55,10 @@ export function TriggerSetupModal({
         let master = tabs[index] === targetTab;
         const window = buffers[tabs[index].id];
         tabs[index].trigger.Resize(window.pre, window.post);
+        tabs[index].trigger.setMode(triggerType);
         tabs[index].trigger.DetachExternalTrigger();
         if (!master) {
-          tabs[index].trigger.AttachExternalTrigger(
-            targetTab.trigger.onTrigger,
-          );
+          tabs[index].trigger.AttachExternalTrigger(targetTab.trigger);
         }
         tabs[index].trigger.setEnabled(true);
       }
@@ -130,6 +129,11 @@ export function TriggerSetupModal({
                     <option value="continuous">Continuous</option>
                   </select>
                 </label>
+                <p className="field-hint">
+                  {triggerType === "single"
+                    ? "One-shot per tab. Each tab captures its own pre/post window, then freezes, press Rearm to run again."
+                    : "Auto-repeating. The master closes the window when its post buffer fills, every tab flushes together and rearms. Each tab's post size is an upper bound (up to N)."}
+                </p>
               </section>
 
               <section className="modal-section">

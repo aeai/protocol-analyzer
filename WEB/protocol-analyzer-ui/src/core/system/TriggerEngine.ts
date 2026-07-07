@@ -3,10 +3,12 @@ import { FilterModel, MatchingFilterModel } from "../../sdk/filter";
 import { Signal } from "../../sdk/Signal";
 
 export type TriggerState = "armed" | "triggered" | "stopped" | "disabled";
+export type TriggerMode = "single" | "continuous";
 
 export interface TriggerBufferState {
   state: TriggerState;
   isMaster: boolean;
+  continuous: boolean;
   preCount: number;
   preCapacity: number;
   postCount: number;
@@ -15,12 +17,15 @@ export interface TriggerBufferState {
 
 export interface TriggerConfigurable {
   onTrigger: Signal<number[]>;
+  onFlush: Signal<void>;
   filter: FilterModel;
   bufferState: TriggerBufferState;
   Rearm(): void;
+  Reset(): void;
+  setMode(mode: TriggerMode): void;
   setEnabled(enabled: boolean): void;
   DetachExternalTrigger(): void;
-  AttachExternalTrigger(signal: Signal<number[]>);
+  AttachExternalTrigger(master: TriggerConfigurable);
   Resize(preTriggerSize: number, postTriggerSize: number);
 }
 
@@ -30,8 +35,10 @@ export class TriggerEngine<
   private preTriggerBuffer: RingBuffer<T> = null;
   private postTriggerBuffer: RingBuffer<T> = null;
   private state: TriggerState = "disabled";
+  private continuous: boolean = false;
   public triggerControlLocal: boolean = false;
   private readonly onTriggerSource = Signal.create<number[]>();
+  private readonly onFlushSource = Signal.create<void>();
   private triggeredIndexList: number[];
   private unsubscribeTrigger: () => void;
   public get status(): TriggerState {
@@ -40,6 +47,9 @@ export class TriggerEngine<
   public get onTrigger(): Signal<number[]> {
     return this.onTriggerSource.signal;
   }
+  public get onFlush(): Signal<void> {
+    return this.onFlushSource.signal;
+  }
   public get filter(): FilterModel {
     return this.triggerFilter;
   }
@@ -47,11 +57,16 @@ export class TriggerEngine<
     return {
       state: this.state,
       isMaster: this.state !== "disabled" && this.triggerControlLocal,
+      continuous: this.continuous,
       preCount: this.preTriggerBuffer?.count ?? 0,
       preCapacity: this.preTriggerBuffer?.capacity ?? 0,
       postCount: this.postTriggerBuffer?.count ?? 0,
       postCapacity: this.postTriggerBuffer?.capacity ?? 0,
     };
+  }
+
+  public setMode(mode: TriggerMode) {
+    this.continuous = mode === "continuous";
   }
 
   public setEnabled(enabled: boolean) {
@@ -68,18 +83,42 @@ export class TriggerEngine<
     this.triggerControlLocal = true;
   }
 
-  public AttachExternalTrigger(signal: Signal<number[]>) {
+  public AttachExternalTrigger(master: TriggerConfigurable) {
     this.unsubscribeTrigger?.();
     this.triggerControlLocal = false;
-    this.unsubscribeTrigger = signal.subscribe((indexes) => {
+    const unsubTrigger = master.onTrigger.subscribe((indexes) => {
       this.state = "triggered";
       this.triggeredIndexList = [...indexes];
-      console.log("triggering");
     });
+    const unsubFlush = master.onFlush.subscribe(() => {
+      if (this.state === "triggered") {
+        this.flush();
+        this.state = "armed";
+      }
+    });
+    this.unsubscribeTrigger = () => {
+      unsubTrigger();
+      unsubFlush();
+    };
   }
 
   public Rearm() {
+    if (this.continuous) {
+      return;
+    }
     this.state = "armed";
+  }
+
+  // Drop any buffered/in-flight capture and return to a clean armed slate,
+  // preserving configuration (mode, master/follower wiring, window sizes).
+  // Called on capture stop/start so a session never inherits stale packets.
+  public Reset() {
+    if (this.state !== "disabled") {
+      this.state = "armed";
+    }
+    this.preTriggerBuffer?.clear();
+    this.postTriggerBuffer?.clear();
+    this.triggeredIndexList = [];
   }
 
   public Resize(preTriggerSize: number, postTriggerSize: number) {
@@ -113,35 +152,64 @@ export class TriggerEngine<
         }
         break;
       case "triggered":
-        this.postTriggerBuffer.push(packet);
-        if (this.postTriggerBuffer.count === this.postTriggerBuffer.capacity) {
-          const matched =
-            this.bufferContainsTrigger(this.preTriggerBuffer) ||
-            this.bufferContainsTrigger(this.postTriggerBuffer);
-          for (let index = 0; index < this.preTriggerBuffer.count; index++) {
-            const p = this.preTriggerBuffer.get(index);
-            if (this.isTriggeredRow(p)) {
-              p.style = "trigger-row";
-            }
-            this.addPackage(p);
+        if (this.continuous) {
+          // "up to N": collect until the post window is full, then freeze the
+          // content. Only the master decides when the window closes; followers
+          // wait for its onFlush signal (see AttachExternalTrigger).
+          if (this.postTriggerBuffer.count < this.postTriggerBuffer.capacity) {
+            this.postTriggerBuffer.push(packet);
           }
-          if (!matched) {
-            this.addPackage(this.makeTriggerIndicator());
+          if (
+            this.triggerControlLocal &&
+            this.postTriggerBuffer.count === this.postTriggerBuffer.capacity
+          ) {
+            this.flush();
+            this.state = "armed";
+            this.onFlushSource.trigger();
           }
-          for (let index = 0; index < this.postTriggerBuffer.count; index++) {
-            const p = this.postTriggerBuffer.get(index);
-            if (this.isTriggeredRow(p)) {
-              p.style = "trigger-row";
-            }
-            this.addPackage(p);
+        } else {
+          this.postTriggerBuffer.push(packet);
+          if (
+            this.postTriggerBuffer.count === this.postTriggerBuffer.capacity
+          ) {
+            this.flush();
+            this.state = "stopped";
           }
-          this.preTriggerBuffer.clear();
-          this.postTriggerBuffer.clear();
-          this.triggeredIndexList = [];
-          this.state = "stopped";
         }
         break;
     }
+  }
+
+  private flush() {
+    if (
+      this.preTriggerBuffer.count === 0 &&
+      this.postTriggerBuffer.count === 0
+    ) {
+      return;
+    }
+    const matched =
+      this.bufferContainsTrigger(this.preTriggerBuffer) ||
+      this.bufferContainsTrigger(this.postTriggerBuffer);
+    for (let index = 0; index < this.preTriggerBuffer.count; index++) {
+      const p = this.preTriggerBuffer.get(index);
+      if (this.isTriggeredRow(p)) {
+        p.style = "trigger-row";
+      }
+      this.addPackage(p);
+    }
+    if (!matched) {
+      this.addPackage(this.makeTriggerIndicator());
+    }
+    for (let index = 0; index < this.postTriggerBuffer.count; index++) {
+      const p = this.postTriggerBuffer.get(index);
+      if (this.isTriggeredRow(p)) {
+        p.style = "trigger-row";
+      }
+      this.addPackage(p);
+    }
+    this.preTriggerBuffer.clear();
+    this.postTriggerBuffer.clear();
+    this.triggeredIndexList = [];
   }
   private isTriggeredRow(packet: T): boolean {
     return packet.indexList.some((idx) => this.triggeredIndexList.includes(idx));

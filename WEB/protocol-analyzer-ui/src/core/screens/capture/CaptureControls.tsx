@@ -18,6 +18,10 @@ export function CaptureControls({
   onRearm,
 }: CaptureControlsProps) {
   const connected = connectionState === "open";
+  const rearmEnabled = runtime.session.getAll().some((p) => {
+    const state = p.trigger?.bufferState;
+    return state != null && state.state !== "disabled" && !state.continuous;
+  });
 
   function toggleCapture() {
     if (!runtime.session.captureEnabled) {
@@ -84,8 +88,11 @@ export function CaptureControls({
       </button>
       <button
         className="capture-button"
-        title="Rearm"
+        title={
+          rearmEnabled ? "Rearm" : "Rearm (single-shot triggers only)"
+        }
         aria-label="Rearm"
+        disabled={!rearmEnabled}
         onClick={onRearm}
       >
         <span className="capture-icon rearm-icon" aria-hidden="true" />
