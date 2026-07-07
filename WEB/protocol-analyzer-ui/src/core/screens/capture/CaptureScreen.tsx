@@ -9,6 +9,13 @@ import { ssrModuleExportsKey } from "vite/module-runner";
 import { EmptyCaptureContent } from "./EmptyCaptureContent";
 import { CaptureControls } from "./CaptureControls";
 import { TriggerSetupModal } from "./triggerSetup/TriggerSetupModal";
+import {
+  deserializeSession,
+  downloadBytes,
+  importSession,
+  pickFile,
+  serializeSession,
+} from "../../system";
 
 type CaptureScreenProps = {
   runtime: AnalyzerRuntime;
@@ -83,6 +90,42 @@ export function CaptureScreen({
     requestPacketRefresh();
     onControlsChanged();
   }
+
+  function exportSession() {
+    if (runtime.session.captureEnabled) {
+      return;
+    }
+    try {
+      const bytes = serializeSession(runtime);
+      const stamp = new Date().toISOString().replace(/[:.]/g, "-");
+      downloadBytes(`capture-${stamp}.zip`, bytes, "application/zip");
+    } catch (error) {
+      console.error("Export failed", error);
+      alert(`Export failed: ${(error as Error).message}`);
+    }
+  }
+
+  async function importSessionFromFile() {
+    if (runtime.session.captureEnabled) {
+      return;
+    }
+    const file = await pickFile(".zip");
+    if (file == null) {
+      return;
+    }
+    try {
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      const parsed = deserializeSession(bytes);
+      const firstId = importSession(runtime, parsed);
+      setSelectedViewId(firstId ?? "");
+      bumpTabs(1);
+      requestPacketRefresh();
+      onControlsChanged();
+    } catch (error) {
+      console.error("Import failed", error);
+      alert(`Import failed: ${(error as Error).message}`);
+    }
+  }
   return (
     <>
       <div className="content-tabs">
@@ -96,6 +139,8 @@ export function CaptureScreen({
           }}
           onOpenTriggerSetup={() => setTriggerSetupOpen(true)}
           onRearm={() => rearm()}
+          onExport={() => exportSession()}
+          onImport={() => importSessionFromFile()}
         />
         <div className="tabs-group">
           {runtime.session.getAll().map((plugin) => (

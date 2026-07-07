@@ -1,10 +1,17 @@
 import { ComponentType } from "preact";
 import {
   AnalyzerPacket,
+  bytesToHex,
+  decodeTime,
+  encodeTime,
   FilteredRingBuffer,
+  hexToBytes,
   makeIndicator,
   MutableRingBuffer,
   ProtocolType,
+  SerializedPlugin,
+  SerializedRowBase,
+  TimeSeries,
 } from "../../sdk";
 import {
   AnalyzerPlugin,
@@ -29,6 +36,51 @@ import { timeColumn } from "./timeColumn";
 import { Signal } from "../../sdk/Signal";
 import { TriggerConfigurable, TriggerEngine } from "../system";
 
+interface SerializedRawRow extends SerializedRowBase {
+  channel?: number;
+  protocol?: number;
+  payload?: string;
+}
+
+function encodeRawRow(row: AnalyzerPacket): SerializedRawRow {
+  const ts = row as unknown as TimeSeries;
+  const base: SerializedRawRow = {
+    idx: row.idx,
+    indexList: [...row.indexList],
+    time: encodeTime(row.time),
+    style: row.style,
+  };
+  if (ts.indicator) {
+    base.indicator = ts.indicator;
+    return base;
+  }
+  base.channel = row.channel;
+  base.protocol = row.protocol;
+  base.payload = bytesToHex(row.payload);
+  return base;
+}
+
+function decodeRawRow(row: SerializedRawRow): AnalyzerPacket {
+  if (row.indicator) {
+    return {
+      idx: row.idx,
+      indexList: [...row.indexList],
+      time: decodeTime(row.time),
+      style: row.style,
+      indicator: row.indicator,
+    } as unknown as AnalyzerPacket;
+  }
+  return {
+    idx: row.idx,
+    indexList: [...row.indexList],
+    time: decodeTime(row.time),
+    style: row.style,
+    channel: row.channel ?? 0,
+    protocol: row.protocol ?? ProtocolType.UNKNOWN,
+    payload: hexToBytes(row.payload ?? ""),
+  };
+}
+
 class RawFilterModel extends ASTFilterModel<AnalyzerPacket> {
   filterTerms: FilterTerm[] = [
     { name: "idx", type: "num" },
@@ -45,6 +97,7 @@ class RawFilterModel extends ASTFilterModel<AnalyzerPacket> {
 }
 
 export class RawPlugin implements AnalyzerPlugin {
+  public readonly protocolId = "raw";
   private readonly allColumns: ColumnInfo<AnalyzerPacket>[] = [
     {
       id: "idx",
@@ -174,6 +227,30 @@ export class RawPlugin implements AnalyzerPlugin {
   onClearData(): void {
     this.history.clear();
     this.filteredBuffer.clear();
+  }
+
+  exportState(): SerializedPlugin {
+    const packets: SerializedRawRow[] = [];
+    for (let i = 0; i < this.history.count; i++) {
+      packets.push(encodeRawRow(this.history.get(i)));
+    }
+    return {
+      protocolId: this.protocolId,
+      instanceId: this.id,
+      friendlyName: this.friendlyName,
+      settings: null,
+      filter: this.filterModel.currentFilter,
+      packets,
+    };
+  }
+
+  importState(data: SerializedPlugin): void {
+    this.history.clear();
+    for (const raw of data.packets as SerializedRawRow[]) {
+      this.history.push(decodeRawRow(raw));
+    }
+    // setFilter fires onFilterChanged, which repopulates filteredBuffer from history.
+    this.filterModel.setFilter(data.filter ?? "");
   }
 }
 

@@ -1,8 +1,12 @@
 import {
   AnalyzerPacket,
+  decodeTime,
+  encodeTime,
   FilteredRingBuffer,
   makeIndicator,
   MutableRingBuffer,
+  SerializedRowBase,
+  TimeSeries,
 } from "../../../sdk";
 import { MatchingFilterModel } from "../../../sdk/filter";
 import { TriggerEngine } from "../../system";
@@ -36,6 +40,63 @@ export interface I2cMessagePacket {
   // Bitwise-OR of every raw flag byte (payload[2]) seen across this message.
   flags: number;
   payload: I2cByte[];
+}
+
+export interface SerializedI2cRow extends SerializedRowBase {
+  read?: boolean;
+  address?: number;
+  addressAckState?: I2cAckState;
+  status?: I2cMessageStatus;
+  marginal?: boolean;
+  flags?: number;
+  payload?: I2cByte[];
+}
+
+export function encodeI2cRow(row: I2cMessagePacket): SerializedI2cRow {
+  const ts = row as unknown as TimeSeries;
+  const base: SerializedI2cRow = {
+    idx: row.idx,
+    indexList: [...row.indexList],
+    time: encodeTime(row.time),
+    style: row.style,
+  };
+  if (ts.indicator) {
+    base.indicator = ts.indicator;
+    return base;
+  }
+  base.read = row.read;
+  base.address = row.address;
+  base.addressAckState = row.addressAckState;
+  base.status = row.status;
+  base.marginal = row.marginal;
+  base.flags = row.flags;
+  base.payload = row.payload.map((b) => ({ data: b.data, ack: b.ack }));
+  return base;
+}
+
+export function decodeI2cRow(row: SerializedI2cRow): I2cMessagePacket {
+  if (row.indicator) {
+    return {
+      idx: row.idx,
+      indexList: [...row.indexList],
+      time: decodeTime(row.time),
+      style: row.style,
+      indicator: row.indicator,
+    } as unknown as I2cMessagePacket;
+  }
+  return {
+    idx: row.idx,
+    indexList: [...row.indexList],
+    time: decodeTime(row.time),
+    style: row.style,
+    read: row.read ?? false,
+    address: row.address ?? 0,
+    addressAckState: row.addressAckState ?? "none",
+    status: row.status ?? "ok",
+    marginal: row.marginal ?? false,
+    flags: row.flags ?? 0,
+    payload: (row.payload ?? []).map((b) => ({ data: b.data, ack: b.ack })),
+  };
 }
 
 const enum I2cFlag {
@@ -101,6 +162,20 @@ export class I2cInterpreter {
     ) as unknown as I2cMessagePacket;
     this.history.push(row);
     this.filteredBuffer.push(row);
+  }
+  public exportRows(): SerializedI2cRow[] {
+    const rows: SerializedI2cRow[] = [];
+    for (let i = 0; i < this.history.count; i++) {
+      rows.push(encodeI2cRow(this.history.get(i)));
+    }
+    return rows;
+  }
+  public importRows(rows: SerializedI2cRow[]) {
+    this.clear();
+    for (const row of rows) {
+      this.history.push(decodeI2cRow(row));
+    }
+    // filteredBuffer is repopulated when the display filter re-applies (setFilter).
   }
   public addPacket(rawPacket: AnalyzerPacket) {
     const flags = rawPacket.payload[2];

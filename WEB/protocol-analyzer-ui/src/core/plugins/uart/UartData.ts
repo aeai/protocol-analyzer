@@ -1,8 +1,12 @@
 import {
   AnalyzerPacket,
+  decodeTime,
+  encodeTime,
   FilteredRingBuffer,
   makeIndicator,
   MutableRingBuffer,
+  SerializedRowBase,
+  TimeSeries,
 } from "../../../sdk";
 import { MatchingFilterModel } from "../../../sdk/filter/FilterModel";
 import { TriggerEngine } from "../../system";
@@ -14,6 +18,48 @@ export interface UartLinePacket {
   style: string;
   receive: boolean;
   payload: string;
+}
+
+export interface SerializedUartRow extends SerializedRowBase {
+  receive?: boolean;
+  payload?: string;
+}
+
+export function encodeUartRow(row: UartLinePacket): SerializedUartRow {
+  const ts = row as unknown as TimeSeries;
+  const base: SerializedUartRow = {
+    idx: row.idx,
+    indexList: [...row.indexList],
+    time: encodeTime(row.time),
+    style: row.style,
+  };
+  if (ts.indicator) {
+    base.indicator = ts.indicator;
+    return base;
+  }
+  base.receive = row.receive;
+  base.payload = row.payload;
+  return base;
+}
+
+export function decodeUartRow(row: SerializedUartRow): UartLinePacket {
+  if (row.indicator) {
+    return {
+      idx: row.idx,
+      indexList: [...row.indexList],
+      time: decodeTime(row.time),
+      style: row.style,
+      indicator: row.indicator,
+    } as unknown as UartLinePacket;
+  }
+  return {
+    idx: row.idx,
+    indexList: [...row.indexList],
+    time: decodeTime(row.time),
+    style: row.style,
+    receive: row.receive ?? false,
+    payload: row.payload ?? "",
+  };
 }
 
 export class UartData {
@@ -75,6 +121,20 @@ export class UartData {
     const row = makeIndicator(message, time, "drop") as unknown as UartLinePacket;
     this.history.push(row);
     this.filteredBuffer.push(row);
+  }
+  public exportRows(): SerializedUartRow[] {
+    const rows: SerializedUartRow[] = [];
+    for (let i = 0; i < this.history.count; i++) {
+      rows.push(encodeUartRow(this.history.get(i)));
+    }
+    return rows;
+  }
+  public importRows(rows: SerializedUartRow[]) {
+    this.clear();
+    for (const row of rows) {
+      this.history.push(decodeUartRow(row));
+    }
+    // filteredBuffer is repopulated when the display filter re-applies (setFilter).
   }
   public addCharacter(rawPacket: AnalyzerPacket, rx: boolean) {
     let line = rx ? this.currentRxLine : this.currentTxLine;

@@ -8,12 +8,15 @@ function stubPlugin(id: string): AnalyzerPlugin {
   return {
     id,
     friendlyName: id,
+    protocolId: "stub",
     dispose: vi.fn(),
     onSessionStart: vi.fn(),
     onSessionEnd: vi.fn(),
     onClearData: vi.fn(),
     onPacket: vi.fn(),
     onDroppedPackets: vi.fn(),
+    exportState: vi.fn(),
+    importState: vi.fn(),
     trigger: {
       bufferState: {
         state: "disabled",

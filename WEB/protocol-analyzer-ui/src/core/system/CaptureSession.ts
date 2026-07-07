@@ -67,6 +67,24 @@ export class CaptureSession {
     this.pluginArray = Array.from(this.pluginMap.values());
   }
 
+  public clearAllTabs() {
+    this.pluginMap.clear();
+    this.pluginArray = [];
+    this.triggerSource = undefined;
+    this.selection.clear();
+  }
+
+  public reservePluginId(id: string) {
+    const dash = id.lastIndexOf("-");
+    if (dash < 0) {
+      return;
+    }
+    const suffix = Number(id.slice(dash + 1));
+    if (Number.isInteger(suffix) && suffix >= this.nextPluginIdx) {
+      this.nextPluginIdx = suffix + 1;
+    }
+  }
+
   public get activePluginCount(): number {
     return this.pluginMap.size;
   }

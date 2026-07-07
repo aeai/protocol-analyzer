@@ -1,5 +1,10 @@
 import { ComponentChildren, ComponentType } from "preact";
-import { AnalyzerPacket, MutableRingBuffer, ProtocolType } from "../../../sdk";
+import {
+  AnalyzerPacket,
+  MutableRingBuffer,
+  ProtocolType,
+  SerializedPlugin,
+} from "../../../sdk";
 import {
   AnalyzerPlugin,
   AnalyzerPluginFactory,
@@ -7,7 +12,7 @@ import {
   AnalyzerPluginViewProps,
   createSettingsUpdater,
 } from "../../../sdk/AnalyzerPlugin";
-import { UartData, UartLinePacket } from "./UartData";
+import { SerializedUartRow, UartData, UartLinePacket } from "./UartData";
 import { ScrollTable } from "../../components/ScrollTable";
 import { useRowSelection } from "../../components/scrollTable/useRowSelection";
 import { ColumnInfo } from "../../components/scrollTable/types";
@@ -40,6 +45,7 @@ class UartFilterModel extends ASTFilterModel<UartLinePacket> {
 }
 
 export class UartPlugin implements AnalyzerPlugin {
+  public readonly protocolId = "uart";
   private readonly data: UartData;
   private filterModel: UartFilterModel;
   private readonly allColumns: ColumnInfo<UartLinePacket>[] = [
@@ -124,6 +130,22 @@ export class UartPlugin implements AnalyzerPlugin {
       `⚠ ${count} packet${count === 1 ? "" : "s"} dropped`,
       time,
     );
+  }
+
+  exportState(): SerializedPlugin {
+    return {
+      protocolId: this.protocolId,
+      instanceId: this.id,
+      friendlyName: this.friendlyName,
+      settings: this.settings,
+      filter: this.filterModel.currentFilter,
+      packets: this.data.exportRows(),
+    };
+  }
+
+  importState(data: SerializedPlugin): void {
+    this.data.importRows(data.packets as SerializedUartRow[]);
+    this.filterModel.setFilter(data.filter ?? "");
   }
 
   private getLineDelimiter(): string {

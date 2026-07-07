@@ -6,6 +6,7 @@ import {
   AnalyzerPluginViewProps,
   FilteredRingBuffer,
   ProtocolType,
+  SerializedPlugin,
 } from "../../../sdk";
 import {
   ASTFilterModel,
@@ -26,6 +27,7 @@ import {
   I2cByte,
   I2cInterpreter,
   I2cMessagePacket,
+  SerializedI2cRow,
 } from "./I2cInterperter";
 import { timeColumn } from "../timeColumn";
 import { I2cTermFactory } from "./I2cTermFactory";
@@ -50,6 +52,7 @@ class I2cFilterModel extends ASTFilterModel<I2cMessagePacket> {
 }
 
 export class I2cPlugin implements AnalyzerPlugin {
+  public readonly protocolId = "i2c";
   private readonly interpreter: I2cInterpreter;
   private renderI2cPayload(data: I2cByte[]) {
     return (
@@ -225,6 +228,23 @@ export class I2cPlugin implements AnalyzerPlugin {
     this.interpreter.clear();
   }
   onSessionEnd(): void {}
+
+  exportState(): SerializedPlugin {
+    return {
+      protocolId: this.protocolId,
+      instanceId: this.id,
+      friendlyName: this.friendlyName,
+      settings: null,
+      filter: this.filterModel.currentFilter,
+      packets: this.interpreter.exportRows(),
+    };
+  }
+
+  importState(data: SerializedPlugin): void {
+    this.interpreter.importRows(data.packets as SerializedI2cRow[]);
+    this.filterModel.setFilter(data.filter ?? "");
+  }
+
   constructor(
     public id: string,
     public friendlyName: string,

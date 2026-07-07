@@ -7,6 +7,8 @@ type CaptureControlsProps = {
   onAfterAction: () => void;
   onOpenTriggerSetup: () => void;
   onRearm: () => void;
+  onExport: () => void;
+  onImport: () => void;
 };
 
 export function CaptureControls({
@@ -16,6 +18,8 @@ export function CaptureControls({
   onAfterAction,
   onOpenTriggerSetup,
   onRearm,
+  onExport,
+  onImport,
 }: CaptureControlsProps) {
   const connected = connectionState === "open";
   const rearmEnabled = runtime.session.getAll().some((p) => {
@@ -105,16 +109,42 @@ export function CaptureControls({
       </button>
       <button
         className={`capture-button ${
-          rearmEnabled && triggerMode === "Single" ? `state-${triggerState}` : ""
+          rearmEnabled && triggerMode === "Single"
+            ? `state-${triggerState}`
+            : ""
         }`}
-        title={
-          rearmEnabled ? "Rearm" : "Rearm (single-shot triggers only)"
-        }
+        title={rearmEnabled ? "Rearm" : "Rearm (single-shot triggers only)"}
         aria-label="Rearm"
         disabled={!rearmEnabled}
         onClick={onRearm}
       >
         <span className="capture-icon rearm-icon" aria-hidden="true" />
+      </button>
+      <button
+        className="capture-button"
+        title={
+          captureEnabled
+            ? "Export (stop capture first)"
+            : "Export captured data"
+        }
+        aria-label="Export captured data"
+        disabled={captureEnabled}
+        onClick={onExport}
+      >
+        <span className="capture-icon">⭳</span>
+      </button>
+      <button
+        className="capture-button"
+        title={
+          captureEnabled
+            ? "Import (stop capture first)"
+            : "Import captured data"
+        }
+        aria-label="Import captured data"
+        disabled={captureEnabled}
+        onClick={onImport}
+      >
+        <span className="capture-icon">⭱</span>
       </button>
     </div>
   );
