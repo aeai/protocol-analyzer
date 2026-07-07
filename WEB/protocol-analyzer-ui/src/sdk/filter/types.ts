@@ -1,3 +1,4 @@
+import { FilterEngine } from ".";
 import { Signal } from "../Signal";
 
 export type FilterTerm = {
@@ -83,10 +84,40 @@ export interface TermFactory<T> {
 
 export interface FilterModel {
   filterTerms: Array<FilterTerm>;
+  currentFilter: string;
   setFilter(filterExpression: string): ParseError | null;
   onFilterChanged: Signal<void>;
 }
 
 export interface MatchingFilterModel<T> extends FilterModel {
   isMatching(value: T): boolean;
+}
+
+export abstract class ASTFilterModel<T> implements MatchingFilterModel<T> {
+  public abstract filterTerms: Array<FilterTerm>;
+  private ast: FilterEngine<T>;
+  currentFilter: string = "";
+  setFilter(filterExpression: string): ParseError | null {
+    let s = this.ast.parse(filterExpression);
+    this.currentFilter = filterExpression;
+    this.filterChangedSource.trigger();
+
+    if (s.ok === true) {
+      return null;
+    } else {
+      return s.error;
+    }
+  }
+  isMatching(value: T): boolean {
+    return this.ast.isMatching(value);
+  }
+  private readonly filterChangedSource = Signal.create<void>();
+
+  public get onFilterChanged(): Signal<void> {
+    return this.filterChangedSource.signal;
+  }
+
+  constructor(termFactory: TermFactory<T>) {
+    this.ast = new FilterEngine<T>(termFactory);
+  }
 }

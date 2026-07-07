@@ -15,13 +15,27 @@ export function TriggerSetupModal({
 }: TriggerSetupModalProps) {
   const tabs = runtime.session.getAll().filter((x) => x.trigger != null);
 
-  const [targetTab, setTargetTab] = useState(tabs[0]);
+  const DEFAULT_WINDOW = 100;
+  const [targetTab, setTargetTab] = useState(() =>
+    tabs.find((tab) => tab.trigger.bufferState.isMaster),
+  );
   const [triggerType, setTriggerType] = useState<TriggerType>("single");
   // One pre/post trigger window pair per plugin tab, keyed by plugin id.
   const [buffers, setBuffers] = useState<
     Record<string, { pre: number; post: number }>
   >(() =>
-    Object.fromEntries(tabs.map((tab) => [tab.id, { pre: 100, post: 100 }])),
+    Object.fromEntries(
+      tabs.map((tab) => {
+        const state = tab.trigger.bufferState;
+        return [
+          tab.id,
+          {
+            pre: state.preCapacity > 0 ? state.preCapacity : DEFAULT_WINDOW,
+            post: state.postCapacity > 0 ? state.postCapacity : DEFAULT_WINDOW,
+          },
+        ];
+      }),
+    ),
   );
 
   function setBuffer(id: string, key: "pre" | "post", value: number) {
@@ -94,7 +108,10 @@ export function TriggerSetupModal({
                 <h3>Condition</h3>
                 <label className="field-label">
                   Trigger condition
-                  <FilterBar model={targetTab.trigger.filter} />
+                  <FilterBar
+                    key={targetTab.id}
+                    model={targetTab.trigger.filter}
+                  />
                 </label>
               </section>
 

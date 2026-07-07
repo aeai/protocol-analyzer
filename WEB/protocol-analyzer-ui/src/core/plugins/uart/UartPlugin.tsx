@@ -13,6 +13,7 @@ import { useRowSelection } from "../../components/scrollTable/useRowSelection";
 import { ColumnInfo } from "../../components/scrollTable/types";
 import { FilterBar } from "../../components/FilterBar";
 import {
+  ASTFilterModel,
   FilterEngine,
   FilterModel,
   MatchingFilterModel,
@@ -23,33 +24,15 @@ import { timeColumn } from "../timeColumn";
 import { UartTermFactory } from "./UartTermFactory";
 import { TriggerConfigurable, TriggerEngine } from "../../system";
 
-class UartFilterModel implements MatchingFilterModel<UartLinePacket> {
-  private ast: FilterEngine<UartLinePacket>;
+class UartFilterModel extends ASTFilterModel<UartLinePacket> {
   filterTerms: { readonly name: string; readonly kind: string }[] = [
     { name: "time", kind: "column" },
     { name: "direction", kind: "column" },
     { name: "text", kind: "column" },
   ];
-  setFilter(filterExpression: string): ParseError | null {
-    let s = this.ast.parse(filterExpression);
-    this.filterChangedSource.trigger();
-    if (s.ok === true) {
-      return null;
-    } else {
-      return s.error;
-    }
-  }
-  isMatching(value: UartLinePacket): boolean {
-    return this.ast.isMatching(value);
-  }
-  private readonly filterChangedSource = Signal.create<void>();
-
-  public get onFilterChanged(): Signal<void> {
-    return this.filterChangedSource.signal;
-  }
 
   constructor() {
-    this.ast = new FilterEngine<UartLinePacket>(UartTermFactory);
+    super(UartTermFactory);
   }
 }
 

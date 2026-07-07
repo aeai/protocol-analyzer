@@ -15,6 +15,7 @@ function charPacket(ch: string, time: bigint): AnalyzerPacket {
 function acceptAll<T>(): MatchingFilterModel<T> {
   return {
     filterTerms: [],
+    currentFilter: "",
     setFilter: () => null,
     isMatching: () => true,
     onFilterChanged: Signal.create<void>().signal,

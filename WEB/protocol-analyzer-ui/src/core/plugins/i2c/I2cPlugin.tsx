@@ -8,6 +8,7 @@ import {
   ProtocolType,
 } from "../../../sdk";
 import {
+  ASTFilterModel,
   FilterEngine,
   FilterModel,
   MatchingFilterModel,
@@ -24,36 +25,15 @@ import { timeColumn } from "../timeColumn";
 import { I2cTermFactory } from "./I2cTermFactory";
 import { TriggerConfigurable } from "../../system";
 
-class I2cFilterModel implements MatchingFilterModel<I2cMessagePacket> {
-  private ast: FilterEngine<I2cMessagePacket>;
+class I2cFilterModel extends ASTFilterModel<I2cMessagePacket> {
   filterTerms: { readonly name: string; readonly kind: string }[] = [
     { name: "idx", kind: "column" },
     { name: "time", kind: "column" },
     { name: "status", kind: "column" },
     { name: "payload", kind: "column" },
   ];
-  setFilter(filterExpression: string): ParseError | null {
-    console.log("Set Filter", filterExpression);
-    let s = this.ast.parse(filterExpression);
-    this.filterChangedSource.trigger();
-
-    if (s.ok === true) {
-      return null;
-    } else {
-      return s.error;
-    }
-  }
-  isMatching(value: I2cMessagePacket): boolean {
-    return this.ast.isMatching(value);
-  }
-  private readonly filterChangedSource = Signal.create<void>();
-
-  public get onFilterChanged(): Signal<void> {
-    return this.filterChangedSource.signal;
-  }
-
   constructor() {
-    this.ast = new FilterEngine<I2cMessagePacket>(I2cTermFactory);
+    super(I2cTermFactory);
   }
 }
 

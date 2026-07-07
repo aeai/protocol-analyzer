@@ -16,6 +16,7 @@ import { ScrollTable } from "../components/ScrollTable";
 import { ColumnInfo } from "../components/scrollTable/types";
 import { FilterBar } from "../components/FilterBar";
 import {
+  ASTFilterModel,
   FilterEngine,
   FilterModel,
   MatchingFilterModel,
@@ -27,8 +28,7 @@ import { timeColumn } from "./timeColumn";
 import { Signal } from "../../sdk/Signal";
 import { TriggerConfigurable, TriggerEngine } from "../system";
 
-class RawFilterModel implements MatchingFilterModel<AnalyzerPacket> {
-  private ast: FilterEngine<AnalyzerPacket>;
+class RawFilterModel extends ASTFilterModel<AnalyzerPacket> {
   filterTerms: { readonly name: string; readonly kind: string }[] = [
     { name: "idx", kind: "column" },
     { name: "time", kind: "column" },
@@ -36,30 +36,12 @@ class RawFilterModel implements MatchingFilterModel<AnalyzerPacket> {
     { name: "protocol", kind: "column" },
     { name: "payload", kind: "column" },
   ];
-  setFilter(filterExpression: string): ParseError | null {
-    console.log("Set Filter", filterExpression);
-    let s = this.ast.parse(filterExpression);
-    this.filterChangedSource.trigger();
-
-    if (s.ok === true) {
-      return null;
-    } else {
-      return s.error;
-    }
-  }
-  isMatching(value: AnalyzerPacket): boolean {
-    return this.ast.isMatching(value);
-  }
-  private readonly filterChangedSource = Signal.create<void>();
-
-  public get onFilterChanged(): Signal<void> {
-    return this.filterChangedSource.signal;
-  }
 
   constructor() {
-    this.ast = new FilterEngine<AnalyzerPacket>(RawTermFactory);
+    super(RawTermFactory);
   }
 }
+
 export class RawPlugin implements AnalyzerPlugin {
   private readonly allColumns: ColumnInfo<AnalyzerPacket>[] = [
     {

@@ -14,7 +14,16 @@ function stubPlugin(id: string): AnalyzerPlugin {
     onClearData: vi.fn(),
     onPacket: vi.fn(),
     onDroppedPackets: vi.fn(),
-    trigger: {} as AnalyzerPlugin["trigger"],
+    trigger: {
+      bufferState: {
+        state: "disabled",
+        isMaster: false,
+        preCount: 0,
+        preCapacity: 0,
+        postCount: 0,
+        postCapacity: 0,
+      },
+    } as AnalyzerPlugin["trigger"],
     View: (() => null) as unknown as AnalyzerPlugin["View"],
   };
 }

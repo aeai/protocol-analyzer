@@ -7,7 +7,7 @@ type FilterBarProps = {
 };
 
 export function FilterBar({ model }: FilterBarProps) {
-  const [filterText, setFilterText] = useState("");
+  const [filterText, setFilterText] = useState(() => model.currentFilter);
   const [filterError, setFilterError] = useState<ParseError | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   function getCurrentToken(text: string, cursor: number): string {

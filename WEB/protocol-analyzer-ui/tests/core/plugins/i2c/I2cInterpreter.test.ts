@@ -22,6 +22,7 @@ const FLAG = {
 // Pass-through filter so finished messages always land in the filtered buffer.
 class MatchAllFilter implements MatchingFilterModel<I2cMessagePacket> {
   filterTerms = [];
+  currentFilter = "";
   private readonly source = Signal.create<void>();
   get onFilterChanged() {
     return this.source.signal;

@@ -9,6 +9,7 @@ import { MatchingFilterModel } from "../../src/sdk/filter";
 
 class RejectAllFilter implements MatchingFilterModel<TimeSeries> {
   filterTerms = [];
+  currentFilter = "";
   private readonly source = Signal.create<void>();
   public get onFilterChanged(): Signal<void> {
     return this.source.signal;
