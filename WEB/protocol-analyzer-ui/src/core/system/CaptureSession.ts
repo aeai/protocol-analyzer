@@ -40,8 +40,25 @@ export class CaptureSession {
   }
 
   public addTab(plugin: AnalyzerPlugin) {
+    this.attachToActiveTrigger(plugin);
     this.pluginMap.set(plugin.id, plugin);
     this.pluginArray = Array.from(this.pluginMap.values());
+  }
+
+  private attachToActiveTrigger(plugin: AnalyzerPlugin) {
+    if (plugin.trigger == null) {
+      return;
+    }
+    const master = this.pluginArray.find(
+      (p) => p !== plugin && p.trigger?.bufferState.isMaster,
+    );
+    if (master == null) {
+      return;
+    }
+    const window = master.trigger.bufferState;
+    plugin.trigger.Resize(window.preCapacity, window.postCapacity);
+    plugin.trigger.AttachExternalTrigger(master.trigger.onTrigger);
+    plugin.trigger.setEnabled(true);
   }
 
   public removeTab(id: string) {
