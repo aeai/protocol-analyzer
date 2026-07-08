@@ -10,6 +10,7 @@
 
 #define TASK_STACK_SIZE (4096 * 4)
 #define EVENT_BOUNDLE_MARKER 0xAB
+#define PACKETIZER_DEBUG_CORRUPTION 0
 static const char *TAG = "PCKT";
 TaskHandle_t packetizerTask;
 
@@ -89,6 +90,7 @@ static size_t process_analyzer_event(const uint8_t *buf, size_t startIdx, analyz
                 }
                 else
                 {
+#if PACKETIZER_DEBUG_CORRUPTION
                     printf("WrongEnd %02X \n", c);
                     size_t dumpStart = currentIdx >= 16 ? currentIdx - 16 : 0;
                     size_t dumpLen = DVP_FRAME_SIZE - dumpStart;
@@ -97,6 +99,7 @@ static size_t process_analyzer_event(const uint8_t *buf, size_t startIdx, analyz
                         dumpLen = 32;
                     }
                     hexdump_head(buf, dumpStart, dumpLen);
+#endif
                     evt->status = AEPS_ERROR;
                     return currentIdx + 1;
                 }
@@ -142,15 +145,14 @@ static void packetizer_task(void *pvParameters)
             }
             else if (current_event.status == AEPS_ERROR)
             {
+#if PACKETIZER_DEBUG_CORRUPTION
                 printf("ERROR: ");
                 for (int i = 0; i < AE_SIZE; i++)
                 {
                     printf("%02X ", current_event.data[i]);
                 }
                 printf("\n");
-
-                memcpy(&boundle[boundle_idx], current_event.data, AE_SIZE);
-                boundle_idx += AE_SIZE;
+#endif
                 memset(&current_event, 0, sizeof(current_event));
                 current_event.status = AEPS_NA;
             }

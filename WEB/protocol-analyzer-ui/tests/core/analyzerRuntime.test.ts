@@ -111,14 +111,17 @@ describe("CaptureSession", () => {
     expect(() => session.onPacketsArrived([samplePacket()])).not.toThrow();
   });
 
-  it("notifies plugins of a gap with the number of missing packets", () => {
+  it("notifies plugins of a gap once the next packet confirms it", () => {
     const session = newSession();
     const a = stubPlugin("a");
     session.addTab(a);
 
+    // One-packet lookahead: the gap at idx 3 is held until a following packet
+    // confirms the sequence really jumped forward (vs. a corrupt outlier index).
     const first = { ...samplePacket(), idx: 0 };
     const afterGap = { ...samplePacket(), idx: 3, time: 99n };
-    session.onPacketsArrived([first, afterGap]);
+    const confirm = { ...samplePacket(), idx: 4 };
+    session.onPacketsArrived([first, afterGap, confirm]);
 
     expect(a.onDroppedPackets).toHaveBeenCalledTimes(1);
     expect(a.onDroppedPackets).toHaveBeenCalledWith(2, 99n);

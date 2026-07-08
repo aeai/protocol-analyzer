@@ -13,6 +13,7 @@ export class CaptureSession {
   private nextPluginIdx: number = 0;
   public packageCount: number = 0;
   private eventIndexTracker: number = 0;
+  private pending: AnalyzerPacket | null = null;
   public droppedPackages: number = 0;
   public triggerSource: AnalyzerPlugin;
   public startTimestamp: bigint = 0n;
@@ -97,6 +98,7 @@ export class CaptureSession {
     this.packageCount = 0;
     this.droppedPackages = 0;
     this.eventIndexTracker = 0;
+    this.pending = null;
     this.startTimestamp = 0n;
     this.selection.clear();
     this.pluginArray.forEach((plugin) => {
@@ -105,6 +107,10 @@ export class CaptureSession {
     });
   }
   public onSessionEnd() {
+    if (this.pending != null) {
+      this.commitPacket(this.pending);
+      this.pending = null;
+    }
     this.pluginArray.forEach((plugin) => {
       plugin.trigger?.Reset();
       plugin.onSessionEnd();
@@ -113,23 +119,47 @@ export class CaptureSession {
   public onPacketsArrived(packets: AnalyzerPacket[]) {
     this.packageCount += packets.length;
     for (const packet of packets) {
-      if (this.eventIndexTracker != packet.idx) {
-        const gap = packet.idx - this.eventIndexTracker;
-        this.droppedPackages += gap;
-        this.eventIndexTracker = packet.idx + 1;
-        this.pluginArray.forEach((plugin) => {
-          plugin.onDroppedPackets?.(gap, packet.time);
-        });
-      } else {
-        this.eventIndexTracker++;
+      this.ingestPacket(packet);
+    }
+  }
+
+  private ingestPacket(packet: AnalyzerPacket) {
+    if (this.pending != null) {
+      const pending = this.pending;
+      this.pending = null;
+      if (packet.idx > pending.idx) {
+        this.commitPacket(pending);
       }
-      this.triggerSource?.onPacket(packet);
+    }
+
+    if (packet.idx === this.eventIndexTracker) {
+      this.forwardPacket(packet);
+      this.eventIndexTracker = packet.idx + 1;
+    } else if (packet.idx > this.eventIndexTracker) {
+      // possible drop
+      this.pending = packet;
+    }
+  }
+
+  private commitPacket(packet: AnalyzerPacket) {
+    const gap = packet.idx - this.eventIndexTracker;
+    if (gap > 0) {
+      this.droppedPackages += gap;
       this.pluginArray.forEach((plugin) => {
-        if (plugin != this.triggerSource) {
-          plugin.onPacket(packet);
-        }
+        plugin.onDroppedPackets?.(gap, packet.time);
       });
     }
+    this.forwardPacket(packet);
+    this.eventIndexTracker = packet.idx + 1;
+  }
+
+  private forwardPacket(packet: AnalyzerPacket) {
+    this.triggerSource?.onPacket(packet);
+    this.pluginArray.forEach((plugin) => {
+      if (plugin != this.triggerSource) {
+        plugin.onPacket(packet);
+      }
+    });
   }
 
   public ClearData() {
