@@ -4,3 +4,5 @@ FPGA/*.jou
 FPGA/*.log
 
 FPGA/dfx_runtime.txt
+/HW/DefaultProbe/DefaultProbe/DefaultProbe-backups
+/HW/Tests/Esp32DevBoard/Esp32DevBoard-backups
