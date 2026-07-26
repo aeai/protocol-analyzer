@@ -35,7 +35,7 @@ set_property -dict [list \
   CONFIG.C_PROBE2_WIDTH {1} \
   CONFIG.C_PROBE3_WIDTH {8} \
   CONFIG.C_PROBE4_WIDTH {8} \
-  CONFIG.C_PROBE5_WIDTH {8} \
+  CONFIG.C_PROBE5_WIDTH {32} \
   CONFIG.C_DATA_DEPTH {8192} \
   CONFIG.C_EN_STRG_QUAL {1} \
 ] [get_ips ila_0]

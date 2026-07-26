@@ -62,6 +62,7 @@ static void send_control_register(void)
 
     server_send_packet(reg, 6);
 }
+
 static void user_cmd_task(void *arg)
 {
     analyzer_command_t cmd;
@@ -73,6 +74,10 @@ static void user_cmd_task(void *arg)
             {
             case UCMD_CAPTURE_SET:
                 packetizer_set_capture_active(cmd.capture_set.enabled);
+                control_set_uart_config(0, 8, false, false, true);
+                control_set_uart_baud(0, 115200);
+                control_enable_channel(0, cmd.capture_set.enabled);
+                control_enable_channel(2, cmd.capture_set.enabled);
                 control_enable_capture(cmd.capture_set.enabled);
                 send_control_register();
                 ESP_LOGI(TAG, "Set capture to %d", cmd.capture_set.enabled ? 1 : 0);

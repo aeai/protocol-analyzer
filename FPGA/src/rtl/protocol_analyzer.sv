@@ -17,6 +17,7 @@ module protocol_analyzer(
   output logic vSync,
   output logic[3:0] led
    );
+localparam int unsigned NUM_OF_ANALYZERS = 4; //must be power of 2
 
 ///System clock
 logic clk_200Mhz;
@@ -77,13 +78,14 @@ logic [DATA_WIDTH-1:0] din_a;// din_b;
 logic [DATA_WIDTH-1:0] dout_a;// dout_b;
 
 //sync_dual_port_ram registers(.clk(clk_100Mhz),.we_a(we_a),.we_b(we_b), .addr_a(addr_a), .addr_b(addr_b), .din_a(din_a), .din_b(din_b), .dout_a(dout_a), .dout_b(dout_b));
-register_if register_banks [1] ();
+register_if register_banks [2] ();
 
-control_register_bus #(.NUM_OF_SLAVES(1))register_bus(.bus(register_banks), .write_en(we_a),.addr(addr_a),.din(din_a), .dout(dout_a));
+control_register_bus #(.NUM_OF_SLAVES(2))register_bus(.bus(register_banks), .write_en(we_a),.addr(addr_a),.din(din_a), .dout(dout_a));
 control_pane control_core( .clk(clk_100Mhz), .rst_n(rst_100_n), .cs(ctrl_cs), .sclk(ctrl_sclk), .mosi(ctrl_mosi), .miso(ctrl_miso), .memory_din(dout_a), .memory_write_en(we_a), .memory_addr(addr_a), .memory_dout(din_a));
 logic[3:0] led_out; 
 logic capture_enable;
-global_register global_reg( .clk(clk_100Mhz), .rst_n(rst_100_n), .bus(register_banks[0]), .leds_out(led_out),.capture_enable_out(capture_enable));
+logic[31:0] active_channels_1;
+global_register global_reg( .clk(clk_100Mhz), .rst_n(rst_100_n), .bus(register_banks[0]), .leds_out(led_out),.capture_enable_out(capture_enable) , .active_channel_1_out(active_channels_1));
 assign led = led_out;
 
 logic dvp_locked;
@@ -118,31 +120,42 @@ logic vsync_debug;
     .data_out   (dvp_out)
   );
 
-analyzer_if analyzers [2] ();
+analyzer_if analyzers [NUM_OF_ANALYZERS] ();
 analyzer_event_t orc_out_event;
 logic orc_valid;
 logic[ANALYZER_EVENT_SIZE-1:0] orc_out_bits;
 assign orc_out_bits = orc_out_event;
-analyzer_orchestrator orchestrator(.clk(clk_100Mhz), .rst_n(rst_100_n), .capture_enable(capture_enable), .analyzers(analyzers), .out_event(orc_out_event), .valid(orc_valid));
+analyzer_orchestrator #(.NUM_ANALYZERS(NUM_OF_ANALYZERS)) orchestrator(.clk(clk_100Mhz), .rst_n(rst_100_n), .capture_enable(capture_enable), .analyzers(analyzers), .out_event(orc_out_event), .valid(orc_valid));
 
 assign analyzers[0].clk   = clk_100Mhz;
 assign analyzers[0].rst_n = rst_100_n;
 assign analyzers[0].timestamp = timestamp_100;
+assign analyzers[0].enabled = active_channels_1[0];
 
-assign analyzers[1].clk   = clk_200Mhz;
-assign analyzers[1].rst_n = rst_200_n;
-assign analyzers[1].timestamp = timestamp_200_10ns;
+assign analyzers[1].clk   = clk_100Mhz;
+assign analyzers[1].rst_n = rst_100_n;
+assign analyzers[1].timestamp = timestamp_100;
+assign analyzers[1].enabled = active_channels_1[1];
+
+assign analyzers[2].clk   = clk_200Mhz;
+assign analyzers[2].rst_n = rst_200_n;
+assign analyzers[2].timestamp = timestamp_200_10ns;
+assign analyzers[2].enabled = active_channels_1[2];
+
+assign analyzers[3].clk   = clk_200Mhz;
+assign analyzers[3].rst_n = rst_200_n;
+assign analyzers[3].timestamp = timestamp_200_10ns;
+assign analyzers[3].enabled = 1'b0;
 
 localparam int unsigned BAUD_RATE = 600;
-(* mark_debug = "true" *) logic[7:0] uart_out;
-(* mark_debug = "true" *) logic uart_valid;
-(* mark_debug = "true" *) logic sample_enable;
-(* mark_debug = "true" *) logic[1:0] uart_state;
-(* mark_debug = "true" *) logic[2:0] uart_counter;
-uart_analyzer  #(.BAUD_RATE(BAUD_RATE)) uart (.rx(rx), .orc_bus(analyzers[0]), .sample_enable(sample_enable), .stateOut(uart_state), .data_counter_out(uart_counter));
-
+//uart_analyzer  #(.BAUD_RATE(BAUD_RATE)) uart (.rx(rx), .orc_bus(analyzers[0]));
+logic tx;
+logic[31:0] debug_br;
+logic[4:0] debug_state2;
+logic debug_baud_change;
+complex_uart_analyzer uart (.rx(rx), .tx(tx), .rx_bus(analyzers[0]),.tx_bus(analyzers[1]), .registers(register_banks[1]));
 logic[1:0] debug_state;
-i2c_analyzer i2c(.sda(sda), .scl(scl), .debug_state(debug_state), .orc_bus(analyzers[1]));
+i2c_analyzer i2c(.sda(sda), .scl(scl), .debug_state(debug_state), .orc_bus(analyzers[2]));
 
 
 
@@ -177,10 +190,10 @@ ila_0 u_ila (
     .clk   (clk_100Mhz),       
     .probe0(we_a),   //1
     .probe1(register_banks[0].write_en),   //1
-    .probe2(orc_valid), //1
-    .probe3(register_banks[0].addr), //8
-    .probe4(addr_a[7:0]),  //8
-    .probe5(addr_a[15:8]) //8
+    .probe2(debug_baud_change), //1
+    .probe3(debug_br[7:0]), //8
+    .probe4(debug_state2),  //8
+    .probe5(active_channels_1) //32
 );
 
 endmodule

@@ -55,6 +55,8 @@ wire sda_sample =
     (sda_sync[2] & sda_sync[3]);
 logic possible_next_bit, possible_next_bit_nxt;
 logic possible_next_bit_valid, possible_next_bit_valid_nxt;
+logic enabled;
+assign enabled = orc_bus.enabled && orc_bus.capture_enabled;
 always_ff @(posedge orc_bus.clk or negedge orc_bus.rst_n) begin
      if (!orc_bus.rst_n) begin
         sample_counter <= I2C_SAMPLE_DELAY_CYCLES;
@@ -129,7 +131,7 @@ always_ff @(posedge orc_bus.clk or negedge orc_bus.rst_n) begin
         field_start_timestamp <= '0;
         possible_next_bit <= 1'b1;
         possible_next_bit_valid <= 1'b0;
-    end else if(!orc_bus.enabled) begin
+    end else if(!enabled) begin
         state <= IDLE;
         data <= '0;
         meta <= '0;

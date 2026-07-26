@@ -5,7 +5,7 @@
 #include "esp_heap_caps.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
-#include "freertos/queue.h"
+// #include "freertos/queue.h"
 #include "freertos/message_buffer.h"
 #include "driver/spi_master.h"
 #include "server.h"
@@ -16,6 +16,8 @@
 #define PIN_SCLK 12
 #define CLK_FREQ (1 * 1000 * 1000) // 1Mhz
 #define TRANSACTION_QUEUE_LEN 8
+#define CHANNEL_ADDRESS_OFFSET 1
+#define FPGA_FREQ 100000000
 typedef enum
 {
     CC_NONE = 0,
@@ -138,20 +140,6 @@ static void blinky(void *pvParameters)
         vTaskDelay(300 / portTICK_PERIOD_MS);
         uint8_t out = led & 0x0F;
 
-        // spi_transaction_t trans3 = {
-        //     .flags = SPI_TRANS_USE_TXDATA,
-        //     .cmd = 0x82,
-        //     .addr = 0x0005,
-        //     .length = 32,
-        //     .rxlength = 0,
-        //     .tx_buffer = NULL,
-        //     .rx_buffer = NULL,
-        //     .tx_data[0] = 0,
-        //     .tx_data[1] = 0,
-        //     .tx_data[2] = 0,
-        //     .tx_data[3] = out,
-        // };
-
         if (dir_right)
         {
             if (led == 0x08)
@@ -177,7 +165,6 @@ static void blinky(void *pvParameters)
             }
         }
         SendCommandInt(0x0005, out);
-        // ESP_ERROR_CHECK(spi_device_transmit(handle, &trans3));
     }
 }
 
@@ -213,6 +200,57 @@ void control_enable_capture(bool enabled)
         SendCommandInt(0x0003, 0x00000001);
     }
 }
+void control_enable_channel(uint16_t channel, bool enabled)
+{
+    if (channel >= 32)
+    {
+        ESP_LOGE(TAG, "Active channel register overflow! Channel: ", channel);
+        abort();
+    }
+    uint32_t flag = 1U << channel;
+    if (enabled)
+    {
+        SendCommandInt(0x0007, flag);
+    }
+    else
+    {
+        SendCommandInt(0x0008, flag);
+    }
+}
+void control_set_uart_baud(uint8_t channel, uint32_t baud)
+{
+    uint16_t addr = (CHANNEL_ADDRESS_OFFSET + channel) << 8;
+
+    SendCommandInt(addr + 0x05, (FPGA_FREQ / baud));
+}
+void control_get_uart_baud(uint8_t channel, QueueHandle_t recieveQueue, uint32_t *baud)
+{
+    uint16_t addr = (CHANNEL_ADDRESS_OFFSET + channel) << 8;
+
+    ReadDataInt(addr + 0x05, recieveQueue, baud);
+}
+void control_get_uart_auto_baud(uint8_t channel, QueueHandle_t recieveQueue, uint32_t *baud)
+{
+    uint16_t addr = (CHANNEL_ADDRESS_OFFSET + channel) << 8;
+
+    ReadDataInt(addr + 0x04, recieveQueue, baud);
+}
+
+void control_set_uart_config(uint8_t channel,
+                             uint8_t data_bits,
+                             bool parity_enabled,
+                             bool two_stop_bits,
+                             bool manual_baud_control)
+{
+    uint16_t addr = (CHANNEL_ADDRESS_OFFSET + channel) << 8;
+    uint32_t settings = 0;
+    settings |= ((uint32_t)two_stop_bits & 0x01u) << 0;
+    settings |= ((uint32_t)parity_enabled & 0x01u) << 1;
+    settings |= ((uint32_t)(data_bits - 1) & 0x0Fu) << 2; // FPGA quirk it cheaper to do do the -1 here
+    settings |= ((uint32_t)manual_baud_control & 0x01u) << 6;
+    SendCommandInt(addr + 0x01, settings);
+}
+
 void control_get_control_register(QueueHandle_t recieveQueue, uint8_t reg[4])
 {
     // reg[0] = 0xCF;
@@ -242,34 +280,6 @@ void init_control()
         .input_delay_ns = 0};
 
     ESP_ERROR_CHECK(spi_bus_add_device(SPI2_HOST, &devcfg, &handle));
-    // uint32_t val = 123;
-    // spi_transaction_t trans = {
-    //     .flags = SPI_TRANS_USE_TXDATA,
-    //     .cmd = 0x82,
-    //     .addr = 0x000C,
-    //     .length = 32,
-    //     .rxlength = 0,
-    //     .tx_buffer = NULL,
-    //     .rx_buffer = NULL,
-    //     .tx_data[0] = 0x01,
-    //     .tx_data[1] = 0x23,
-    //     .tx_data[2] = 0x45,
-    //     .tx_data[3] = 0x67,
-    // };
-    // ESP_ERROR_CHECK(spi_device_transmit(handle, &trans));
-
-    // spi_transaction_t trans2 = {
-    //     .flags = SPI_TRANS_USE_RXDATA,
-    //     .cmd = 0x41,
-    //     .addr = 0x000C,
-    //     .length = 0,
-    //     .rxlength = 32,
-    //     .tx_buffer = NULL,
-    //     .rx_buffer = NULL};
-    // ESP_ERROR_CHECK(spi_device_transmit(handle, &trans2));
-
-    // // printf("%02X ", dataBuffer[i]);
-    // ESP_LOGI(TAG, "Received: %c %02X %02X %02X %02X", trans2.rx_data, trans2.rx_data[0], trans2.rx_data[1], trans2.rx_data[2], trans2.rx_data[3]);
     transmit_queue = xQueueCreate(TRANSACTION_QUEUE_LEN, sizeof(transit_message_t));
     if (xTaskCreate(transmit_task, "transmit_task", 4096, NULL, 10, NULL) != pdPASS)
     {

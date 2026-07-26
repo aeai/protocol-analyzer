@@ -23,7 +23,7 @@ for (genvar i = 0; i < NUM_ANALYZERS; i++) begin : g_analyzer_sync
     logic[ANALYZER_EVENT_SIZE-1:0] in_fifo_dout;
     logic rst_combined_n;
     assign in_fifo_din = analyzers[i].data;
-    assign analyzers[i].enabled = capture_enable;
+    assign analyzers[i].capture_enabled = capture_enable;
     assign analyzer_event[i] = analyzer_event_t'(in_fifo_dout);
     assign rst_combined_n = analyzers[i].rst_n && rst_n;
     xpm_fifo_async #(
