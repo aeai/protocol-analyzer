@@ -16,6 +16,10 @@
 #define RECEIVE_QUEUE_LEN 4
 #define COMMAND_RESPONSE_MARKER 0xCF
 
+#define FPGA_FREQ 100000000
+#define BAUD_POLL_PERIOD_MS 5000
+#define COMMAND_WAIT_MS 1000
+
 #define CHANNEL_MAX 32
 #define STANDARD_PROBE_UART_PAIRS 2
 #define STANDARD_PROBE_I2C_CHANNELS 2
@@ -46,8 +50,16 @@ typedef enum
 {
     UCMDR_CONTROL_REGISTER = 1,
     UCMDR_PROBE_ATTACHED = 2,
+    UCMDR_UART_STATUS = 3,
     UCMDR_NUM,
 } command_response_t;
+typedef struct
+{
+    bool active;
+    bool auto_baud;
+    uint8_t rx_channel;
+    uint32_t last_baud;
+} uart_bank_status_t;
 typedef struct
 {
     uint8_t rx_channel;
@@ -91,6 +103,7 @@ typedef struct
 
 static QueueHandle_t command_queue;
 static QueueHandle_t receive_queue;
+static uart_bank_status_t uart_banks[STANDARD_PROBE_UART_PAIRS];
 static const char *TAG = "USER";
 
 static void send_control_register(void)
@@ -98,9 +111,69 @@ static void send_control_register(void)
     uint8_t reg[6];
     reg[0] = COMMAND_RESPONSE_MARKER;
     reg[1] = UCMDR_CONTROL_REGISTER;
-    control_get_control_register(receive_queue, &reg[2]);
+    if (!control_get_control_register(receive_queue, &reg[2]))
+    {
+        return;
+    }
 
     server_send_packet(reg, 6);
+}
+
+static void send_uart_status(uint8_t channel, uint32_t baud)
+{
+    uint8_t reg[7];
+    reg[0] = COMMAND_RESPONSE_MARKER;
+    reg[1] = UCMDR_UART_STATUS;
+    reg[2] = channel;
+    reg[3] = (uint8_t)(baud >> 24);
+    reg[4] = (uint8_t)(baud >> 16);
+    reg[5] = (uint8_t)(baud >> 8);
+    reg[6] = (uint8_t)(baud >> 0);
+
+    server_send_packet(reg, 7);
+}
+
+static void reset_uart_baud_estimates(void)
+{
+    for (int i = 0; i < STANDARD_PROBE_UART_PAIRS; i++)
+    {
+        uart_bank_status_t *bank = &uart_banks[i];
+        if (!bank->active)
+        {
+            continue;
+        }
+
+        control_reset_uart_auto_baud((uint8_t)i);
+        bank->last_baud = 0;
+        send_uart_status(bank->rx_channel, 0);
+    }
+}
+
+static void poll_uart_baud(void)
+{
+    for (int i = 0; i < STANDARD_PROBE_UART_PAIRS; i++)
+    {
+        uart_bank_status_t *bank = &uart_banks[i];
+        if (!bank->active || !bank->auto_baud)
+        {
+            continue;
+        }
+
+        uint32_t ticks = 0;
+        if (!control_get_uart_auto_baud((uint8_t)i, receive_queue, &ticks))
+        {
+            continue;
+        }
+
+        uint32_t baud = ticks != 0 ? FPGA_FREQ / ticks : 0;
+        if (baud == bank->last_baud)
+        {
+            continue;
+        }
+
+        bank->last_baud = baud;
+        send_uart_status(bank->rx_channel, baud);
+    }
 }
 
 static void send_probe_privisional(void)
@@ -148,6 +221,8 @@ static void set_channel_state(uint8_t channel, bool enabled)
 static void apply_uart_pair(uint8_t bank, const uart_pair_config_t *cfg)
 {
     bool manual_baud = (cfg->flags & UART_FLAG_MANUAL_BAUD) != 0;
+    bool rx_enabled = (cfg->flags & UART_FLAG_RX_ENABLED) != 0;
+    bool tx_enabled = (cfg->flags & UART_FLAG_TX_ENABLED) != 0;
 
     control_set_uart_config(bank,
                             cfg->data_bits,
@@ -160,8 +235,20 @@ static void apply_uart_pair(uint8_t bank, const uart_pair_config_t *cfg)
         control_set_uart_baud(bank, cfg->baud);
     }
 
-    set_channel_state(cfg->rx_channel, (cfg->flags & UART_FLAG_RX_ENABLED) != 0);
-    set_channel_state(cfg->tx_channel, (cfg->flags & UART_FLAG_TX_ENABLED) != 0);
+    set_channel_state(cfg->rx_channel, rx_enabled);
+    set_channel_state(cfg->tx_channel, tx_enabled);
+
+    control_reset_uart_auto_baud(bank);
+
+    uart_banks[bank].active = (rx_enabled || tx_enabled) && cfg->rx_channel < CHANNEL_MAX;
+    uart_banks[bank].auto_baud = !manual_baud;
+    uart_banks[bank].rx_channel = cfg->rx_channel;
+    uart_banks[bank].last_baud = 0;
+
+    if (cfg->rx_channel < CHANNEL_MAX)
+    {
+        send_uart_status(cfg->rx_channel, 0);
+    }
 }
 
 static void apply_standard_probe(const analyzer_command_t *cmd)
@@ -180,9 +267,10 @@ static void apply_standard_probe(const analyzer_command_t *cmd)
 static void user_cmd_task(void *arg)
 {
     analyzer_command_t cmd;
+    TickType_t next_poll = xTaskGetTickCount() + pdMS_TO_TICKS(BAUD_POLL_PERIOD_MS);
     while (true)
     {
-        if (xQueueReceive(command_queue, &cmd, portMAX_DELAY) == pdTRUE)
+        if (xQueueReceive(command_queue, &cmd, pdMS_TO_TICKS(COMMAND_WAIT_MS)) == pdTRUE)
         {
             switch (cmd.type)
             {
@@ -193,6 +281,11 @@ static void user_cmd_task(void *arg)
                 // control_enable_channel(0, cmd.capture_set.enabled);
                 // control_enable_channel(2, cmd.capture_set.enabled);
                 control_enable_capture(cmd.capture_set.enabled);
+                if (cmd.capture_set.enabled)
+                {
+                    reset_uart_baud_estimates();
+                    next_poll = xTaskGetTickCount() + pdMS_TO_TICKS(BAUD_POLL_PERIOD_MS);
+                }
                 send_control_register();
                 ESP_LOGI(TAG, "Set capture to %d", cmd.capture_set.enabled ? 1 : 0);
                 break;
@@ -211,6 +304,12 @@ static void user_cmd_task(void *arg)
             default:
                 break;
             }
+        }
+
+        if ((int32_t)(xTaskGetTickCount() - next_poll) >= 0)
+        {
+            next_poll = xTaskGetTickCount() + pdMS_TO_TICKS(BAUD_POLL_PERIOD_MS);
+            poll_uart_baud();
         }
     }
 }

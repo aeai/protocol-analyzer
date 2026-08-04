@@ -1,9 +1,11 @@
 import { AnalyzerHost } from "../../sdk/AnalyzerHost";
 import { AnalyzerPlugin } from "../../sdk/AnalyzerPlugin";
 import { Signal } from "../../sdk/Signal";
+import { bytesToLong } from "../hooks/webSocketParser";
 import { PluginRepository } from "../plugins/PluginRepository";
 import { Probe, ProbeType } from "../probes";
 import { ProbeRepository } from "../probes/ProbeRepository";
+import type { StandardProbe } from "../probes/standardProbe";
 import { CaptureSession, ControlRegister } from "./CaptureSession";
 
 export class AnalyzerRuntime {
@@ -26,7 +28,18 @@ export class AnalyzerRuntime {
       this.pluginRepository.getById("raw").create("raw", "Raw", null),
     );
     this.cmdTranslator.onCommand.subscribe((cr: ComandResponse) => {
-      if (cr === null || cr.type !== CommandType.PROBE_ATTACHED) {
+      if (cr === null) {
+        return false;
+      }
+      if (cr.type === CommandType.UART_STATUS) {
+        for (const probe of this.probes) {
+          if (probe?.type === ProbeType.Standard) {
+            (probe as StandardProbe).setEstimatedBaud(cr.channel, cr.baud);
+          }
+        }
+        return;
+      }
+      if (cr.type !== CommandType.PROBE_ATTACHED) {
         return false;
       }
       if (cr.slot < 0 || cr.slot >= this.probes.length) {
@@ -71,6 +84,7 @@ export enum CommandType {
   UNKNOWN = 0,
   CONTROL_REGISTER = 1,
   PROBE_ATTACHED = 2,
+  UART_STATUS = 3,
 }
 export type ComandResponse =
   | { type: CommandType.CONTROL_REGISTER; register: ControlRegister }
@@ -81,6 +95,7 @@ export type ComandResponse =
       id: string;
       probeData: Uint8Array;
     }
+  | { type: CommandType.UART_STATUS; channel: number; baud: number }
   | { type: CommandType.UNKNOWN };
 
 export function bytesToUuid(data: Uint8Array, offset = 0): string {
@@ -145,6 +160,13 @@ export class CommandTranslator {
           probeType: data[3],
           id: bytesToUuid(data, 4),
           probeData: data.subarray(20),
+        });
+        break;
+      case CommandType.UART_STATUS:
+        this.onCommandSource.trigger({
+          type: CommandType.UART_STATUS,
+          channel: data[2],
+          baud: Number(bytesToLong(data.slice(3, 7))),
         });
         break;
       default:

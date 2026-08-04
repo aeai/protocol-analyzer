@@ -27,6 +27,7 @@ always_ff @(posedge clk or negedge rst_n) begin
         end
         enable <= 0;
     end else if(local_limit == 0) begin
+        local_limit <= counter_limit;
         counter <= 0;
         enable  <= 0;
     end else begin

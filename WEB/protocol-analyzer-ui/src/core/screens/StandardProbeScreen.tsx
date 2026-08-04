@@ -1,11 +1,11 @@
 import type { ComponentChildren } from "preact";
-import { useState } from "preact/hooks";
+import { useEffect, useReducer, useState } from "preact/hooks";
 import { Card } from "../components/Card";
 import { Toggle } from "../components/Toggle";
 import { useDraft } from "../hooks/useDraft";
 import type { ProbeScreenProps } from "../probes/ProbeRepository";
 import type { StandardProbe } from "../probes/standardProbe";
-import type { AnalyzerRuntime } from "../system/analyzerRuntime";
+import { CommandType, type AnalyzerRuntime } from "../system/analyzerRuntime";
 import { I2CChannel, UartChannel, UartParity } from "../probes/channel";
 
 type ProbeTab = "general" | "decoders";
@@ -50,6 +50,16 @@ export function StandardProbeScreen({ probe, runtime }: ProbeScreenProps) {
     standardProbe.setEnabled(value, runtime.cmdTranslator);
     setEnabled(value);
   };
+
+  const [, tick] = useReducer((n: number) => n + 1, 0);
+  useEffect(() => {
+    const unsubscribe = runtime.cmdTranslator.onCommand.subscribe((cr) => {
+      if (cr?.type === CommandType.UART_STATUS) {
+        tick(1);
+      }
+    });
+    return unsubscribe;
+  }, [runtime]);
 
   return (
     <div className="probe-screen">
@@ -168,12 +178,14 @@ function DecodersTab({ probe, runtime, probeEnabled }: DecodersTabProps) {
         rx={uart1rx}
         tx={uart1tx}
         probeEnabled={probeEnabled}
+        estimatedBaud={probe.estimatedBaud.get(probe.Uart1rx.index)}
       />
       <UartDecoderSection
         title="UART 2"
         rx={uart2rx}
         tx={uart2tx}
         probeEnabled={probeEnabled}
+        estimatedBaud={probe.estimatedBaud.get(probe.Uart2rx.index)}
       />
       <I2cDecoderSection
         title="I²C 1"
@@ -254,6 +266,7 @@ type UartDecoderSectionProps = {
   rx: Draft<UartChannel>;
   tx: Draft<UartChannel>;
   probeEnabled: boolean;
+  estimatedBaud?: number;
 };
 
 function UartDecoderSection({
@@ -261,6 +274,7 @@ function UartDecoderSection({
   rx,
   tx,
   probeEnabled,
+  estimatedBaud,
 }: UartDecoderSectionProps) {
   const enabled = rx.value.enabled || tx.value.enabled;
   const fieldsDisabled = !probeEnabled || !enabled;
@@ -350,7 +364,9 @@ function UartDecoderSection({
         <div className="field-label">
           Estimated baud
           <div className="probe-readout">
-            <span className="probe-readout-value">—</span>
+            <span className="probe-readout-value">
+              {estimatedBaud && !fieldsDisabled ? estimatedBaud : "—"}
+            </span>
           </div>
         </div>
 

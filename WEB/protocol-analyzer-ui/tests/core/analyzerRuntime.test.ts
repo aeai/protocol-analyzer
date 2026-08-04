@@ -6,6 +6,7 @@ import {
   CommandType,
 } from "../../src/core/system/analyzerRuntime";
 import { Probe, ProbeType } from "../../src/core/probes/probe";
+import { StandardProbe } from "../../src/core/probes/standardProbe";
 import { CaptureSession } from "../../src/core/system/CaptureSession";
 import { AnalyzerPlugin } from "../../src/sdk/AnalyzerPlugin";
 import { AnalyzerPacket, ProtocolType } from "../../src/sdk/AnalyzerPacket";
@@ -116,6 +117,64 @@ describe("AnalyzerRuntime probe slots", () => {
     expect(runtime.probes).toHaveLength(4);
 
     warn.mockRestore();
+  });
+});
+
+function uartStatusFrame(channel: number, baud: number): Uint8Array {
+  const data = new Uint8Array(7);
+  data[0] = COMMAND_MSG;
+  data[1] = CommandType.UART_STATUS;
+  data[2] = channel;
+  new DataView(data.buffer).setUint32(3, baud);
+  return data;
+}
+
+describe("AnalyzerRuntime uart status", () => {
+  function attachedRuntime(): AnalyzerRuntime {
+    const runtime = new AnalyzerRuntime();
+    runtime.cmdTranslator.parseCommandEvent(
+      probeAttachedFrame(0, ProbeType.Standard, 0xaa),
+    );
+    return runtime;
+  }
+
+  function probeOf(runtime: AnalyzerRuntime): StandardProbe {
+    return runtime.probes[0] as StandardProbe;
+  }
+
+  it("decodes the channel and the big endian baud into the probe", () => {
+    const runtime = attachedRuntime();
+
+    runtime.cmdTranslator.parseCommandEvent(uartStatusFrame(1, 115200));
+
+    expect(probeOf(runtime).estimatedBaud.get(1)).toBe(115200);
+  });
+
+  it("treats a zero baud as no estimate", () => {
+    const runtime = attachedRuntime();
+
+    runtime.cmdTranslator.parseCommandEvent(uartStatusFrame(1, 115200));
+    runtime.cmdTranslator.parseCommandEvent(uartStatusFrame(1, 0));
+
+    expect(probeOf(runtime).estimatedBaud.has(1)).toBe(false);
+  });
+
+  it("keeps estimates for other channels independent", () => {
+    const runtime = attachedRuntime();
+
+    runtime.cmdTranslator.parseCommandEvent(uartStatusFrame(1, 9600));
+    runtime.cmdTranslator.parseCommandEvent(uartStatusFrame(3, 115200));
+
+    expect(probeOf(runtime).estimatedBaud.get(1)).toBe(9600);
+    expect(probeOf(runtime).estimatedBaud.get(3)).toBe(115200);
+  });
+
+  it("does not throw when no probe is attached", () => {
+    const runtime = new AnalyzerRuntime();
+
+    expect(() =>
+      runtime.cmdTranslator.parseCommandEvent(uartStatusFrame(1, 115200)),
+    ).not.toThrow();
   });
 });
 

@@ -166,7 +166,7 @@ always_comb begin
                 data_bits_local_nxt = data_bits;
                 parity_bit_local_nxt = parity_bit;
                 stop_bits_local_nxt = stop_bits;
-                if(rx_fall) begin
+                if(rx_fall && tick_per_bit != 0) begin
                     state_next = START;
                     refresh_tick_per_bit_nxt = 1'b0;
                 end

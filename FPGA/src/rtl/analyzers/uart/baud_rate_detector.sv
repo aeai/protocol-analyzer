@@ -4,6 +4,8 @@ module baud_rate_detector
     (
     input wire logic clk,
     input wire logic rst_n,
+    input wire logic clear,
+    input wire logic enabled,
     input wire logic data,
     input wire analyzer_timestamp_t timestamp,
     output logic[31:0] baud_out
@@ -37,13 +39,24 @@ always_ff @(posedge clk or negedge rst_n) begin
         state                    <= WAIT_FALL;
         baud      <= 'hFF_FF_FF_FF;
         baud_change              <= 1'b0;
+    end else if (clear) begin
+        last_fall                <= 'b0;
+        last_raise               <= 'b0;
+        state                    <= WAIT_FALL;
+        baud                     <= 'hFF_FF_FF_FF;
+        baud_change              <= 1'b0;
+    end else if (!enabled) begin
+        last_fall                <= 'b0;
+        last_raise               <= 'b0;
+        state                    <= WAIT_FALL;
+        baud_change              <= 1'b0;
     end else begin
         last_fall                <= last_fall_nxt;
         last_raise               <= last_raise_nxt;
         state                    <= state_nxt;
         baud                     <= baud_nxt;
         baud_change              <= baud_change_nxt;
-    end  
+    end
 end
 
 always_comb begin

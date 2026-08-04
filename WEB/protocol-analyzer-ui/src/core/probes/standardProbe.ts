@@ -31,6 +31,7 @@ export class StandardProbe implements Probe {
   readonly Uart2tx: UartChannel;
   readonly I2c1: I2CChannel;
   readonly I2c2: I2CChannel;
+  readonly estimatedBaud = new Map<number, number>();
 
   constructor(
     public readonly slot: number,
@@ -85,6 +86,14 @@ export class StandardProbe implements Probe {
       offset + 1,
       this.enabled && channel.enabled ? I2C_FLAG_ENABLED : 0,
     );
+  }
+
+  public setEstimatedBaud(channel: number, baud: number) {
+    if (baud > 0) {
+      this.estimatedBaud.set(channel, baud);
+    } else {
+      this.estimatedBaud.delete(channel);
+    }
   }
 
   public setEnabled(enabled: boolean, translator: CommandTranslator) {

@@ -18,6 +18,7 @@
 #define TRANSACTION_QUEUE_LEN 8
 #define CHANNEL_ADDRESS_OFFSET 1
 #define FPGA_FREQ 100000000
+#define READ_TIMEOUT_MS 100
 typedef enum
 {
     CC_NONE = 0,
@@ -80,7 +81,7 @@ static void SendCommandInt(uint16_t address, uint32_t data)
         ESP_LOGW(TAG, "transmit queue full");
     }
 }
-static void ReadDataArray(uint16_t address, QueueHandle_t responseHandle, uint8_t data[4])
+static bool ReadDataArray(uint16_t address, QueueHandle_t responseHandle, uint8_t data[4])
 {
     transit_message_t trans = {
         .transaction = {
@@ -93,18 +94,21 @@ static void ReadDataArray(uint16_t address, QueueHandle_t responseHandle, uint8_
             .rx_buffer = NULL},
         .responseHandle = responseHandle,
     };
+    xQueueReset(responseHandle);
     if (xQueueSend(transmit_queue, &trans, 0) != pdTRUE)
     {
         ESP_LOGW(TAG, "transmit queue full");
-        return;
+        return false;
     }
-    if (xQueueReceive(responseHandle, data, portMAX_DELAY) != pdTRUE)
+    if (xQueueReceive(responseHandle, data, pdMS_TO_TICKS(READ_TIMEOUT_MS)) != pdTRUE)
     {
         ESP_LOGW(TAG, "Read data failed");
+        return false;
     }
+    return true;
 }
 
-static void ReadDataInt(uint16_t address, QueueHandle_t responseHandle, uint32_t *out)
+static bool ReadDataInt(uint16_t address, QueueHandle_t responseHandle, uint32_t *out)
 {
     transit_message_t trans = {
         .transaction = {
@@ -117,18 +121,24 @@ static void ReadDataInt(uint16_t address, QueueHandle_t responseHandle, uint32_t
             .rx_buffer = NULL},
         .responseHandle = responseHandle,
     };
+    xQueueReset(responseHandle);
     if (xQueueSend(transmit_queue, &trans, 0) != pdTRUE)
     {
         ESP_LOGW(TAG, "transmit queue full");
-        return;
+        return false;
     }
-    uint32_t res = 0;
-    if (xQueueReceive(responseHandle, &res, portMAX_DELAY) != pdTRUE)
+    uint8_t res[4] = {0};
+    if (xQueueReceive(responseHandle, res, pdMS_TO_TICKS(READ_TIMEOUT_MS)) != pdTRUE)
     {
         ESP_LOGW(TAG, "Read data failed");
+        return false;
     }
 
-    *out = res;
+    *out = ((uint32_t)res[0] << 24) |
+           ((uint32_t)res[1] << 16) |
+           ((uint32_t)res[2] << 8) |
+           ((uint32_t)res[3] << 0);
+    return true;
 }
 
 static void blinky(void *pvParameters)
@@ -179,7 +189,7 @@ static void transmit_task(void *pvParameters)
             ESP_ERROR_CHECK(spi_device_transmit(handle, &msg.transaction));
             if (msg.transaction.flags == SPI_TRANS_USE_RXDATA && msg.responseHandle != NULL)
             {
-                ESP_LOGI(TAG, "Received: %c %02X %02X %02X %02X", msg.transaction.rx_data, msg.transaction.rx_data[0], msg.transaction.rx_data[1], msg.transaction.rx_data[2], msg.transaction.rx_data[3]);
+                ESP_LOGD(TAG, "Received: %02X %02X %02X %02X", msg.transaction.rx_data[0], msg.transaction.rx_data[1], msg.transaction.rx_data[2], msg.transaction.rx_data[3]);
                 if (xQueueSend(msg.responseHandle, &msg.transaction.rx_data, 0) != pdTRUE)
                 {
                     ESP_LOGW(TAG, "response queue full");
@@ -223,17 +233,23 @@ void control_set_uart_baud(uint8_t channel, uint32_t baud)
 
     SendCommandInt(addr + 0x05, (FPGA_FREQ / baud));
 }
-void control_get_uart_baud(uint8_t channel, QueueHandle_t recieveQueue, uint32_t *baud)
+bool control_get_uart_baud(uint8_t channel, QueueHandle_t recieveQueue, uint32_t *baud)
 {
     uint16_t addr = (CHANNEL_ADDRESS_OFFSET + channel) << 8;
 
-    ReadDataInt(addr + 0x05, recieveQueue, baud);
+    return ReadDataInt(addr + 0x05, recieveQueue, baud);
 }
-void control_get_uart_auto_baud(uint8_t channel, QueueHandle_t recieveQueue, uint32_t *baud)
+bool control_get_uart_auto_baud(uint8_t channel, QueueHandle_t recieveQueue, uint32_t *baud)
 {
     uint16_t addr = (CHANNEL_ADDRESS_OFFSET + channel) << 8;
 
-    ReadDataInt(addr + 0x04, recieveQueue, baud);
+    return ReadDataInt(addr + 0x04, recieveQueue, baud);
+}
+void control_reset_uart_auto_baud(uint8_t channel)
+{
+    uint16_t addr = (CHANNEL_ADDRESS_OFFSET + channel) << 8;
+
+    SendCommandInt(addr + 0x04, 0);
 }
 
 void control_set_uart_config(uint8_t channel,
@@ -251,10 +267,10 @@ void control_set_uart_config(uint8_t channel,
     SendCommandInt(addr + 0x01, settings);
 }
 
-void control_get_control_register(QueueHandle_t recieveQueue, uint8_t reg[4])
+bool control_get_control_register(QueueHandle_t recieveQueue, uint8_t reg[4])
 {
     // reg[0] = 0xCF;
-    ReadDataArray(0x0001, recieveQueue, reg);
+    return ReadDataArray(0x0001, recieveQueue, reg);
 }
 void init_control()
 {

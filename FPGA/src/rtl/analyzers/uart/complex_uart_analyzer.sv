@@ -26,6 +26,7 @@ localparam logic [LOCAL_ADDR_WIDTH-1:0] REG_ADDR_AUTO_BAUD         = 'h04;
 localparam logic [LOCAL_ADDR_WIDTH-1:0] REG_ADDR_MANUAL_BAUD       = 'h05;
 
 logic [DATA_WIDTH-1:0] manual_baud_rate, automatic_baud_rate, settings_register, baud_rate;
+logic auto_baud_clear;
 logic stop_bits,parity_bit,manual_baud_control;
 logic[3:0] data_bits;
 assign stop_bits          = settings_register[0]; ///0: 1 bit  1: 2 bit
@@ -47,7 +48,9 @@ always_ff @(posedge rx_bus.clk or negedge rx_bus.rst_n) begin
     if (!rx_bus.rst_n) begin
         manual_baud_rate <= 'b0;
         settings_register <= 'b0;
+        auto_baud_clear <= 1'b0;
     end else begin
+        auto_baud_clear <= 1'b0;
         if (registers.write_en) begin
             case(registers.addr)
                 REG_ADDR_MANUAL_BAUD: begin
@@ -62,6 +65,9 @@ always_ff @(posedge rx_bus.clk or negedge rx_bus.rst_n) begin
                 REG_ADDR_SETTINGS_CLEAR: begin
                     settings_register  <= settings_register & ~registers.din;
                 end
+                REG_ADDR_AUTO_BAUD: begin
+                    auto_baud_clear <= 1'b1;
+                end
                 default: begin
                     //TODO unknown address
                 end    
@@ -72,7 +78,7 @@ end
 
 
 
-baud_rate_detector rate_detector(.clk(rx_bus.clk), .rst_n(rx_bus.rst_n), .data(rx), .timestamp(rx_bus.timestamp), .baud_out(automatic_baud_rate));
+baud_rate_detector rate_detector(.clk(rx_bus.clk), .rst_n(rx_bus.rst_n), .clear(auto_baud_clear), .enabled((rx_bus.enabled || tx_bus.enabled) && rx_bus.capture_enabled), .data(rx), .timestamp(rx_bus.timestamp), .baud_out(automatic_baud_rate));
 
 assign baud_rate = manual_baud_control ? manual_baud_rate : automatic_baud_rate;
 assign baud_valid   = (baud_rate != 0) && (baud_rate <= TICK_MAX);
