@@ -1,5 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
-import { CommandTranslator } from "../../src/core/system/analyzerRuntime";
+import {
+  AnalyzerRuntime,
+  COMMAND_MSG,
+  CommandTranslator,
+  CommandType,
+} from "../../src/core/system/analyzerRuntime";
+import { Probe, ProbeType } from "../../src/core/probes/probe";
 import { CaptureSession } from "../../src/core/system/CaptureSession";
 import { AnalyzerPlugin } from "../../src/sdk/AnalyzerPlugin";
 import { AnalyzerPacket, ProtocolType } from "../../src/sdk/AnalyzerPacket";
@@ -47,6 +53,71 @@ function samplePacket(): AnalyzerPacket {
     payload: new Uint8Array(4),
   };
 }
+
+function probeAttachedFrame(
+  slot: number,
+  type: ProbeType,
+  uuidByte: number,
+): Uint8Array {
+  const data = new Uint8Array(24);
+  data[0] = COMMAND_MSG;
+  data[1] = CommandType.PROBE_ATTACHED;
+  data[2] = slot;
+  data[3] = type;
+  data.fill(uuidByte, 4, 20);
+  data.set([1, 2, 3, 4], 20);
+  return data;
+}
+
+describe("AnalyzerRuntime probe slots", () => {
+  it("fills the addressed slot and announces the probe", () => {
+    const runtime = new AnalyzerRuntime();
+    const attached: Probe[] = [];
+    runtime.onProbeAttached.subscribe((probe) => attached.push(probe));
+
+    runtime.cmdTranslator.parseCommandEvent(
+      probeAttachedFrame(0, ProbeType.Standard, 0xaa),
+    );
+    runtime.cmdTranslator.parseCommandEvent(
+      probeAttachedFrame(2, ProbeType.Standard, 0xbb),
+    );
+
+    expect(attached).toHaveLength(2);
+    expect(runtime.probes[1]).toBeNull();
+    expect(runtime.probes[3]).toBeNull();
+    expect(runtime.probes[0].slot).toBe(0);
+    expect(runtime.probes[2].slot).toBe(2);
+    expect(runtime.probes[0].id).not.toBe(runtime.probes[2].id);
+  });
+
+  it("ignores an unknown probe type instead of throwing", () => {
+    const runtime = new AnalyzerRuntime();
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+
+    expect(() =>
+      runtime.cmdTranslator.parseCommandEvent(
+        probeAttachedFrame(0, ProbeType.Unknown, 0xcc),
+      ),
+    ).not.toThrow();
+    expect(runtime.probes[0]).toBeNull();
+
+    warn.mockRestore();
+  });
+
+  it("ignores a slot outside the probe array", () => {
+    const runtime = new AnalyzerRuntime();
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+
+    expect(() =>
+      runtime.cmdTranslator.parseCommandEvent(
+        probeAttachedFrame(7, ProbeType.Standard, 0xdd),
+      ),
+    ).not.toThrow();
+    expect(runtime.probes).toHaveLength(4);
+
+    warn.mockRestore();
+  });
+});
 
 describe("CaptureSession", () => {
   it("registers a tab so it is retrievable and counted", () => {

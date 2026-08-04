@@ -6,6 +6,8 @@ import {
 } from "./analyzerRuntime";
 import { SelectionBus } from "./SelectionBus";
 
+export type ControlRegister = { captureRunning: boolean };
+
 export class CaptureSession {
   private readonly pluginMap = new Map<string, AnalyzerPlugin>();
   public readonly selection = new SelectionBus();
@@ -19,19 +21,14 @@ export class CaptureSession {
   public startTimestamp: bigint = 0n;
 
   public get captureEnabled(): boolean {
-    const reg = this.lastCommandResponse;
-
-    if (reg === null) {
+    if (this.controlRegister === null) {
       return false;
     }
 
-    if (reg.type !== CommandType.CONTROL_REGISTER) {
-      return false;
-    }
-    return reg.captureRunning;
+    return this.controlRegister.captureRunning;
   }
 
-  private lastCommandResponse: ComandResponse = null;
+  private controlRegister: ControlRegister = null;
   public getAll(): readonly AnalyzerPlugin[] {
     return this.pluginArray;
   }
@@ -171,7 +168,10 @@ export class CaptureSession {
   }
   constructor(translator: CommandTranslator) {
     translator.onCommand.subscribe((cr: ComandResponse) => {
-      this.lastCommandResponse = cr;
+      if (cr === null || cr.type !== CommandType.CONTROL_REGISTER) {
+        return false;
+      }
+      this.controlRegister = cr.register;
     });
   }
 }

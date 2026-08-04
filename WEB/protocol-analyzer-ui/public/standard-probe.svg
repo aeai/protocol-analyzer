@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Standard probe icon">
+  <!-- Probe module: an IC-style body with four decoder pins -->
+  <rect x="7" y="4" width="10" height="12" rx="1.5"/>
+  <path d="M7 8 H4"/>
+  <path d="M7 12 H4"/>
+  <path d="M17 8 H20"/>
+  <path d="M17 12 H20"/>
+  <circle cx="12" cy="10" r="1.7" fill="#000" stroke="none"/>
+  <path d="M12 16 V20"/>
+</svg>

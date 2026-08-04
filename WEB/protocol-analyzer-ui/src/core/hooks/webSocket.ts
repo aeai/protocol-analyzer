@@ -63,6 +63,7 @@ export function useWebSocket(
           if (!isMounted) return;
           setConnectionState("open");
           runtime.cmdTranslator.refreshControlRegister();
+          runtime.cmdTranslator.QueryProbes();
           console.log("WS connected");
 
           lastActivity = Date.now();

@@ -204,7 +204,7 @@ void control_enable_channel(uint16_t channel, bool enabled)
 {
     if (channel >= 32)
     {
-        ESP_LOGE(TAG, "Active channel register overflow! Channel: ", channel);
+        ESP_LOGE(TAG, "Active channel register overflow! Channel: %d", channel);
         abort();
     }
     uint32_t flag = 1U << channel;

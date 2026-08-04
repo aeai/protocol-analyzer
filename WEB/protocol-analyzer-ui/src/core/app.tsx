@@ -1,21 +1,21 @@
 import { useEffect, useReducer, useState, useRef } from "preact/hooks";
-import preactLogo from "./assets/preact.svg";
-import viteLogo from "/vite.svg";
 import "./app.css";
-import { Card } from "./components/Card.js";
 import { useWebSocket } from "./hooks/webSocket.js";
-import { AnalyzerRuntime, createAnalyzerHost } from "./system/analyzerRuntime";
+import { AnalyzerRuntime } from "./system/analyzerRuntime";
 import { CaptureScreen } from "./screens/capture/CaptureScreen";
-import { ProbesScreen } from "./screens/ProbesScreen";
 import { StatusBadge } from "./components/StatusBadge";
 import { TriggerBars } from "./components/TriggerBars";
-import { AnalyzerPacket } from "../sdk";
+import { Probe } from "./probes";
+
+type Screen = { kind: "capture" } | { kind: "probe"; id: string };
+
 export function App() {
   const runtimeRef = useRef(new AnalyzerRuntime());
 
-  const [screen, setScreen] = useState<"capture" | "probes" | "settings">(
-    "capture",
-  );
+  const [screen, setScreen] = useState<Screen>({ kind: "capture" });
+  const [probes, setProbes] = useState<(Probe | null)[]>(() => [
+    ...runtimeRef.current.probes,
+  ]);
   const packetRefreshCallbackRef = useRef<(() => void) | null>(null);
   const [navCollapsed, setNavCollapsed] = useState(false);
   const [captureEnabled, SetCaptureEnabled] = useState(false);
@@ -32,6 +32,28 @@ export function App() {
     );
     return unsubscribe;
   }, []);
+  useEffect(() => {
+    const unsubscribe = runtimeRef.current.onProbeAttached.subscribe(() =>
+      setProbes([...runtimeRef.current.probes]),
+    );
+    return unsubscribe;
+  }, []);
+
+  const activeSlot =
+    screen.kind === "probe"
+      ? probes.findIndex((probe) => probe?.id === screen.id)
+      : -1;
+  const activeProbe = activeSlot >= 0 ? probes[activeSlot] : null;
+
+  useEffect(() => {
+    if (screen.kind === "probe" && !activeProbe) {
+      setScreen({ kind: "capture" });
+    }
+  }, [screen, activeProbe]);
+
+  const ProbeScreen = activeProbe
+    ? runtimeRef.current.probeRepository.getScreenComponent(activeProbe.type)
+    : undefined;
 
   const [, tick] = useReducer((n) => n + 1, 0);
   useEffect(() => {
@@ -61,25 +83,39 @@ export function App() {
         </div>
         <div className="nav-section-title">Navigation</div>
         <button
-          className={screen === "capture" ? "nav-button active" : "nav-button"}
-          onClick={() => setScreen("capture")}
+          className={screen.kind === "capture" ? "nav-button active" : "nav-button"}
+          onClick={() => setScreen({ kind: "capture" })}
         >
           <span className="nav-icon nav-icon-capture" aria-hidden="true" />
           <span className="nav-label">Capture</span>
         </button>
-        <button
-          className={screen === "probes" ? "nav-button active" : "nav-button"}
-          onClick={() => setScreen("probes")}
-        >
-          <span className="nav-icon nav-icon-probes" aria-hidden="true" />
-          <span className="nav-label">Probes</span>
-        </button>
+        {probes.map((probe, slot) =>
+          probe ? (
+            <button
+              key={probe.id}
+              className={
+                screen.kind === "probe" && screen.id === probe.id
+                  ? "nav-button active"
+                  : "nav-button"
+              }
+              onClick={() => setScreen({ kind: "probe", id: probe.id })}
+              title={`${probe.friendlyName} — slot ${slot + 1}`}
+            >
+              <span
+                className={`nav-icon ${runtimeRef.current.probeRepository.getNavIcon(probe.type)}`}
+                aria-hidden="true"
+              />
+              <span className="nav-label">{probe.friendlyName}</span>
+              <span className="nav-slot-badge">S{slot + 1}</span>
+            </button>
+          ) : null,
+        )}
       </aside>
 
       <header className="app-titlebar">
         <div className="titlebar-page">
-          {screen === "capture" && "Capture"}
-          {screen === "probes" && "Probes"}
+          {screen.kind === "capture" && "Capture"}
+          {activeProbe && `${activeProbe.friendlyName} — Slot ${activeSlot + 1}`}
         </div>
 
         <div className="titlebar-status">
@@ -88,7 +124,7 @@ export function App() {
       </header>
 
       <main className="app-main">
-        {screen === "capture" && (
+        {screen.kind === "capture" && (
           <CaptureScreen
             runtime={runtimeRef.current}
             connectionState={connectionState}
@@ -99,7 +135,18 @@ export function App() {
             }}
           />
         )}
-        {screen === "probes" && <ProbesScreen />}
+        {activeProbe &&
+          (ProbeScreen ? (
+            <ProbeScreen
+              key={activeProbe.id}
+              probe={activeProbe}
+              runtime={runtimeRef.current}
+            />
+          ) : (
+            <div className="probe-notice">
+              No settings screen is registered for this probe type.
+            </div>
+          ))}
       </main>
 
       <footer className="app-status">
