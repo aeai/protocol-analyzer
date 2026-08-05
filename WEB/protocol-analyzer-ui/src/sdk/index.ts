@@ -4,4 +4,5 @@ export * from "./AnalyzerHost";
 export * from "./AnalyzerPlugin";
 export * from "./serialization";
 export * from "./timeFormat";
+export * from "./payloadFormat";
 export const SDK_VERSION = 1;

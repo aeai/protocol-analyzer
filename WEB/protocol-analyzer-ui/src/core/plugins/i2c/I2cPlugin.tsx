@@ -5,6 +5,7 @@ import {
   AnalyzerPluginFactoryCreationSettingsProp,
   AnalyzerPluginViewProps,
   FilteredRingBuffer,
+  PayloadFormatSetting,
   ProtocolType,
   SerializedPlugin,
 } from "../../../sdk";
@@ -24,14 +25,18 @@ import { ScrollTable } from "../../components/ScrollTable";
 import { useRowSelection } from "../../components/scrollTable/useRowSelection";
 import {
   I2cAckState,
-  I2cByte,
   I2cInterpreter,
   I2cMessagePacket,
   SerializedI2cRow,
 } from "./I2cInterperter";
 import { timeColumn } from "../timeColumn";
+import { payloadColumn } from "../payloadColumn";
 import { I2cTermFactory } from "./I2cTermFactory";
 import { TriggerConfigurable } from "../../system";
+
+function ackTitle(state: I2cAckState): string {
+  return state === "ack" ? "ACK" : state === "nack" ? "NACK" : "No ACK";
+}
 
 class I2cFilterModel extends ASTFilterModel<I2cMessagePacket> {
   filterTerms: FilterTerm[] = [
@@ -54,23 +59,7 @@ class I2cFilterModel extends ASTFilterModel<I2cMessagePacket> {
 export class I2cPlugin implements AnalyzerPlugin {
   public readonly protocolId = "i2c";
   private readonly interpreter: I2cInterpreter;
-  private renderI2cPayload(data: I2cByte[]) {
-    return (
-      <span className="i2c-payload">
-        {data.map((b, idx) => (
-          <span
-            key={idx}
-            className={`i2c-byte i2c-byte-${b.ack}`}
-            title={
-              b.ack === "ack" ? "ACK" : b.ack === "nack" ? "NACK" : "No ACK"
-            }
-          >
-            {b.data.toString(16).padStart(2, "0").toUpperCase()}
-          </span>
-        ))}
-      </span>
-    );
-  }
+  private readonly payloadFormat = new PayloadFormatSetting();
 
   private renderAckBadge(state: I2cAckState, text: string) {
     return (
@@ -167,23 +156,19 @@ export class I2cPlugin implements AnalyzerPlugin {
       ),
       defaultVisible: false,
     },
-    {
-      id: "payload",
-      title: "Payload",
-      width: "1fr",
-      render: (data: I2cMessagePacket) => (
-        <div>{this.renderI2cPayload(data.payload)}</div>
-      ),
-      defaultVisible: true,
-    },
+    payloadColumn<I2cMessagePacket>(
+      this.payloadFormat,
+      (data) =>
+        data.payload.map((b) => ({
+          data: b.data,
+          className: `i2c-byte i2c-byte-${b.ack}`,
+          title: ackTitle(b.ack),
+        })),
+      { containerClass: "i2c-payload" },
+    ),
   ];
 
   private filterModel: I2cFilterModel;
-
-  private truncate(text, maxLen) {
-    if (!text) return "";
-    return text.length > maxLen ? `${text.slice(0, maxLen)}…` : text;
-  }
 
   View = ({ runtime, packetVersion }: AnalyzerPluginViewProps) => {
     const { selectedSet, onSelectRow } = useRowSelection(runtime);

@@ -1,3 +1,4 @@
+import { Fragment } from "preact";
 import { ColumnInfo, ColumnMenuItem } from "./types.js";
 import { ColumnMenuMode } from "./useColumnMenu.js";
 
@@ -42,20 +43,22 @@ export function ColumnMenu<T>({
             <>
               <div className="column-menu-divider" />
               {customItems.map((item) => (
-                <button
-                  key={item.label}
-                  className={
-                    item.checked
-                      ? "column-menu-item column-menu-item-checked"
-                      : "column-menu-item"
-                  }
-                  onClick={() => onCustomItem(item)}
-                >
-                  <span className="column-menu-check">
-                    {item.checked ? "✓" : ""}
-                  </span>
-                  {item.label}
-                </button>
+                <Fragment key={item.label}>
+                  {item.separator && <div className="column-menu-divider" />}
+                  <button
+                    className={
+                      item.checked
+                        ? "column-menu-item column-menu-item-checked"
+                        : "column-menu-item"
+                    }
+                    onClick={() => onCustomItem(item)}
+                  >
+                    <span className="column-menu-check">
+                      {item.checked ? "✓" : ""}
+                    </span>
+                    {item.label}
+                  </button>
+                </Fragment>
               ))}
             </>
           )}

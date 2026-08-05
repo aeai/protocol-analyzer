@@ -26,6 +26,8 @@ export type ColumnMenuItem = {
   label: string;
   onClick: () => void;
   checked?: boolean;
+  separator?: boolean;
+  keepOpen?: boolean;
 };
 
 export type ColumnInfo<TRowData> = {

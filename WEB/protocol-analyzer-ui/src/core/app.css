@@ -1449,6 +1449,33 @@ input[type="number"]::-webkit-inner-spin-button {
   font-family: monospace;
 }
 
+.payload-cells {
+  display: inline-flex;
+  gap: 0.35rem;
+  font-family: monospace;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.payload-group {
+  display: inline-flex;
+  gap: 0.35rem;
+}
+
+.payload-ascii {
+  gap: 0;
+}
+
+.payload-combined {
+  display: inline-flex;
+  gap: 0.15rem;
+  align-items: center;
+}
+
+.payload-gutter {
+  color: var(--muted-2);
+}
+
 .i2c-byte {
   padding: 0.05rem 0.25rem;
   border-radius: 0.25rem;

@@ -43,7 +43,9 @@ export function ScrollTable<T extends TimeSeries>({
 
   const onCustomItem = (item: ColumnMenuItem) => {
     item.onClick();
-    menu.closeMenu();
+    if (!item.keepOpen) {
+      menu.closeMenu();
+    }
     setTick((t) => t + 1);
   };
 

@@ -8,6 +8,7 @@ import {
   hexToBytes,
   makeIndicator,
   MutableRingBuffer,
+  PayloadFormatSetting,
   ProtocolType,
   SerializedPlugin,
   SerializedRowBase,
@@ -33,6 +34,7 @@ import {
 import { RawTermFactory } from "./RawTermFactory";
 import { useRowSelection } from "../components/scrollTable/useRowSelection";
 import { timeColumn } from "./timeColumn";
+import { payloadColumn } from "./payloadColumn";
 import { Signal } from "../../sdk/Signal";
 import { TriggerConfigurable, TriggerEngine } from "../system";
 
@@ -98,6 +100,7 @@ class RawFilterModel extends ASTFilterModel<AnalyzerPacket> {
 
 export class RawPlugin implements AnalyzerPlugin {
   public readonly protocolId = "raw";
+  private readonly payloadFormat = new PayloadFormatSetting();
   private readonly allColumns: ColumnInfo<AnalyzerPacket>[] = [
     {
       id: "idx",
@@ -132,17 +135,11 @@ export class RawPlugin implements AnalyzerPlugin {
       ),
       defaultVisible: true,
     },
-    {
-      id: "payload",
-      title: "Payload",
-      width: "1fr",
-      render: (data: AnalyzerPacket) => (
-        <div className="mono">
-          {this.truncate(this.uint8ArrayToHex(data.payload), 42)}
-        </div>
-      ),
-      defaultVisible: true,
-    },
+    payloadColumn<AnalyzerPacket>(
+      this.payloadFormat,
+      (data) => Array.from(data.payload ?? [], (byte) => ({ data: byte })),
+      { maxChars: 96 },
+    ),
   ];
 
   private filterModel: RawFilterModel;
@@ -152,17 +149,6 @@ export class RawPlugin implements AnalyzerPlugin {
 
   public get trigger(): TriggerConfigurable {
     return this.triggerEngine;
-  }
-
-  private uint8ArrayToHex(bytes: Uint8Array) {
-    return Array.from(bytes)
-      .map((b) => b.toString(16).padStart(2, "0").toUpperCase())
-      .join(" ");
-  }
-
-  private truncate(text, maxLen) {
-    if (!text) return "";
-    return text.length > maxLen ? `${text.slice(0, maxLen)}…` : text;
   }
 
   View = ({ runtime, packetVersion }: AnalyzerPluginViewProps) => {
