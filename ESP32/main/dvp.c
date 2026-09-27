@@ -24,9 +24,9 @@
 #define PIN_D4 8
 #define PIN_D5 9
 #define PIN_D6 38
-#define PIN_D7 37
-#define PIN_VSYNC 36
-#define PIN_HREF 35 // aka DE/HREF
+#define PIN_D7 15
+#define PIN_VSYNC 16
+#define PIN_HREF 17 // aka DE/HREF
 #define PIN_PCLK 14
 // ----------------------------------
 #define DVP_BUFFER_COUNT 6

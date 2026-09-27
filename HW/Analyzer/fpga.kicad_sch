@@ -1,0 +1,1008 @@
+(kicad_sch
+	(version 20260306)
+	(generator "eeschema")
+	(generator_version "10.0")
+	(uuid "76aad1e6-daa9-4a1c-a1bc-4c71fcb4dc6a")
+	(paper "A4")
+	(title_block
+		(title "FPGA Modules")
+		(date "2026-09-27")
+		(rev "1.0.0")
+		(company "Erik Takakura-Zajac")
+		(comment 1 "Wireless Protocol Analyzer")
+	)
+	(lib_symbols)
+	(junction
+		(at 80.01 53.34)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "51e0ad6d-1791-48e9-bcdb-c0856080587a")
+	)
+	(junction
+		(at 82.55 68.58)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "6adc1ccb-542e-4333-850c-2d34faf99a94")
+	)
+	(bus_entry
+		(at 254 29.21)
+		(size 2.54 -2.54)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "277cb298-b5b4-4ed3-9987-2612b71453c2")
+	)
+	(bus_entry
+		(at 254 31.75)
+		(size 2.54 -2.54)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4a0ebc69-44d7-4f4a-b9cc-e7d194b53b67")
+	)
+	(bus_entry
+		(at 254 34.29)
+		(size 2.54 -2.54)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "79008fc9-02fe-4291-97fb-68e40db13718")
+	)
+	(bus_entry
+		(at 254 24.13)
+		(size 2.54 -2.54)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9ae62b28-afd6-4606-a6a0-931476d7061c")
+	)
+	(bus_entry
+		(at 254 26.67)
+		(size 2.54 -2.54)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c6367d9a-3c71-42ea-9b14-dc24bd59598f")
+	)
+	(wire
+		(pts
+			(xy 256.54 31.75) (xy 259.08 31.75)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "0490ed95-0606-4805-8431-c45089742604")
+	)
+	(bus
+		(pts
+			(xy 181.61 114.3) (xy 181.61 127)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "072079ae-cad6-4b34-9866-1652500a1a25")
+	)
+	(wire
+		(pts
+			(xy 256.54 29.21) (xy 259.08 29.21)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "0a41ff5e-a6ed-4b8e-a62e-a66bccdf9135")
+	)
+	(wire
+		(pts
+			(xy 62.23 93.98) (xy 86.36 93.98)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "0d6cafc6-0d02-4f12-abd8-b8d70b431c66")
+	)
+	(bus
+		(pts
+			(xy 147.32 93.98) (xy 152.4 93.98)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "1387c233-f84a-42b3-bcdc-640601337306")
+	)
+	(wire
+		(pts
+			(xy 82.55 68.58) (xy 139.7 68.58)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "200fae6a-ae5a-4bb0-9c82-b862d3db22ea")
+	)
+	(wire
+		(pts
+			(xy 76.2 68.58) (xy 82.55 68.58)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "253150b3-a795-4c18-84f8-46bf64d206c8")
+	)
+	(wire
+		(pts
+			(xy 256.54 21.59) (xy 259.08 21.59)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "2eeee2d5-e8b8-4828-8f32-eab2520c28df")
+	)
+	(bus
+		(pts
+			(xy 184.15 114.3) (xy 184.15 127)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "318bb763-e1c8-45bf-a7c7-a421effe6c47")
+	)
+	(wire
+		(pts
+			(xy 86.36 83.82) (xy 82.55 83.82)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "323e6291-31bd-48c2-b04c-4dfc2d48d409")
+	)
+	(wire
+		(pts
+			(xy 86.36 86.36) (xy 80.01 86.36)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "57682c58-d95f-46bf-957d-f57e770e8245")
+	)
+	(wire
+		(pts
+			(xy 115.57 83.82) (xy 127 83.82)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "59a02099-9b63-45d3-a63a-65a83fd46c6e")
+	)
+	(wire
+		(pts
+			(xy 82.55 83.82) (xy 82.55 68.58)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5c1b3837-9656-48a8-b493-3494f1515703")
+	)
+	(wire
+		(pts
+			(xy 76.2 64.77) (xy 139.7 64.77)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6fe11ac6-931e-47d6-9ab6-d901dc53ce36")
+	)
+	(wire
+		(pts
+			(xy 115.57 86.36) (xy 127 86.36)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "70827e25-f9c6-44c1-b2b0-4beadce659e7")
+	)
+	(wire
+		(pts
+			(xy 76.2 53.34) (xy 80.01 53.34)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7124ba63-30e2-4573-af1f-3b8e11ab1b76")
+	)
+	(wire
+		(pts
+			(xy 115.57 90.17) (xy 152.4 90.17)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "71a674bd-5f39-4c70-aa00-30f88700dfa4")
+	)
+	(wire
+		(pts
+			(xy 62.23 102.87) (xy 86.36 102.87)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "739bdba9-4ec2-4d85-b9a0-7e90e3d12db1")
+	)
+	(wire
+		(pts
+			(xy 80.01 86.36) (xy 80.01 53.34)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "75371ef9-e0a4-4e6a-a870-e2da0537ba49")
+	)
+	(wire
+		(pts
+			(xy 62.23 97.79) (xy 86.36 97.79)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "75c58f86-9dc4-4ef9-8a28-c0cd9ff3240c")
+	)
+	(bus
+		(pts
+			(xy 254 16.51) (xy 254 36.83)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "767e68b4-4a3f-490c-aa44-5c6c23490ebb")
+	)
+	(bus
+		(pts
+			(xy 147.32 97.79) (xy 152.4 97.79)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "780c1621-d687-4fb0-bc59-a209f087212e")
+	)
+	(wire
+		(pts
+			(xy 80.01 53.34) (xy 139.7 53.34)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "908ba101-99be-442d-9573-1b2fed3ce6ab")
+	)
+	(wire
+		(pts
+			(xy 256.54 24.13) (xy 259.08 24.13)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ad7ef3a8-a491-4a51-a5c9-9897f085d648")
+	)
+	(bus
+		(pts
+			(xy 176.53 114.3) (xy 176.53 127)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b903a0e2-17fc-494d-befe-4610e0982c13")
+	)
+	(wire
+		(pts
+			(xy 256.54 26.67) (xy 259.08 26.67)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c2b9c3b9-228d-4420-bfc7-68266f70ab1a")
+	)
+	(bus
+		(pts
+			(xy 179.07 114.3) (xy 179.07 127)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "cc2cb8fd-a861-4c2a-9f7f-1da82b9eaabe")
+	)
+	(wire
+		(pts
+			(xy 62.23 106.68) (xy 86.36 106.68)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d4699021-1505-4cdd-8293-4927f00e8ce1")
+	)
+	(wire
+		(pts
+			(xy 62.23 100.33) (xy 86.36 100.33)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d6a24821-0e20-4b81-8c42-93c1a74cd7f3")
+	)
+	(bus
+		(pts
+			(xy 191.77 92.71) (xy 207.01 92.71)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ef42ef75-4e39-4eb0-9adc-d20c51ab77ce")
+	)
+	(label "PROGRAM.INIT_B"
+		(at 62.23 102.87 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "01fd0857-67cb-457f-8e98-687cf999eb99")
+	)
+	(label "PROGRAM.CCLK"
+		(at 62.23 93.98 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "226b324e-0a5a-4600-8baf-b443d7143d45")
+	)
+	(label "PROGRAM.CONFIG_DIN"
+		(at 62.23 97.79 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "30442050-de49-4bd1-b1a6-d9ef0391a9e9")
+	)
+	(label "PROGRAM.DONE"
+		(at 259.08 26.67 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "864fcfe7-248b-41f9-bef8-38d1a1352dbe")
+	)
+	(label "PROGRAM.INIT_B"
+		(at 259.08 29.21 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "97480eea-c7f6-4eb0-99d4-9e2b3243a012")
+	)
+	(label "PROGRAM.PROGRAM_B"
+		(at 259.08 31.75 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "b0733bb8-241b-4640-9953-56c4110395b9")
+	)
+	(label "PROGRAM.CONFIG_DIN"
+		(at 259.08 24.13 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "b3515f34-6eac-4852-a4d7-a31d88ff0e67")
+	)
+	(label "PROGRAM.PROGRAM_B"
+		(at 62.23 106.68 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "c07586c8-8d90-4ecc-a99f-15ed0ab14cf1")
+	)
+	(label "PROGRAM.CCLK"
+		(at 259.08 21.59 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "ef0818c7-2e8d-4a50-8d06-2dac9d8c507b")
+	)
+	(label "PROGRAM.DONE"
+		(at 62.23 100.33 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "f74a54c9-320f-4d92-b60a-5c7ee545528b")
+	)
+	(hierarchical_label "P0{PROBE_FPGA}"
+		(shape bidirectional)
+		(at 176.53 127 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "05fc5753-50db-453e-bc0d-c774b8972eec")
+	)
+	(hierarchical_label "XADCVREF"
+		(shape input)
+		(at 127 83.82 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "07133b49-c92c-41d3-934d-8fd13ea4aa7d")
+	)
+	(hierarchical_label "VCC_3V3"
+		(shape input)
+		(at 76.2 68.58 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "0f0224b0-170d-46e5-a4ab-f5c1ae7a3cf6")
+	)
+	(hierarchical_label "P1{PROBE_FPGA}"
+		(shape bidirectional)
+		(at 179.07 127 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "15c47456-9d20-4e62-97eb-dc6ad677ea68")
+	)
+	(hierarchical_label "VCC_1V0"
+		(shape input)
+		(at 76.2 64.77 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "7c6ff044-9745-4bc9-8bcb-dfe998a5b281")
+	)
+	(hierarchical_label "PROGRAM{FPGA_CONFIG}"
+		(shape bidirectional)
+		(at 254 16.51 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "ca35a4de-9c94-44f2-8dcb-549e9b4b8228")
+	)
+	(hierarchical_label "CTRL_SPI{SPI}"
+		(shape bidirectional)
+		(at 147.32 97.79 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "cc814c95-5d3d-4d85-ae0f-b0f9e11e6fd3")
+	)
+	(hierarchical_label "VCC_1V8"
+		(shape input)
+		(at 76.2 53.34 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "e3cec0bc-bbad-49fa-8b30-2af189c8f004")
+	)
+	(hierarchical_label "P3{PROBE_FPGA}"
+		(shape bidirectional)
+		(at 184.15 127 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "e51c608f-81f8-46ed-8c39-64abc34484bb")
+	)
+	(hierarchical_label "P2{PROBE_FPGA}"
+		(shape bidirectional)
+		(at 181.61 127 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "e570c2ff-8771-4fb7-8e8f-99ff0d2ccb12")
+	)
+	(hierarchical_label "XADC_1V8"
+		(shape input)
+		(at 127 86.36 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "e8f94bbc-9952-4e40-bbca-6be09406d1dc")
+	)
+	(hierarchical_label "DVP{DVP}"
+		(shape output)
+		(at 147.32 93.98 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "f22a3efb-97d2-4119-b132-b21041997cf5")
+	)
+	(sheet
+		(at 207.01 87.63)
+		(size 24.13 24.13)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "7e7af188-3164-49ef-801f-070c042c0167")
+		(property "Sheetname" "fpga_indicators"
+			(at 207.01 86.9184 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "fpga_indicators.kicad_sch"
+			(at 207.01 112.3446 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(pin "Led[0..3]" input
+			(at 207.01 92.71 180)
+			(uuid "d5e579c2-408b-4bd3-a53f-e0e68a70dba0")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(instances
+			(project "Analyzer"
+				(path "/301d3136-95ea-4752-876b-0012fce8b8a6/a38ed4e8-2da7-40bf-baa0-ccf0c83c324b"
+					(page "14")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 139.7 49.53)
+		(size 24.13 24.13)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "831e3593-8d5c-4240-aa28-59414bded1e4")
+		(property "Sheetname" "FPGA_power"
+			(at 139.7 48.8184 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "fpga_power.kicad_sch"
+			(at 139.7 74.2446 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(pin "VCC_1V8" input
+			(at 139.7 53.34 180)
+			(uuid "73fb11d1-722a-43a9-9bd3-1e813c57eee1")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "VCC_1V0" input
+			(at 139.7 64.77 180)
+			(uuid "7558f0cf-0efd-4920-a43b-d668bdea692b")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "VCC_3V3" input
+			(at 139.7 68.58 180)
+			(uuid "d3b8e03b-f718-46de-bf0a-a8c36693133b")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(instances
+			(project "Analyzer"
+				(path "/301d3136-95ea-4752-876b-0012fce8b8a6/a38ed4e8-2da7-40bf-baa0-ccf0c83c324b"
+					(page "6")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 152.4 83.82)
+		(size 39.37 30.48)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "a9e7584d-08c4-419a-af25-682288da7f10")
+		(property "Sheetname" "fpga_io"
+			(at 152.4 83.1084 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "fpga_io.kicad_sch"
+			(at 152.4 114.8846 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(pin "GCLK100" input
+			(at 152.4 90.17 180)
+			(uuid "425ad3b0-e781-4222-a534-e6aca5340c60")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "Led[0..3]" output
+			(at 191.77 92.71 0)
+			(uuid "49c8fb8d-9177-4d26-bfa2-701cfa58fd26")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "DVP{DVP}" output
+			(at 152.4 93.98 180)
+			(uuid "54b559b5-f0fe-4629-b2e9-d9c66a130724")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "CTRL_SPI{SPI}" bidirectional
+			(at 152.4 97.79 180)
+			(uuid "f0b96104-ac2e-47e1-b2c0-15c58703fa7d")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "P0{PROBE_FPGA}" bidirectional
+			(at 176.53 114.3 270)
+			(uuid "0f502f59-2cc4-4c2c-8dad-a0d005042ca3")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "P1{PROBE_FPGA}" bidirectional
+			(at 179.07 114.3 270)
+			(uuid "6867e24b-c2be-43dd-a1e2-66f7a17cfd3a")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "P2{PROBE_FPGA}" bidirectional
+			(at 181.61 114.3 270)
+			(uuid "9f9da91e-fb9c-431e-b9bd-eafaf5180d1a")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "P3{PROBE_FPGA}" bidirectional
+			(at 184.15 114.3 270)
+			(uuid "cd5d00d6-4976-48b8-b924-9fb00051f89e")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(instances
+			(project "Analyzer"
+				(path "/301d3136-95ea-4752-876b-0012fce8b8a6/a38ed4e8-2da7-40bf-baa0-ccf0c83c324b"
+					(page "2")
+				)
+			)
+		)
+	)
+	(sheet
+		(at 86.36 81.28)
+		(size 29.21 27.94)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(stroke
+			(width 0.1524)
+			(type solid)
+		)
+		(fill
+			(color 0 0 0 0)
+		)
+		(uuid "be51203c-7ec9-4e6d-b694-7065943b79df")
+		(property "Sheetname" "FPGA_config"
+			(at 86.36 80.5684 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left bottom)
+			)
+		)
+		(property "Sheetfile" "fpga_config.kicad_sch"
+			(at 86.36 109.8046 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left top)
+			)
+		)
+		(pin "VCC_1V8" input
+			(at 86.36 86.36 180)
+			(uuid "5b104d8e-6b20-4652-a905-7fc9451dcd03")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "CCLK" input
+			(at 86.36 93.98 180)
+			(uuid "1c8dfa7a-3749-4d49-8262-bed2870eb3ce")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "CONFIG_DIN" input
+			(at 86.36 97.79 180)
+			(uuid "8e43fa2d-8c80-4efe-98f1-be2f0a4357c5")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "DONE" bidirectional
+			(at 86.36 100.33 180)
+			(uuid "21212a52-5313-4cac-94c3-c43d562fcafb")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "INIT_B" output
+			(at 86.36 102.87 180)
+			(uuid "417f9e7f-05aa-4d54-a6e8-f542156a5e7b")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "PROGRAM_B" input
+			(at 86.36 106.68 180)
+			(uuid "e33ab49a-361a-49b7-96df-fb41118034fa")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "VCC_3V3" input
+			(at 86.36 83.82 180)
+			(uuid "b5f95166-ecc7-4340-8901-f271cb2a0ffa")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "XADCVREF" input
+			(at 115.57 83.82 0)
+			(uuid "d4070d44-6dcd-4023-b2c0-681805b3577a")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "XADC_1V8" input
+			(at 115.57 86.36 0)
+			(uuid "14ea42f9-050d-46e1-9715-7c4bf3d218ef")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "GCLK100" output
+			(at 115.57 90.17 0)
+			(uuid "1ffa92a9-753a-44bf-bfe6-9c6f516c8e27")
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(instances
+			(project "Analyzer"
+				(path "/301d3136-95ea-4752-876b-0012fce8b8a6/a38ed4e8-2da7-40bf-baa0-ccf0c83c324b"
+					(page "5")
+				)
+			)
+		)
+	)
+)

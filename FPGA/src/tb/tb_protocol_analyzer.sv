@@ -18,7 +18,7 @@ module tb_protocol_analyzer;
   logic rx = 1'b1; // UART idle is high
 
   // ===== DUT outputs =====
-  wire logic CLK20MHZ;
+  wire logic CLKDVP;
   wire logic [7:0] dvp_out;
   wire logic hSync;
   wire logic vSync;
@@ -28,7 +28,7 @@ module tb_protocol_analyzer;
     .CLK100MHZ (CLK100MHZ),
     .rst_n     (rst_n),
     .rx        (rx),
-    .CLK20MHZ  (CLK20MHZ),
+    .CLKDVP  (CLKDVP),
     .dvp_out   (dvp_out),
     .hSync     (hSync),
     .vSync     (vSync)
@@ -67,7 +67,7 @@ module tb_protocol_analyzer;
   // This lets you visually correlate UART input to DVP output in the waveform.
   // Also print readable chars to the console for a quick sanity check.
   byte last_ch;
-  always @(posedge CLK20MHZ) begin
+  always @(posedge CLKDVP) begin
     last_ch <= dvp_out;
     // Print only when hSync is asserted to reduce noise (tune as needed)
     if (hSync) begin

@@ -11,7 +11,7 @@ module protocol_analyzer(
   input wire logic ctrl_mosi,
   input wire logic ctrl_sclk,
   output wire logic ctrl_miso,
-  output logic CLK20MHZ,
+  output logic CLKDVP,
   output logic [7:0] dvp_out,
   output logic hSync,
   output logic vSync,
@@ -99,7 +99,7 @@ ODDR #( //output double data rate register
   .CE(1'b1),        // clock enable (always enabled)
   .D1(1'b1),        // output value on rising edge
   .D2(1'b0),        // output value on falling edge
-  .Q (CLK20MHZ),    // output pin signal
+  .Q (CLKDVP),    // output pin signal
   .R (1'b0),        // reset
   .S (1'b0)         // set
 );

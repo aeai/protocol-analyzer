@@ -1,0 +1,4 @@
+(sym_lib_table
+	(version 7)
+	(lib (name "analyzer") (type "KiCad") (uri "D:/Projects/EE/FPGA/protocol-analyzer/HW/Libraries/analyzer.kicad_sym") (options "") (descr ""))
+)

@@ -10,7 +10,7 @@ set_property CFGBVS VCCO [current_design]
 ## Clock signal
 set_property -dict { PACKAGE_PIN E3    IOSTANDARD LVCMOS33 } [get_ports { CLK100MHZ }]; #IO_L12P_T1_MRCC_35 Sch=gclk[100]
 create_clock -add -name sys_clk_pin -period 10.00 -waveform {0 5} [get_ports { CLK100MHZ }];
-create_generated_clock -name PCLK_OUT -divide_by 1 -source [get_pins oddr_pclk/C] [get_ports {CLK20MHZ}];
+create_generated_clock -name PCLK_OUT -divide_by 1 -source [get_pins oddr_pclk/C] [get_ports {CLKDVP}];
 set_clock_groups -asynchronous -group [get_clocks sys_clk_pin] -group [get_clocks PCLK_OUT];
 set_property IOB TRUE [get_ports {dvp_out[0] dvp_out[1] dvp_out[2] dvp_out[3] dvp_out[4] dvp_out[5] dvp_out[6] dvp_out[7] hSync vSync}]
 
@@ -49,7 +49,7 @@ set_property -dict { PACKAGE_PIN T10   IOSTANDARD LVCMOS33 } [get_ports { led[3]
 ## Pmod Header JA
 #set_property -dict { PACKAGE_PIN G13   IOSTANDARD LVCMOS33 } [get_ports { ja[0] }]; #IO_0_15 Sch=ja[1]
 #set_property -dict { PACKAGE_PIN B11   IOSTANDARD LVCMOS33 } [get_ports { ja[1] }]; #IO_L4P_T0_15 Sch=ja[2]
-set_property -dict { PACKAGE_PIN A11 IOSTANDARD LVCMOS33 DRIVE 8 SLEW FAST } [get_ports { CLK20MHZ }]; #IO_L4N_T0_15 Sch=ja[3]
+set_property -dict { PACKAGE_PIN A11 IOSTANDARD LVCMOS33 DRIVE 8 SLEW FAST } [get_ports { CLKDVP }]; #IO_L4N_T0_15 Sch=ja[3]
 set_property -dict { PACKAGE_PIN D12   IOSTANDARD LVCMOS33 } [get_ports { rx }]; #IO_L6P_T0_15 Sch=ja[4]
 set_property -dict { PACKAGE_PIN D13   IOSTANDARD LVCMOS33 } [get_ports { hSync }]; #IO_L6N_T0_VREF_15 Sch=ja[7]
 set_property -dict { PACKAGE_PIN B18   IOSTANDARD LVCMOS33 } [get_ports { vSync }]; #IO_L10P_T1_AD11P_15 Sch=ja[8]

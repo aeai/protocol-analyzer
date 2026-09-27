@@ -7,6 +7,7 @@
 #include "wifi_manager.h"
 #include "wifi_provisioner.h"
 #include "user_cmd_manager.h"
+#include "probe_manager.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "nvs_flash.h"
@@ -145,7 +146,8 @@ void app_main(void)
         ESP_ERROR_CHECK(deinit_wifi_provisioner());
         ESP_ERROR_CHECK(wifi_manager_start_station_from_saved_credentials());
     }
-
+    init_probe_manager();
+    probe_transmit();
     while (true) // we can remove this after we start the other tasks
     {
         // ESP_LOGI(TAG, " Value: %d", gpio_get_level(WIFI_BUTTON_GPIO));
