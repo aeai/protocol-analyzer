@@ -1282,6 +1282,22 @@
 			(embedded_fonts no)
 		)
 	)
+	(text "TPS62130A required, do not substitute TPS62130,\nPG pin will not work correctly"
+		(exclude_from_sim no)
+		(at 159.512 122.428 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "30656462-8a29-4b9a-87ea-4eb5fe87de3d")
+	)
+	(junction
+		(at 191.77 81.28)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "1aa8e306-5e3f-4e6f-9e9f-5bdf8bfc342f")
+	)
 	(junction
 		(at 128.27 90.17)
 		(diameter 0)
@@ -1311,6 +1327,12 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "2bc8c97f-0d6d-4f51-8637-99cfd80a8ddd")
+	)
+	(junction
+		(at 191.77 88.9)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "2bcc18ea-7e47-4359-a01b-f7743d6799c3")
 	)
 	(junction
 		(at 170.18 92.71)
@@ -1624,6 +1646,16 @@
 	)
 	(wire
 		(pts
+			(xy 191.77 88.9) (xy 203.2 88.9)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "731a84d0-2d1c-4e5e-86d7-5d9cb74b24b2")
+	)
+	(wire
+		(pts
 			(xy 165.1 63.5) (xy 186.69 63.5)
 		)
 		(stroke
@@ -1661,6 +1693,16 @@
 			(type default)
 		)
 		(uuid "841abf8a-dc07-4590-ad20-4c9fcf2318a3")
+	)
+	(wire
+		(pts
+			(xy 191.77 81.28) (xy 203.2 81.28)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "86e2be30-585a-4603-a0c7-ab298c815dec")
 	)
 	(wire
 		(pts
@@ -2288,6 +2330,17 @@
 				)
 			)
 		)
+		(property "Substitution" " NO SUBSTITUTE — A variant (PG low when disabled) required"
+			(at 162.56 85.09 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(pin "4"
 			(uuid "a116c468-0310-460b-beae-deab662eaa84")
 		)
@@ -2663,7 +2716,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "22u"
+		(property "Value" "22uF"
 			(at 195.58 86.3599 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2930,6 +2983,106 @@
 		)
 	)
 	(symbol
+		(lib_id "Device:C")
+		(at 203.2 85.09 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "b772deb0-4265-406f-91fc-88c0c2193bd9")
+		(property "Reference" "C144"
+			(at 207.01 83.8199 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "22uF"
+			(at 207.01 86.3599 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
+			(at 204.1652 88.9 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "https://jlcpcb.com/partdetail/6133-CL21A226MQQNNNE/C5674"
+			(at 203.2 85.09 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Unpolarized capacitor"
+			(at 203.2 85.09 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC Part #" "C5674"
+			(at 203.2 85.09 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "2"
+			(uuid "f3d867e7-e695-4c00-80ba-d79612bec358")
+		)
+		(pin "1"
+			(uuid "00d16ec1-8b86-4e0c-b451-fd3f9356e511")
+		)
+		(instances
+			(project "Analyzer"
+				(path "/301d3136-95ea-4752-876b-0012fce8b8a6/038d9b65-cc5e-493a-844e-e3bb3de8beff/72857758-6034-471b-9dd4-431c9a0e9565/214df5a6-617b-4678-8b53-d635dbd8e4c4"
+					(reference "C146")
+					(unit 1)
+				)
+				(path "/301d3136-95ea-4752-876b-0012fce8b8a6/038d9b65-cc5e-493a-844e-e3bb3de8beff/72857758-6034-471b-9dd4-431c9a0e9565/86fe25d4-99b6-492e-a124-fd1fac12b41e"
+					(reference "C145")
+					(unit 1)
+				)
+				(path "/301d3136-95ea-4752-876b-0012fce8b8a6/038d9b65-cc5e-493a-844e-e3bb3de8beff/72857758-6034-471b-9dd4-431c9a0e9565/f5093959-4d2b-449d-87ea-e08d01edcb2a"
+					(reference "C144")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "power:GND")
 		(at 104.14 104.14 0)
 		(unit 1)
@@ -3151,7 +3304,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "2.2K"
+		(property "Value" "2K2"
 			(at 181.61 73.6599 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3262,7 +3415,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+		(property "Footprint" "Mouser:INDC4441X200N"
 			(at 261.29 67.31 0)
 			(hide yes)
 			(show_name no)

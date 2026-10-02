@@ -684,7 +684,7 @@
 		(uuid "63210e63-730d-4232-9eb1-a6025f5a2ce9")
 	)
 	(label "Led0"
-		(at 143.51 74.93 0)
+		(at 142.24 74.93 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -694,7 +694,7 @@
 		(uuid "bfa58007-d2bd-4966-b587-773fc5db9aa3")
 	)
 	(label "Led1"
-		(at 148.59 87.63 0)
+		(at 142.24 87.63 0)
 		(effects
 			(font
 				(size 1.27 1.27)

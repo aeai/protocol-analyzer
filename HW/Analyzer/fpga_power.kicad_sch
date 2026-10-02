@@ -12515,12 +12515,6 @@
 		(uuid "03c6db00-6078-43a9-ae03-7e0509d0d556")
 	)
 	(junction
-		(at 223.52 115.57)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "0466efde-b797-4119-9015-5e1b767d075a")
-	)
-	(junction
 		(at 256.54 146.05)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -12555,6 +12549,12 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "0aa42216-3e2e-4891-b66b-666273abdeea")
+	)
+	(junction
+		(at 212.09 107.95)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "0bf792bb-71e7-49ba-acdd-7389f0fddd99")
 	)
 	(junction
 		(at 180.34 162.56)
@@ -12621,6 +12621,12 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "15c20d07-5374-4caa-a56e-fb3da3aa83c8")
+	)
+	(junction
+		(at 200.66 115.57)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "15cafa1a-21a8-4d68-aa2b-742e3b575e53")
 	)
 	(junction
 		(at 245.11 44.45)
@@ -12711,6 +12717,12 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "1f23227c-f281-4af5-b979-151d8a891a45")
+	)
+	(junction
+		(at 200.66 107.95)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "1f3e0726-badb-4b64-86ca-a97f73115707")
 	)
 	(junction
 		(at 212.09 92.71)
@@ -12845,6 +12857,12 @@
 		(uuid "3b010cdb-cc1c-40e7-b791-5c2e57edf936")
 	)
 	(junction
+		(at 212.09 115.57)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "3c30a55c-9816-43c8-ab73-cf54d8af6b8f")
+	)
+	(junction
 		(at 170.18 162.56)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -12915,6 +12933,12 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "4681f295-c448-40e4-8849-1adfdd5533f0")
+	)
+	(junction
+		(at 223.52 107.95)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "480d3eb4-adfe-49b2-bd2c-1d45b3cb413d")
 	)
 	(junction
 		(at 256.54 130.81)
@@ -13025,6 +13049,12 @@
 		(uuid "5f921ea4-d480-46e9-8f52-303c8a2dc6d6")
 	)
 	(junction
+		(at 223.52 115.57)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "611dd217-ea41-4ed8-b72b-234b1fe0d6ab")
+	)
+	(junction
 		(at 166.37 82.55)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -13035,6 +13065,12 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "64cc24df-61b8-4cf9-b448-d9e49594aca9")
+	)
+	(junction
+		(at 243.84 107.95)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "65da1a22-899b-4e7e-841f-cdf7451d938b")
 	)
 	(junction
 		(at 256.54 95.25)
@@ -13209,6 +13245,12 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "8c54d0d6-b4ee-4053-96b0-9a2b554045f2")
+	)
+	(junction
+		(at 233.68 115.57)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "8cc50a79-8db6-4182-aa5b-eddcb4810a8e")
 	)
 	(junction
 		(at 212.09 82.55)
@@ -13653,12 +13695,6 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "d105b3bd-6f8d-4454-98b3-e90f7ab5ad3b")
-	)
-	(junction
-		(at 223.52 107.95)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "d114caba-19cf-4aa3-9418-b2a35acca36a")
 	)
 	(junction
 		(at 223.52 162.56)
@@ -14175,6 +14211,16 @@
 			(type default)
 		)
 		(uuid "193efb93-4eb6-43c8-b129-6c644abe8d6a")
+	)
+	(wire
+		(pts
+			(xy 200.66 107.95) (xy 212.09 107.95)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "1b06bd2b-c6d5-4ef2-bbc2-d95ffacca95e")
 	)
 	(wire
 		(pts
@@ -14938,6 +14984,16 @@
 	)
 	(wire
 		(pts
+			(xy 243.84 107.95) (xy 259.08 107.95)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5b71d319-0a9c-43ac-b84b-abda41f9560f")
+	)
+	(wire
+		(pts
 			(xy 212.09 162.56) (xy 223.52 162.56)
 		)
 		(stroke
@@ -14965,6 +15021,16 @@
 			(type default)
 		)
 		(uuid "5cf6dd40-eba8-4f8c-a217-6ddf5f5cb806")
+	)
+	(wire
+		(pts
+			(xy 233.68 115.57) (xy 243.84 115.57)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5d2eef12-98fe-4f05-a74f-97ddeab8bc10")
 	)
 	(wire
 		(pts
@@ -15158,6 +15224,16 @@
 	)
 	(wire
 		(pts
+			(xy 212.09 115.57) (xy 223.52 115.57)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "69a92961-68c0-4719-a0e8-e37cebd7d4e6")
+	)
+	(wire
+		(pts
 			(xy 259.08 146.05) (xy 256.54 146.05)
 		)
 		(stroke
@@ -15348,7 +15424,7 @@
 	)
 	(wire
 		(pts
-			(xy 233.68 107.95) (xy 259.08 107.95)
+			(xy 233.68 107.95) (xy 243.84 107.95)
 		)
 		(stroke
 			(width 0)
@@ -15495,6 +15571,16 @@
 			(type default)
 		)
 		(uuid "847b496c-0d5b-464b-8b4e-e36784e34961")
+	)
+	(wire
+		(pts
+			(xy 223.52 107.95) (xy 233.68 107.95)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8634747f-b55d-42bf-9cbc-391c8d46578f")
 	)
 	(wire
 		(pts
@@ -15958,6 +16044,16 @@
 	)
 	(wire
 		(pts
+			(xy 212.09 107.95) (xy 223.52 107.95)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "add2b075-c53c-4c83-945a-d123a6ff0a69")
+	)
+	(wire
+		(pts
 			(xy 162.56 140.97) (xy 168.91 140.97)
 		)
 		(stroke
@@ -16078,6 +16174,16 @@
 	)
 	(wire
 		(pts
+			(xy 200.66 115.57) (xy 212.09 115.57)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b6dca653-5bf3-4dd8-8b76-4946f72c03f7")
+	)
+	(wire
+		(pts
 			(xy 167.64 59.69) (xy 179.07 59.69)
 		)
 		(stroke
@@ -16168,16 +16274,6 @@
 	)
 	(wire
 		(pts
-			(xy 223.52 107.95) (xy 233.68 107.95)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "bcf8ef5d-1b09-44d2-b32c-a4ae7eee40f4")
-	)
-	(wire
-		(pts
 			(xy 256.54 148.59) (xy 256.54 151.13)
 		)
 		(stroke
@@ -16228,7 +16324,7 @@
 	)
 	(wire
 		(pts
-			(xy 219.71 107.95) (xy 223.52 107.95)
+			(xy 182.88 107.95) (xy 200.66 107.95)
 		)
 		(stroke
 			(width 0)
@@ -16368,16 +16464,6 @@
 	)
 	(wire
 		(pts
-			(xy 223.52 115.57) (xy 233.68 115.57)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "d1a6319b-bb75-463f-bf81-8d01972ef26d")
-	)
-	(wire
-		(pts
 			(xy 138.43 154.94) (xy 148.59 154.94)
 		)
 		(stroke
@@ -16448,7 +16534,7 @@
 	)
 	(wire
 		(pts
-			(xy 215.9 115.57) (xy 223.52 115.57)
+			(xy 182.88 115.57) (xy 200.66 115.57)
 		)
 		(stroke
 			(width 0)
@@ -16695,6 +16781,16 @@
 			(type default)
 		)
 		(uuid "f37cb629-2c48-4e7e-aa92-4d78f5f4affd")
+	)
+	(wire
+		(pts
+			(xy 223.52 115.57) (xy 233.68 115.57)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f4c6a236-6fe5-484d-aa6c-c216632f0b4a")
 	)
 	(wire
 		(pts
@@ -16978,7 +17074,7 @@
 	)
 	(hierarchical_label "VCC_3V3"
 		(shape input)
-		(at 219.71 107.95 180)
+		(at 182.88 107.95 180)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -19613,7 +19709,7 @@
 	)
 	(symbol
 		(lib_id "Device:C")
-		(at 223.52 111.76 0)
+		(at 200.66 111.76 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -19624,7 +19720,7 @@
 		(fields_autoplaced yes)
 		(uuid "4407b836-2730-429f-9762-e4f1b2b88af5")
 		(property "Reference" "C61"
-			(at 227.33 110.4899 0)
+			(at 204.47 110.4899 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -19635,7 +19731,7 @@
 			)
 		)
 		(property "Value" "47uF"
-			(at 227.33 113.0299 0)
+			(at 204.47 113.0299 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -19646,7 +19742,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_1210_3225Metric"
-			(at 224.4852 115.57 0)
+			(at 201.6252 115.57 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19657,7 +19753,7 @@
 			)
 		)
 		(property "Datasheet" "https://jlcpcb.com/partdetail/407969-GRM32ER70J476ME20L/C415374"
-			(at 223.52 111.76 0)
+			(at 200.66 111.76 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19668,7 +19764,7 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor"
-			(at 223.52 111.76 0)
+			(at 200.66 111.76 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19679,7 +19775,7 @@
 			)
 		)
 		(property "LCSC Part #" "C415374"
-			(at 223.52 111.76 0)
+			(at 200.66 111.76 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19985,7 +20081,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 215.9 115.57 0)
+		(at 182.88 115.57 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -19996,7 +20092,7 @@
 		(fields_autoplaced yes)
 		(uuid "4bcba9bd-970c-40a6-ad80-f09ae077c7c3")
 		(property "Reference" "#PWR027"
-			(at 215.9 121.92 0)
+			(at 182.88 121.92 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20007,7 +20103,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 215.9 120.65 0)
+			(at 182.88 120.65 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -20017,7 +20113,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 215.9 115.57 0)
+			(at 182.88 115.57 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20028,7 +20124,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 215.9 115.57 0)
+			(at 182.88 115.57 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -20039,7 +20135,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 215.9 115.57 0)
+			(at 182.88 115.57 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -21886,6 +21982,99 @@
 			(project "Analyzer"
 				(path "/301d3136-95ea-4752-876b-0012fce8b8a6/a38ed4e8-2da7-40bf-baa0-ccf0c83c324b/831e3593-8d5c-4240-aa28-59414bded1e4"
 					(reference "C59")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:C")
+		(at 212.09 111.76 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "8748d20d-a56a-433f-8db5-fefeb4a8c480")
+		(property "Reference" "C141"
+			(at 215.9 110.4899 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "4.7uF"
+			(at 215.9 113.0299 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric"
+			(at 213.0552 115.57 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "https://jlcpcb.com/partdetail/MurataElectronics-GRM21BR71C475KA73L/C86040"
+			(at 212.09 111.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Unpolarized capacitor"
+			(at 212.09 111.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC Part #" "C86040"
+			(at 212.09 111.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "2"
+			(uuid "9cd65d4e-c942-43ae-943b-7b48b522419d")
+		)
+		(pin "1"
+			(uuid "97c8ab2d-fb9a-4ea7-8154-2c4e198dd105")
+		)
+		(instances
+			(project "Analyzer"
+				(path "/301d3136-95ea-4752-876b-0012fce8b8a6/a38ed4e8-2da7-40bf-baa0-ccf0c83c324b/831e3593-8d5c-4240-aa28-59414bded1e4"
+					(reference "C141")
 					(unit 1)
 				)
 			)
@@ -25215,6 +25404,99 @@
 	)
 	(symbol
 		(lib_id "Device:C")
+		(at 243.84 111.76 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "d14d91b2-13cd-47d1-b2af-4a19e1ba31fc")
+		(property "Reference" "C142"
+			(at 247.65 110.4899 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "470nF"
+			(at 247.65 113.0299 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+			(at 244.8052 115.57 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "https://jlcpcb.com/partdetail/CCTC-TCC0603X7R474K500CT/C376839"
+			(at 243.84 111.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Unpolarized capacitor"
+			(at 243.84 111.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC Part #" "C376839"
+			(at 243.84 111.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "2"
+			(uuid "1e1d827e-0309-43ae-8510-76060fff5abc")
+		)
+		(pin "1"
+			(uuid "9296f691-0f6a-4354-ab6c-5afd45fc7fdb")
+		)
+		(instances
+			(project "Analyzer"
+				(path "/301d3136-95ea-4752-876b-0012fce8b8a6/a38ed4e8-2da7-40bf-baa0-ccf0c83c324b/831e3593-8d5c-4240-aa28-59414bded1e4"
+					(reference "C142")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:C")
 		(at 243.84 96.52 0)
 		(unit 1)
 		(body_style 1)
@@ -27101,6 +27383,99 @@
 			(project "Analyzer"
 				(path "/301d3136-95ea-4752-876b-0012fce8b8a6/a38ed4e8-2da7-40bf-baa0-ccf0c83c324b/831e3593-8d5c-4240-aa28-59414bded1e4"
 					(reference "C68")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:C")
+		(at 223.52 111.76 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "f5cfad3b-e1d8-4997-a9a3-3720e8e7ca34")
+		(property "Reference" "C143"
+			(at 227.33 110.4899 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "470nF"
+			(at 227.33 113.0299 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+			(at 224.4852 115.57 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "https://jlcpcb.com/partdetail/CCTC-TCC0603X7R474K500CT/C376839"
+			(at 223.52 111.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Unpolarized capacitor"
+			(at 223.52 111.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC Part #" "C376839"
+			(at 223.52 111.76 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "2"
+			(uuid "c829c819-f216-4329-983d-9391542da743")
+		)
+		(pin "1"
+			(uuid "a90b72ff-1bef-4375-b69b-250d70c0599a")
+		)
+		(instances
+			(project "Analyzer"
+				(path "/301d3136-95ea-4752-876b-0012fce8b8a6/a38ed4e8-2da7-40bf-baa0-ccf0c83c324b/831e3593-8d5c-4240-aa28-59414bded1e4"
+					(reference "C143")
 					(unit 1)
 				)
 			)
