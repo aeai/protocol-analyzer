@@ -60,10 +60,10 @@
           "hatch_smoothing_level": 0,
           "hatch_smoothing_value": 0.1,
           "hatch_thickness": 1.0,
-          "min_clearance": 0.5,
+          "min_clearance": 0.2,
           "min_island_area": 10.0,
           "min_thickness": 0.25,
-          "pad_connection": 1,
+          "pad_connection": 2,
           "remove_islands": 0,
           "thermal_relief_gap": 0.5,
           "thermal_relief_spoke_width": 0.5
@@ -146,7 +146,7 @@
       },
       "rules": {
         "max_error": 0.005,
-        "min_clearance": 0.15,
+        "min_clearance": 0.1,
         "min_connection": 0.15,
         "min_copper_edge_clearance": 0.3,
         "min_groove_width": 0.0,
@@ -159,9 +159,9 @@
         "min_text_height": 1.0,
         "min_text_thickness": 0.15,
         "min_through_hole_diameter": 0.2,
-        "min_track_width": 0.15,
-        "min_via_annular_width": 0.125,
-        "min_via_diameter": 0.5,
+        "min_track_width": 0.1,
+        "min_via_annular_width": 0.1,
+        "min_via_diameter": 0.45,
         "solder_mask_to_copper_clearance": 0.005,
         "use_height_for_length_calcs": true
       },
@@ -210,7 +210,11 @@
         }
       ],
       "track_widths": [
-        0.0
+        0.0,
+        0.1,
+        0.2,
+        0.4,
+        1.0
       ],
       "tuning_pattern_settings": {
         "diff_pair_defaults": {
@@ -242,6 +246,14 @@
         {
           "diameter": 0.0,
           "drill": 0.0
+        },
+        {
+          "diameter": 0.5,
+          "drill": 0.3
+        },
+        {
+          "diameter": 0.6,
+          "drill": 0.3
         }
       ],
       "zones_allow_external_fillets": false
@@ -526,6 +538,21 @@
         "wire_width": 6
       },
       {
+        "clearance": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "ProbePower",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 1,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.4,
+        "tuning_profile": "",
+        "via_diameter": 0.6,
+        "via_drill": 0.3
+      },
+      {
         "clearance": 0.19,
         "diff_pair_gap": 0.25,
         "diff_pair_width": 0.2,
@@ -549,19 +576,31 @@
     "netclass_patterns": [
       {
         "netclass": "USB",
-        "pattern": "D+"
+        "pattern": "*D+"
       },
       {
         "netclass": "USB",
-        "pattern": "D-"
+        "pattern": "*D-"
       },
       {
-        "netclass": "USB",
-        "pattern": "USB_DP"
+        "netclass": "Default",
+        "pattern": "*VBUS*"
       },
       {
-        "netclass": "USB",
-        "pattern": "USB_DN"
+        "netclass": "Default",
+        "pattern": "*VCC_*"
+      },
+      {
+        "netclass": "ProbePower",
+        "pattern": "*PROTECTED_3V3"
+      },
+      {
+        "netclass": "ProbePower",
+        "pattern": "*ISO_5V"
+      },
+      {
+        "netclass": "ProbePower",
+        "pattern": "*ISO_GND"
       }
     ]
   },

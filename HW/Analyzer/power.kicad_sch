@@ -4174,7 +4174,7 @@
 	)
 	(rectangle
 		(start 106.68 15.24)
-		(end 187.96 83.82)
+		(end 203.2 83.82)
 		(stroke
 			(width 0)
 			(type default)
@@ -4251,6 +4251,12 @@
 		(uuid "1393cb7e-6b92-4d56-bc65-f235cd22498c")
 	)
 	(junction
+		(at 175.26 62.23)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "13acbd73-aa36-4197-95e5-2fb5a0850c4c")
+	)
+	(junction
 		(at 93.98 101.6)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -4317,12 +4323,6 @@
 		(uuid "4e7f99e5-c39b-47b1-81d0-4f1e562531cb")
 	)
 	(junction
-		(at 175.26 25.4)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "62ab9fd4-7ae4-49da-8983-4a7767ba42d2")
-	)
-	(junction
 		(at 116.84 62.23)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -4357,6 +4357,12 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "92980e69-1fcf-4ca3-a197-3f291d833c13")
+	)
+	(junction
+		(at 175.26 25.4)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "95e1caac-66f1-41e4-b325-5045b4ce5fcf")
 	)
 	(junction
 		(at 106.68 140.97)
@@ -4417,6 +4423,12 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "d787c5f2-9c26-4eba-90ad-6e187c15598b")
+	)
+	(junction
+		(at 186.69 25.4)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "f509561b-cb6f-4778-93cd-371d2c190589")
 	)
 	(no_connect
 		(at 133.35 134.62)
@@ -4512,6 +4524,16 @@
 	)
 	(wire
 		(pts
+			(xy 186.69 33.02) (xy 186.69 62.23)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "0bb359eb-a53b-41c8-90e4-3013536d3c48")
+	)
+	(wire
+		(pts
 			(xy 49.53 38.1) (xy 49.53 41.91)
 		)
 		(stroke
@@ -4559,6 +4581,16 @@
 			(type default)
 		)
 		(uuid "1792199e-2f13-4999-a484-898640dc7632")
+	)
+	(wire
+		(pts
+			(xy 186.69 25.4) (xy 193.04 25.4)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "1862253b-1d16-4c51-80a4-908c8a310108")
 	)
 	(wire
 		(pts
@@ -4769,6 +4801,16 @@
 			(type default)
 		)
 		(uuid "3e3be685-c859-4df7-aabe-5fd1c92f6753")
+	)
+	(wire
+		(pts
+			(xy 186.69 62.23) (xy 175.26 62.23)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3e5b514e-67ad-43cd-b378-8d395a1e796c")
 	)
 	(wire
 		(pts
@@ -5172,7 +5214,7 @@
 	)
 	(wire
 		(pts
-			(xy 177.8 30.48) (xy 172.72 30.48)
+			(xy 176.53 30.48) (xy 172.72 30.48)
 		)
 		(stroke
 			(width 0)
@@ -5482,7 +5524,7 @@
 	)
 	(wire
 		(pts
-			(xy 175.26 25.4) (xy 179.07 25.4)
+			(xy 175.26 25.4) (xy 186.69 25.4)
 		)
 		(stroke
 			(width 0)
@@ -5765,7 +5807,7 @@
 	)
 	(hierarchical_label "VBUS"
 		(shape output)
-		(at 179.07 25.4 0)
+		(at 193.04 25.4 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -6191,6 +6233,99 @@
 			(project "Analyzer"
 				(path "/301d3136-95ea-4752-876b-0012fce8b8a6/038d9b65-cc5e-493a-844e-e3bb3de8beff"
 					(reference "U4")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:C")
+		(at 186.69 29.21 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "060e180c-478f-492f-9db1-cc14f78f6123")
+		(property "Reference" "C147"
+			(at 190.5 27.9399 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "1uF"
+			(at 190.5 30.4799 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+			(at 187.6552 33.02 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "https://jlcpcb.com/partdetail/16531-CL10A105KB8NNNC/C15849"
+			(at 186.69 29.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Unpolarized capacitor"
+			(at 186.69 29.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC Part #" "C15849"
+			(at 186.69 29.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "2"
+			(uuid "88f63159-1ab6-45fa-9c12-c4d490fb395d")
+		)
+		(pin "1"
+			(uuid "146dfa53-22d6-47a1-84b2-0bce77c372ad")
+		)
+		(instances
+			(project "Analyzer"
+				(path "/301d3136-95ea-4752-876b-0012fce8b8a6/038d9b65-cc5e-493a-844e-e3bb3de8beff"
+					(reference "C147")
 					(unit 1)
 				)
 			)
@@ -6998,7 +7133,7 @@
 	)
 	(symbol
 		(lib_id "Connector:TestPoint")
-		(at 177.8 30.48 270)
+		(at 176.53 30.48 270)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -7008,7 +7143,7 @@
 		(dnp no)
 		(uuid "5c855afb-4816-432e-980f-0858c4d2505a")
 		(property "Reference" "TP6"
-			(at 178.308 32.8862 90)
+			(at 177.038 32.8862 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7019,7 +7154,7 @@
 			)
 		)
 		(property "Value" "FLT"
-			(at 178.308 35.4262 90)
+			(at 177.038 35.4262 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -7030,7 +7165,7 @@
 			)
 		)
 		(property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm"
-			(at 177.8 35.56 0)
+			(at 176.53 35.56 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7041,7 +7176,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 177.8 35.56 0)
+			(at 176.53 35.56 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7052,7 +7187,7 @@
 			)
 		)
 		(property "Description" "test point"
-			(at 177.8 30.48 0)
+			(at 176.53 30.48 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7356,7 +7491,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
 			(at 55.372 71.12 90)
 			(hide yes)
 			(show_name no)
@@ -7367,7 +7502,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://jlcpcb.com/partdetail/28584-0805W8F5101T5E/C27834"
+		(property "Datasheet" "https://jlcpcb.com/partdetail/23913-0603WAF5101T5E/C23186"
 			(at 57.15 71.12 0)
 			(hide yes)
 			(show_name no)
@@ -7389,7 +7524,7 @@
 				)
 			)
 		)
-		(property "LCSC Part #" "C27834"
+		(property "LCSC Part #" "C23186"
 			(at 57.15 71.12 0)
 			(hide yes)
 			(show_name no)
@@ -8867,7 +9002,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
 			(at 64.262 71.12 90)
 			(hide yes)
 			(show_name no)
@@ -8878,7 +9013,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://jlcpcb.com/partdetail/28584-0805W8F5101T5E/C27834"
+		(property "Datasheet" "https://jlcpcb.com/partdetail/23913-0603WAF5101T5E/C23186"
 			(at 66.04 71.12 0)
 			(hide yes)
 			(show_name no)
@@ -8900,7 +9035,7 @@
 				)
 			)
 		)
-		(property "LCSC Part #" "C27834"
+		(property "LCSC Part #" "C23186"
 			(at 66.04 71.12 0)
 			(hide yes)
 			(show_name no)

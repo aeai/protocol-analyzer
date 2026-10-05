@@ -1,0 +1,18 @@
+(version 1)
+
+(rule "BGA fanout"
+	(condition "A.intersectsCourtyard('U1') || B.intersectsCourtyard('U1')")
+	(constraint clearance (min 0.1mm))
+	(constraint track_width (min 0.1mm) (opt 0.1mm))
+	(constraint via_diameter (min 0.5mm) (opt 0.5mm))
+	(constraint hole_size (min 0.3mm) (opt 0.3mm))
+	(constraint annular_width (min 0.1mm)))
+
+(rule "ISO barrier"
+	(condition "(A.NetName == '*ISO_5V' || A.NetName == '*ISO_GND') && B.NetName != '*ISO_5V' && B.NetName != '*ISO_GND' && B.NetName != '' && B.NetName != 'unconnected-*'")
+	(constraint clearance (min 1.0mm))
+	(constraint creepage (min 1.0mm)))
+
+(rule "TCA6424A QFN corner pads"
+	(condition "A.memberOfFootprint('IC1') && B.memberOfFootprint('IC1')")
+	(constraint clearance (min 0.1mm)))
