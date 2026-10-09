@@ -16,3 +16,7 @@
 (rule "TCA6424A QFN corner pads"
 	(condition "A.memberOfFootprint('IC1') && B.memberOfFootprint('IC1')")
 	(constraint clearance (min 0.1mm)))
+
+(rule "BGA power dog-bones"
+	(condition "A.Type == 'Track' && A.intersectsCourtyard('U1') && (A.NetName == '/FPGA/VCC_*' || A.NetName == 'GND')")
+	(constraint track_width (min 0.2mm) (opt 0.3mm)))

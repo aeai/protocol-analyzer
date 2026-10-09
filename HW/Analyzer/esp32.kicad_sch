@@ -3042,22 +3042,10 @@
 		(uuid "3a5d7044-efdd-4765-ab42-4c8fcf096c5f")
 	)
 	(junction
-		(at 219.71 57.15)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "3a7cca47-9d43-42ee-b77c-f8d73c680ddf")
-	)
-	(junction
 		(at 109.22 72.39)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "3e882fac-4c49-4b1c-b27a-f038d3e5c5ed")
-	)
-	(junction
-		(at 238.76 48.26)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "4fb8b7d7-b8d3-4342-ab09-d06d6822f8e1")
 	)
 	(junction
 		(at 228.6 135.89)
@@ -3112,6 +3100,18 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "c2e13b19-2453-4926-8c40-007a5ec41f70")
+	)
+	(junction
+		(at 219.71 57.15)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "c6c3aa41-0b9c-4a71-870f-24c966b83ef9")
+	)
+	(junction
+		(at 238.76 48.26)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "ca3c8c8d-7724-4cfd-968d-2928efb757fb")
 	)
 	(junction
 		(at 85.09 102.87)
@@ -3693,16 +3693,6 @@
 	)
 	(wire
 		(pts
-			(xy 228.6 57.15) (xy 219.71 57.15)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "0a1c37fb-82be-4c8b-8af2-b417cc0b0fa7")
-	)
-	(wire
-		(pts
 			(xy 50.8 125.73) (xy 52.07 125.73)
 		)
 		(stroke
@@ -3740,16 +3730,6 @@
 			(type default)
 		)
 		(uuid "0e993edc-13ba-4e1a-8165-18fb8e79c061")
-	)
-	(wire
-		(pts
-			(xy 219.71 48.26) (xy 238.76 48.26)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "0f7e1c88-b89d-401a-ad9b-aac4eaead4b0")
 	)
 	(wire
 		(pts
@@ -3853,7 +3833,7 @@
 	)
 	(wire
 		(pts
-			(xy 219.71 57.15) (xy 186.69 57.15)
+			(xy 186.69 57.15) (xy 219.71 57.15)
 		)
 		(stroke
 			(width 0)
@@ -4253,7 +4233,7 @@
 	)
 	(wire
 		(pts
-			(xy 238.76 48.26) (xy 241.3 48.26)
+			(xy 219.71 48.26) (xy 238.76 48.26)
 		)
 		(stroke
 			(width 0)
@@ -4713,6 +4693,16 @@
 	)
 	(wire
 		(pts
+			(xy 219.71 57.15) (xy 228.6 57.15)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "87d7cfbb-5f89-4623-94ad-f24e111d3b63")
+	)
+	(wire
+		(pts
 			(xy 226.06 152.4) (xy 226.06 156.21)
 		)
 		(stroke
@@ -5040,6 +5030,16 @@
 			(type default)
 		)
 		(uuid "b04ac083-264e-47bd-b6e2-e519ad433a88")
+	)
+	(wire
+		(pts
+			(xy 238.76 48.26) (xy 241.3 48.26)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b1224711-afc6-4be7-9b40-0528eded31b4")
 	)
 	(wire
 		(pts
@@ -8771,98 +8771,6 @@
 	)
 	(symbol
 		(lib_id "Device:R")
-		(at 219.71 53.34 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "a9658ce2-09de-43de-b50c-6fa65b04fb27")
-		(property "Reference" "R16"
-			(at 221.996 55.118 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "4K7"
-			(at 224.536 55.118 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
-			(at 217.932 53.34 90)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" "https://jlcpcb.com/partdetail/18361-0805W8F4701T5E/C17673"
-			(at 219.71 53.34 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Resistor"
-			(at 219.71 53.34 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC Part #" "C17673"
-			(at 219.71 53.34 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "0082a02d-5476-4353-b044-ad532c04d431")
-		)
-		(pin "2"
-			(uuid "cea7652e-df5e-47b9-8634-1188d479c42e")
-		)
-		(instances
-			(project "Analyzer"
-				(path "/301d3136-95ea-4752-876b-0012fce8b8a6/56669a69-de0c-49ec-abcd-7bd4a63665b8"
-					(reference "R16")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:R")
 		(at 168.91 125.73 180)
 		(unit 1)
 		(body_style 1)
@@ -9026,6 +8934,99 @@
 			(project "Analyzer"
 				(path "/301d3136-95ea-4752-876b-0012fce8b8a6/56669a69-de0c-49ec-abcd-7bd4a63665b8"
 					(reference "#PWR07")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 238.76 52.07 0)
+		(mirror y)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "ad93f53a-dbeb-43aa-aff3-b11e4ef5bf9e")
+		(property "Reference" "R55"
+			(at 233.426 51.054 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "4K7"
+			(at 233.426 53.34 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 240.538 52.07 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "https://jlcpcb.com/partdetail/23889-0603WAF4701T5E/C23162"
+			(at 238.76 52.07 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 238.76 52.07 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC Part #" "C23162"
+			(at 238.76 52.07 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "8886476d-7f5a-4efc-b543-980da5addfe0")
+		)
+		(pin "2"
+			(uuid "f724595f-161d-42b6-91ab-42db28285e40")
+		)
+		(instances
+			(project "Analyzer"
+				(path "/301d3136-95ea-4752-876b-0012fce8b8a6/56669a69-de0c-49ec-abcd-7bd4a63665b8"
+					(reference "R55")
 					(unit 1)
 				)
 			)
@@ -9433,98 +9434,6 @@
 			(project "Analyzer"
 				(path "/301d3136-95ea-4752-876b-0012fce8b8a6/56669a69-de0c-49ec-abcd-7bd4a63665b8"
 					(reference "LED6")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:R")
-		(at 238.76 52.07 180)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "c1b67e76-cdc3-4d47-9dae-9e72c04d2bb9")
-		(property "Reference" "R17"
-			(at 236.474 50.292 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "4K7"
-			(at 233.934 50.292 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "Resistor_SMD:R_0805_2012Metric"
-			(at 240.538 52.07 90)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" "https://jlcpcb.com/partdetail/18361-0805W8F4701T5E/C17673"
-			(at 238.76 52.07 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Resistor"
-			(at 238.76 52.07 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "LCSC Part #" "C17673"
-			(at 238.76 52.07 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "a65f3a48-fcd0-489a-9201-197d52b2b555")
-		)
-		(pin "2"
-			(uuid "38eefc23-9d79-4330-8077-b389d4b70762")
-		)
-		(instances
-			(project "Analyzer"
-				(path "/301d3136-95ea-4752-876b-0012fce8b8a6/56669a69-de0c-49ec-abcd-7bd4a63665b8"
-					(reference "R17")
 					(unit 1)
 				)
 			)
@@ -9984,6 +9893,100 @@
 			(project "Analyzer"
 				(path "/301d3136-95ea-4752-876b-0012fce8b8a6/56669a69-de0c-49ec-abcd-7bd4a63665b8"
 					(reference "#PWR06")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 219.71 53.34 0)
+		(mirror y)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "d5217a34-6c38-4a34-9a6a-b48f62854a2c")
+		(property "Reference" "R54"
+			(at 222.25 52.0699 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "4K7"
+			(at 222.25 54.6099 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 221.488 53.34 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "https://jlcpcb.com/partdetail/23889-0603WAF4701T5E/C23162"
+			(at 219.71 53.34 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 219.71 53.34 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC Part #" "C23162"
+			(at 219.71 53.34 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "ee5dcf9e-64fd-43a9-b5e7-f2573423fd1e")
+		)
+		(pin "2"
+			(uuid "294c9eb0-3729-4b25-aaa6-8f905bb066f5")
+		)
+		(instances
+			(project "Analyzer"
+				(path "/301d3136-95ea-4752-876b-0012fce8b8a6/56669a69-de0c-49ec-abcd-7bd4a63665b8"
+					(reference "R54")
 					(unit 1)
 				)
 			)
