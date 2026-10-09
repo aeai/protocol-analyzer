@@ -65661,7 +65661,7 @@
 		(uuid "34722b7e-359d-4408-9fe1-ea9da1b1e456")
 	)
 	(segment
-		(start 97.777495 101.5)
+		(start 97.8 101.5)
 		(end 98.177496 101.1)
 		(width 0.3)
 		(layer "F.Cu")
@@ -67472,7 +67472,7 @@
 		(uuid "03e7b738-4bac-432c-b987-ec4fd3065fcd")
 	)
 	(via
-		(at 97.777495 101.5)
+		(at 97.8 101.5)
 		(size 0.5)
 		(drill 0.3)
 		(layers "F.Cu" "B.Cu")
@@ -71441,7 +71441,7 @@
 		(uuid "3621be99-f08d-4903-9fec-e24dcde4bcb5")
 	)
 	(segment
-		(start 102.61109 98.28891)
+		(start 102.6 98.3)
 		(end 102.61109 98.31109)
 		(width 0.3)
 		(layer "F.Cu")
@@ -72045,7 +72045,7 @@
 		(uuid "d0a8e461-030e-46e5-bf6c-3ab2d0b1b8ff")
 	)
 	(via
-		(at 102.61109 98.28891)
+		(at 102.6 98.3)
 		(size 0.5)
 		(drill 0.3)
 		(layers "F.Cu" "B.Cu")
@@ -72296,7 +72296,7 @@
 	)
 	(segment
 		(start 101.01 95.11)
-		(end 101.01 95.1)
+		(end 101 95.1)
 		(width 0.3)
 		(layer "F.Cu")
 		(net "/FPGA/VCC_3V3")
@@ -72392,7 +72392,7 @@
 	)
 	(segment
 		(start 101.4 103.522507)
-		(end 101.000001 103.922506)
+		(end 101 103.9)
 		(width 0.3)
 		(layer "F.Cu")
 		(net "/FPGA/VCC_3V3")
@@ -73464,7 +73464,7 @@
 	)
 	(segment
 		(start 104.6 93.9)
-		(end 105.01109 93.48891)
+		(end 105 93.5)
 		(width 0.3)
 		(layer "F.Cu")
 		(net "/FPGA/VCC_3V3")
@@ -73600,7 +73600,7 @@
 		(uuid "0c225d72-1985-4eec-b629-6c9212419beb")
 	)
 	(via
-		(at 101.01 95.1)
+		(at 101 95.1)
 		(size 0.5)
 		(drill 0.3)
 		(layers "F.Cu" "B.Cu")
@@ -74173,7 +74173,7 @@
 		(uuid "a29403e1-b62a-4e77-bac0-c541a9116211")
 	)
 	(via
-		(at 101.000001 103.922506)
+		(at 101 103.9)
 		(size 0.5)
 		(drill 0.3)
 		(layers "F.Cu" "B.Cu")
@@ -74345,7 +74345,7 @@
 		(uuid "d34b75f7-663c-4a3b-add7-5aa0eee69aa9")
 	)
 	(via
-		(at 105.01109 93.48891)
+		(at 105 93.5)
 		(size 0.5)
 		(drill 0.3)
 		(layers "F.Cu" "B.Cu")
@@ -75608,14 +75608,14 @@
 	)
 	(segment
 		(start 99.8 95.475665)
-		(end 99.44111 95.116775)
+		(end 99.4 95.1)
 		(width 0.1)
 		(layer "F.Cu")
 		(net "/FPGA/DVP.DATA0")
 		(uuid "8acf762c-fa0f-49f9-a31b-95d27ecc5d3f")
 	)
 	(via
-		(at 99.44111 95.116775)
+		(at 99.4 95.1)
 		(size 0.5)
 		(drill 0.3)
 		(layers "F.Cu" "B.Cu")
@@ -75679,7 +75679,7 @@
 		(uuid "cfc87d03-90bc-4d8b-99bc-b2c81a567a66")
 	)
 	(segment
-		(start 99.44111 95.116775)
+		(start 99.4 95.1)
 		(end 99.824335 95.5)
 		(width 0.1)
 		(layer "B.Cu")
@@ -75688,7 +75688,7 @@
 	)
 	(segment
 		(start 99 95.477755)
-		(end 98.606072 95.083827)
+		(end 98.6 95.1)
 		(width 0.1)
 		(layer "F.Cu")
 		(net "/FPGA/DVP.DATA1")
@@ -75703,28 +75703,12 @@
 		(uuid "f586ede7-faa7-4c80-9c05-40a4e32c84da")
 	)
 	(via
-		(at 98.606072 95.083827)
+		(at 98.6 95.1)
 		(size 0.5)
 		(drill 0.3)
 		(layers "F.Cu" "B.Cu")
 		(net "/FPGA/DVP.DATA1")
 		(uuid "7019925f-80c3-4ac5-a727-d6b2d01a0162")
-	)
-	(segment
-		(start 98.606072 95.083827)
-		(end 98.979899 94.71)
-		(width 0.1)
-		(layer "B.Cu")
-		(net "/FPGA/DVP.DATA1")
-		(uuid "6e383c82-2174-4caa-9d2f-2d69e881d7c6")
-	)
-	(segment
-		(start 98.979899 94.71)
-		(end 100.7 94.71)
-		(width 0.1)
-		(layer "B.Cu")
-		(net "/FPGA/DVP.DATA1")
-		(uuid "e39a45e2-16a3-445e-b17b-f268a9818859")
 	)
 	(segment
 		(start 99.8 97.1)
@@ -75736,14 +75720,14 @@
 	)
 	(segment
 		(start 99.8 97.076687)
-		(end 99.432648 96.709335)
+		(end 99.4 96.7)
 		(width 0.1)
 		(layer "F.Cu")
 		(net "/FPGA/DVP.DATA2")
 		(uuid "b28f84cb-145a-49ad-9c53-20dea206db58")
 	)
 	(via
-		(at 99.432648 96.709335)
+		(at 99.4 96.7)
 		(size 0.5)
 		(drill 0.3)
 		(layers "F.Cu" "B.Cu")
@@ -75752,7 +75736,7 @@
 	)
 	(segment
 		(start 99 97.089899)
-		(end 98.593928 96.683827)
+		(end 98.6 96.7)
 		(width 0.1)
 		(layer "F.Cu")
 		(net "/FPGA/DVP.DATA3")
@@ -75767,7 +75751,7 @@
 		(uuid "dfa27a03-4d82-4628-9770-151f90bb688a")
 	)
 	(via
-		(at 98.593928 96.683827)
+		(at 98.6 96.7)
 		(size 0.5)
 		(drill 0.3)
 		(layers "F.Cu" "B.Cu")
@@ -75800,14 +75784,14 @@
 	)
 	(segment
 		(start 98.2 95.48)
-		(end 97.81 95.09)
+		(end 97.8 95.1)
 		(width 0.1)
 		(layer "F.Cu")
 		(net "/FPGA/DVP.DATA5")
 		(uuid "8e004544-ab7b-463b-b620-e9b4d1f6030c")
 	)
 	(via
-		(at 97.81 95.09)
+		(at 97.8 95.1)
 		(size 0.5)
 		(drill 0.3)
 		(layers "F.Cu" "B.Cu")
@@ -77424,7 +77408,7 @@
 	)
 	(segment
 		(start 103.822178 100.3)
-		(end 104.211089 100.688911)
+		(end 104.2 100.7)
 		(width 0.4)
 		(layer "F.Cu")
 		(net "XADCGND")
@@ -77527,7 +77511,7 @@
 		(uuid "f39c1a7f-afbc-4bf3-acdb-ef256e68037c")
 	)
 	(via
-		(at 104.211089 100.688911)
+		(at 104.2 100.7)
 		(size 0.5)
 		(drill 0.3)
 		(layers "F.Cu" "B.Cu")
@@ -77551,7 +77535,7 @@
 		(uuid "0c997f53-00ec-40b6-965a-19afbc62ed14")
 	)
 	(segment
-		(start 104.211089 100.688911)
+		(start 104.2 100.7)
 		(end 103.682178 100.16)
 		(width 0.15)
 		(layer "B.Cu")
@@ -78320,7 +78304,7 @@
 	)
 	(segment
 		(start 104.61 98.7)
-		(end 105.01 98.3)
+		(end 105 98.3)
 		(width 0.4)
 		(layer "F.Cu")
 		(net "/FPGA/XADC_1V8")
@@ -78375,7 +78359,7 @@
 		(uuid "de7a6589-e99c-46df-b5fc-29ba4cbf44bf")
 	)
 	(via
-		(at 105.01 98.3)
+		(at 105 98.3)
 		(size 0.5)
 		(drill 0.3)
 		(layers "F.Cu" "B.Cu")
@@ -78399,7 +78383,7 @@
 		(uuid "48f4a564-9727-4cb6-bf46-21e3c5453675")
 	)
 	(segment
-		(start 105.01 98.3)
+		(start 105 98.3)
 		(end 103.66 99.65)
 		(width 0.15)
 		(layer "B.Cu")
@@ -78824,7 +78808,7 @@
 	)
 	(segment
 		(start 104.6 100.3)
-		(end 105.011089 100.711089)
+		(end 105 100.7)
 		(width 0.4)
 		(layer "F.Cu")
 		(net "/FPGA/XADCVREF")
@@ -78871,7 +78855,7 @@
 		(uuid "ca047e49-2d1c-4d6a-8152-ae027fce3691")
 	)
 	(via
-		(at 105.011089 100.711089)
+		(at 105 100.7)
 		(size 0.5)
 		(drill 0.3)
 		(layers "F.Cu" "B.Cu")
@@ -78887,7 +78871,7 @@
 		(uuid "c0f8c20b-c9e4-4d56-b1bd-f597be966762")
 	)
 	(segment
-		(start 105.011089 100.711089)
+		(start 105 100.7)
 		(end 104.202 99.902)
 		(width 0.15)
 		(layer "B.Cu")
@@ -79232,14 +79216,14 @@
 	)
 	(segment
 		(start 101.4 94.677752)
-		(end 101.016309 94.294061)
+		(end 101 94.3)
 		(width 0.1)
 		(layer "F.Cu")
 		(net "/FPGA/P0.DATA0")
 		(uuid "b0af9f10-3f11-4c82-9c24-1be2fca53df6")
 	)
 	(via
-		(at 101.016309 94.294061)
+		(at 101 94.3)
 		(size 0.5)
 		(drill 0.3)
 		(layers "F.Cu" "B.Cu")
@@ -79296,14 +79280,14 @@
 	)
 	(segment
 		(start 100.6 94.677087)
-		(end 100.22835 94.305437)
+		(end 100.2 94.3)
 		(width 0.1)
 		(layer "F.Cu")
 		(net "/FPGA/P0.DATA1")
 		(uuid "b209c26d-1f7d-4338-8b8e-954fb56e9d74")
 	)
 	(via
-		(at 100.22835 94.305437)
+		(at 100.2 94.3)
 		(size 0.5)
 		(drill 0.3)
 		(layers "F.Cu" "B.Cu")
@@ -79312,7 +79296,7 @@
 	)
 	(segment
 		(start 102.2 94.689899)
-		(end 101.793928 94.283827)
+		(end 101.8 94.3)
 		(width 0.1)
 		(layer "F.Cu")
 		(net "/FPGA/P0.DATA5")
@@ -79327,7 +79311,7 @@
 		(uuid "6f408029-6eb9-4e8b-821d-0e6e323a1831")
 	)
 	(via
-		(at 101.793928 94.283827)
+		(at 101.8 94.3)
 		(size 0.5)
 		(drill 0.3)
 		(layers "F.Cu" "B.Cu")
@@ -79336,7 +79320,7 @@
 	)
 	(segment
 		(start 102.2 93.877536)
-		(end 101.800725 93.478261)
+		(end 101.8 93.5)
 		(width 0.1)
 		(layer "F.Cu")
 		(net "/FPGA/P0.DATA2")
@@ -79351,7 +79335,7 @@
 		(uuid "606c6565-b201-4a55-b8be-b7bca6867780")
 	)
 	(via
-		(at 101.800725 93.478261)
+		(at 101.8 93.5)
 		(size 0.5)
 		(drill 0.3)
 		(layers "F.Cu" "B.Cu")
@@ -79360,7 +79344,7 @@
 	)
 	(segment
 		(start 98.18 94.7)
-		(end 97.8 94.32)
+		(end 97.8 94.3)
 		(width 0.1)
 		(layer "F.Cu")
 		(net "/FPGA/P0.DATA6")
@@ -79375,7 +79359,7 @@
 		(uuid "88997e82-4800-4d2b-8a1f-b9e7ce762054")
 	)
 	(via
-		(at 97.8 94.32)
+		(at 97.8 94.3)
 		(size 0.5)
 		(drill 0.3)
 		(layers "F.Cu" "B.Cu")
@@ -79384,7 +79368,7 @@
 	)
 	(segment
 		(start 101.4 93.89)
-		(end 101.02 93.51)
+		(end 101 93.5)
 		(width 0.1)
 		(layer "F.Cu")
 		(net "/FPGA/P0.DATA3")
@@ -79399,7 +79383,7 @@
 		(uuid "47008e2a-5432-4dd6-8719-9bfb4a98a28d")
 	)
 	(via
-		(at 101.02 93.51)
+		(at 101 93.5)
 		(size 0.5)
 		(drill 0.3)
 		(layers "F.Cu" "B.Cu")
@@ -79479,7 +79463,7 @@
 		(uuid "19d111b1-0420-4465-a174-6399c4350829")
 	)
 	(segment
-		(start 102.6 95.09)
+		(start 102.6 95.1)
 		(end 102.6 95.12)
 		(width 0.1)
 		(layer "F.Cu")
@@ -79495,7 +79479,7 @@
 		(uuid "df4ab1c2-d8d9-4f83-bbaa-1a912def8e47")
 	)
 	(via
-		(at 102.6 95.09)
+		(at 102.6 95.1)
 		(size 0.5)
 		(drill 0.3)
 		(layers "F.Cu" "B.Cu")
@@ -79576,14 +79560,14 @@
 	)
 	(segment
 		(start 103.82218 105.1)
-		(end 104.21109 105.48891)
+		(end 104.2 105.5)
 		(width 0.15)
 		(layer "F.Cu")
 		(net "/FPGA/fpga_indicators/Led2")
 		(uuid "dd90ee0a-fcbe-40bf-8bc3-6bf0c1f7a5aa")
 	)
 	(via
-		(at 104.21109 105.48891)
+		(at 104.2 105.5)
 		(size 0.5)
 		(drill 0.3)
 		(layers "F.Cu" "B.Cu")
@@ -79992,14 +79976,14 @@
 	)
 	(segment
 		(start 99.8 93.877752)
-		(end 99.416309 93.494061)
+		(end 99.4 93.5)
 		(width 0.1)
 		(layer "F.Cu")
 		(net "/FPGA/P3.DATA3")
 		(uuid "5bc5925b-6a95-41e6-985b-ea22738601fc")
 	)
 	(via
-		(at 99.416309 93.494061)
+		(at 99.4 93.5)
 		(size 0.5)
 		(drill 0.3)
 		(layers "F.Cu" "B.Cu")
@@ -80008,7 +79992,7 @@
 	)
 	(segment
 		(start 99.79 94.7)
-		(end 99.4 94.31)
+		(end 99.4 94.3)
 		(width 0.1)
 		(layer "F.Cu")
 		(net "/FPGA/P3.DATA2")
@@ -80023,7 +80007,7 @@
 		(uuid "e620a9f7-8a8e-406e-bcdb-f6893fc2c00c")
 	)
 	(via
-		(at 99.4 94.31)
+		(at 99.4 94.3)
 		(size 0.5)
 		(drill 0.3)
 		(layers "F.Cu" "B.Cu")
@@ -80088,7 +80072,7 @@
 	)
 	(segment
 		(start 104.6 105.122505)
-		(end 105.000001 105.522506)
+		(end 105 105.5)
 		(width 0.15)
 		(layer "F.Cu")
 		(net "/FPGA/fpga_indicators/Led3")
@@ -80111,7 +80095,7 @@
 		(uuid "d6e9a9c9-12c3-40ad-b261-edc6e3f0fff5")
 	)
 	(via
-		(at 105.000001 105.522506)
+		(at 105 105.5)
 		(size 0.5)
 		(drill 0.3)
 		(layers "F.Cu" "B.Cu")
@@ -80143,7 +80127,7 @@
 		(uuid "69602811-715e-4167-ad44-74a4cd987661")
 	)
 	(segment
-		(start 105.000001 105.522506)
+		(start 105 105.5)
 		(end 107.102495 107.625)
 		(width 0.15)
 		(layer "B.Cu")
