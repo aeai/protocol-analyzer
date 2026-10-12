@@ -22,7 +22,7 @@
 #define PIN_D2 6
 #define PIN_D3 7
 #define PIN_D4 8
-#define PIN_D5 9
+#define PIN_D5 18
 #define PIN_D6 38
 #define PIN_D7 15
 #define PIN_VSYNC 16

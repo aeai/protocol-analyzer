@@ -2220,10 +2220,10 @@
 		(uuid "36df560c-a428-4651-b7ea-7565f5aee319")
 	)
 	(junction
-		(at 172.72 115.57)
+		(at 172.72 113.03)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "371bd697-8fce-477a-b6ff-f00723fb7da6")
+		(uuid "3980ca77-4196-45f8-9175-674e8ced897a")
 	)
 	(junction
 		(at 99.06 83.82)
@@ -2242,6 +2242,12 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "4ac3724f-6f72-4531-83eb-2ce2ce54b4ca")
+	)
+	(junction
+		(at 151.13 83.82)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "4b408520-edd6-49ef-80eb-7e4336b3ed44")
 	)
 	(junction
 		(at 233.68 102.87)
@@ -2278,6 +2284,18 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "7cdba00e-64a2-4e2f-a237-f779abe05cb6")
+	)
+	(junction
+		(at 158.75 88.9)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "81d5692c-1baf-4d0d-872a-ed84996a5330")
+	)
+	(junction
+		(at 158.75 83.82)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "82857b9d-3798-4274-ac81-155cdf605f9a")
 	)
 	(junction
 		(at 157.48 118.11)
@@ -2320,6 +2338,12 @@
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "a3cfdaa3-7bd6-4bd6-a0e7-1163ed1036de")
+	)
+	(junction
+		(at 151.13 88.9)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "aa88fc7c-d950-49e7-92ff-e13c28780f2e")
 	)
 	(junction
 		(at 30.48 76.2)
@@ -2599,6 +2623,16 @@
 	)
 	(wire
 		(pts
+			(xy 148.59 83.82) (xy 151.13 83.82)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "0adc3d1f-70dc-4034-82b4-f842ceb06e3f")
+	)
+	(wire
+		(pts
 			(xy 62.23 40.64) (xy 76.2 40.64)
 		)
 		(stroke
@@ -2719,6 +2753,16 @@
 	)
 	(wire
 		(pts
+			(xy 158.75 83.82) (xy 162.56 83.82)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "291b750a-a9b2-4f7d-bcca-af7ff607c3a1")
+	)
+	(wire
+		(pts
 			(xy 90.17 86.36) (xy 90.17 88.9)
 		)
 		(stroke
@@ -2759,16 +2803,6 @@
 	)
 	(wire
 		(pts
-			(xy 177.8 113.03) (xy 181.61 113.03)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "2ef6a044-dd13-418a-83d7-afbef2cdcd70")
-	)
-	(wire
-		(pts
 			(xy 142.24 100.33) (xy 180.34 100.33)
 		)
 		(stroke
@@ -2786,16 +2820,6 @@
 			(type default)
 		)
 		(uuid "3077ec9e-c1eb-48a0-9cff-68428c55be4c")
-	)
-	(wire
-		(pts
-			(xy 140.97 115.57) (xy 172.72 115.57)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "30f07e4d-fcb6-401d-a70d-dd96691012cf")
 	)
 	(wire
 		(pts
@@ -2939,6 +2963,16 @@
 	)
 	(wire
 		(pts
+			(xy 177.8 115.57) (xy 181.61 115.57)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4a2b2f3d-e38a-45ff-abd5-2c36a34b5dcf")
+	)
+	(wire
+		(pts
 			(xy 99.06 76.2) (xy 111.76 76.2)
 		)
 		(stroke
@@ -3019,6 +3053,16 @@
 	)
 	(wire
 		(pts
+			(xy 151.13 88.9) (xy 151.13 93.98)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "55fa8a09-0f86-41b9-b3d5-d7b59ff581b3")
+	)
+	(wire
+		(pts
 			(xy 62.23 144.78) (xy 119.38 144.78)
 		)
 		(stroke
@@ -3079,7 +3123,7 @@
 	)
 	(wire
 		(pts
-			(xy 172.72 115.57) (xy 172.72 124.46)
+			(xy 172.72 113.03) (xy 172.72 124.46)
 		)
 		(stroke
 			(width 0)
@@ -3166,16 +3210,6 @@
 			(type default)
 		)
 		(uuid "6a43a466-3490-4335-8474-be6212c7bd4d")
-	)
-	(wire
-		(pts
-			(xy 172.72 115.57) (xy 181.61 115.57)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "6c316885-8c08-42e0-b72e-948e3ca3d6c6")
 	)
 	(wire
 		(pts
@@ -3459,6 +3493,16 @@
 	)
 	(wire
 		(pts
+			(xy 158.75 88.9) (xy 158.75 93.98)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "99f9cd73-1462-4ee2-84a2-2740889c9e4c")
+	)
+	(wire
+		(pts
 			(xy 233.68 95.25) (xy 233.68 102.87)
 		)
 		(stroke
@@ -3499,6 +3543,16 @@
 	)
 	(wire
 		(pts
+			(xy 151.13 83.82) (xy 151.13 88.9)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a816c643-c26c-4890-bd53-c205767edc7e")
+	)
+	(wire
+		(pts
 			(xy 119.38 144.78) (xy 119.38 128.27)
 		)
 		(stroke
@@ -3516,6 +3570,16 @@
 			(type default)
 		)
 		(uuid "ac1bf1a8-321e-48f1-ac9e-bd4924768963")
+	)
+	(wire
+		(pts
+			(xy 158.75 83.82) (xy 158.75 88.9)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ad50eb6f-4bfe-4e01-adfc-db8990e7e3c2")
 	)
 	(wire
 		(pts
@@ -3726,6 +3790,16 @@
 			(type default)
 		)
 		(uuid "d9435fb2-bdfd-44e3-a555-8b5d00771666")
+	)
+	(wire
+		(pts
+			(xy 140.97 113.03) (xy 172.72 113.03)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "dbeb164a-d917-4570-b4e2-17965061b279")
 	)
 	(wire
 		(pts
@@ -3949,6 +4023,16 @@
 	)
 	(wire
 		(pts
+			(xy 172.72 113.03) (xy 181.61 113.03)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f62f79ec-4212-44e2-9df7-5cf148af1e83")
+	)
+	(wire
+		(pts
 			(xy 87.63 93.98) (xy 93.98 93.98)
 		)
 		(stroke
@@ -4057,16 +4141,6 @@
 		)
 		(uuid "1c03d74d-32a1-4e46-b375-45c658c34eb7")
 	)
-	(label "FPGA.DATA3"
-		(at 215.9 100.33 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "2679e285-9a42-4a37-8b5a-b41b3270889b")
-	)
 	(label "FPGA.DATA5"
 		(at 62.23 35.56 0)
 		(effects
@@ -4107,6 +4181,16 @@
 		)
 		(uuid "3643290d-fda5-47d9-a3eb-f67327b8df2b")
 	)
+	(label "FPGA.DATA5"
+		(at 177.8 115.57 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "39925614-2c91-46eb-828c-15203db2b9cf")
+	)
 	(label "FPGA.DATA6"
 		(at 62.23 38.1 0)
 		(effects
@@ -4116,6 +4200,16 @@
 			(justify left bottom)
 		)
 		(uuid "3b3d9178-c812-4864-a5e6-e4f4c8194181")
+	)
+	(label "FPGA.DATA4"
+		(at 215.9 118.11 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "436fd71b-10fe-4731-94b8-a1f15a40932c")
 	)
 	(label "ISO_5V"
 		(at 215.9 90.17 0)
@@ -4147,15 +4241,25 @@
 		)
 		(uuid "533cb100-b6bc-4d0f-bf6c-f092440a7be2")
 	)
-	(label "FPGA.DATA0"
-		(at 215.9 118.11 0)
+	(label "FPGA.DATA1"
+		(at 215.9 110.49 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify left bottom)
 		)
-		(uuid "5b5cc259-8537-4cf4-ae42-21550935cdda")
+		(uuid "5587be45-e7a3-4b43-9fa4-943d1148a5cb")
+	)
+	(label "FPGA.DATA0"
+		(at 215.9 113.03 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "5ba94961-7484-46bb-bbd6-2744c5eaa313")
 	)
 	(label "FPGA.DATA8"
 		(at 215.9 105.41 0)
@@ -4257,6 +4361,16 @@
 		)
 		(uuid "90f68178-c5f1-43be-9fa4-dda7ed64c7d3")
 	)
+	(label "FPGA.DATA3"
+		(at 215.9 97.79 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "953feccc-079f-41e0-be8a-86580290d4e3")
+	)
 	(label "FPGA.DATA2"
 		(at 62.23 27.94 0)
 		(effects
@@ -4327,15 +4441,15 @@
 		)
 		(uuid "af81ccb0-84a1-4869-ae08-d7e94d4cb8db")
 	)
-	(label "FPGA.DATA5"
-		(at 177.8 113.03 180)
+	(label "FPGA.DATA2"
+		(at 215.9 100.33 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right bottom)
+			(justify left bottom)
 		)
-		(uuid "bf629813-121c-4144-9104-3e8e3245634e")
+		(uuid "bfb857dc-d8e0-422e-b968-398f4978a3c0")
 	)
 	(label "CTRL.CTRL_SCL"
 		(at 140.97 120.65 0)
@@ -4346,16 +4460,6 @@
 			(justify left bottom)
 		)
 		(uuid "c50d7638-ba1b-43bc-a08d-71fc8519f89e")
-	)
-	(label "FPGA.DATA1"
-		(at 215.9 113.03 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "c8efea83-adc9-4d1d-99e1-97c33046cf7a")
 	)
 	(label "FPGA.DATA9"
 		(at 62.23 45.72 0)
@@ -4387,6 +4491,16 @@
 		)
 		(uuid "dc3ef3cf-4a8e-4d6c-a7ad-0dcc820eeac6")
 	)
+	(label "CTRL.CTRL_SDA"
+		(at 140.97 113.03 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "e228675d-be1a-4ba1-a39f-743fd0ac8037")
+	)
 	(label "ESP32.ISO_PWR_EN"
 		(at 25.4 93.98 0)
 		(effects
@@ -4397,16 +4511,6 @@
 		)
 		(uuid "ef9d7063-fc45-4a0c-ae64-3425a71daf51")
 	)
-	(label "FPGA.DATA2"
-		(at 215.9 110.49 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "efc42e71-9207-44cb-9c12-c8b004f3a075")
-	)
 	(label "ISO_GND"
 		(at 121.92 83.82 0)
 		(effects
@@ -4416,16 +4520,6 @@
 			(justify left bottom)
 		)
 		(uuid "f048a94f-c0b1-4382-89ae-8636d761933b")
-	)
-	(label "CTRL.CTRL_SDA"
-		(at 140.97 115.57 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "f3bbf657-0fbe-4f39-b3f9-e0223cb0295c")
 	)
 	(label "ESP32.ISO_PWR_EN"
 		(at 177.8 49.53 0)
@@ -4446,16 +4540,6 @@
 			(justify left bottom)
 		)
 		(uuid "f8f7cb85-4855-4e86-8e17-79092738fd7f")
-	)
-	(label "FPGA.DATA4"
-		(at 215.9 97.79 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "fb2eaf9d-1e7c-472e-9a7e-3c2a9e542586")
 	)
 	(label "PROTECTED_3V3"
 		(at 220.98 31.75 0)
@@ -4488,6 +4572,17 @@
 			(justify right)
 		)
 		(uuid "628523a8-971c-4fff-8c42-7a42506a1bf4")
+	)
+	(hierarchical_label "VCC_3V3"
+		(shape input)
+		(at 162.56 83.82 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left)
+		)
+		(uuid "6e9d8877-5a39-4083-8883-857b69dc1060")
 	)
 	(hierarchical_label "ESP32{PROBE_ESP32}"
 		(shape bidirectional)
@@ -4860,6 +4955,108 @@
 		)
 	)
 	(symbol
+		(lib_id "Device:C")
+		(at 154.94 83.82 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "29da98b4-d29b-4de8-92aa-9fa7b9ad361b")
+		(property "Reference" "C148"
+			(at 154.686 78.232 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "100nF"
+			(at 154.686 80.264 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+			(at 158.75 82.8548 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "https://jlcpcb.com/partdetail/YAGEO-CC0603KRX7R9BB104/C14663"
+			(at 154.94 83.82 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Unpolarized capacitor"
+			(at 154.94 83.82 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC Part #" "C14663"
+			(at 154.94 83.82 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "2"
+			(uuid "635a4fb0-f177-4562-8d48-5f471ec92893")
+		)
+		(pin "1"
+			(uuid "6fa41a89-0a1a-4e6b-ba01-27587fd380cd")
+		)
+		(instances
+			(project "Analyzer"
+				(path "/301d3136-95ea-4752-876b-0012fce8b8a6/09f849eb-421e-4d1f-90d2-352fcf2e96a6/60d47648-96a2-472b-a622-71433fc20f53"
+					(reference "C151")
+					(unit 1)
+				)
+				(path "/301d3136-95ea-4752-876b-0012fce8b8a6/09f849eb-421e-4d1f-90d2-352fcf2e96a6/89feff0c-5777-4ed0-9582-ddc5df2c007a"
+					(reference "C148")
+					(unit 1)
+				)
+				(path "/301d3136-95ea-4752-876b-0012fce8b8a6/09f849eb-421e-4d1f-90d2-352fcf2e96a6/a4289c5a-b8e0-469d-b284-f8288686fa91"
+					(reference "C149")
+					(unit 1)
+				)
+				(path "/301d3136-95ea-4752-876b-0012fce8b8a6/09f849eb-421e-4d1f-90d2-352fcf2e96a6/aedbce6c-8ff7-4fa7-88ba-ed5ec65af4d8"
+					(reference "C150")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "Device:R")
 		(at 69.85 134.62 90)
 		(mirror x)
@@ -5166,6 +5363,198 @@
 				)
 				(path "/301d3136-95ea-4752-876b-0012fce8b8a6/09f849eb-421e-4d1f-90d2-352fcf2e96a6/aedbce6c-8ff7-4fa7-88ba-ed5ec65af4d8"
 					(reference "IC9")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:C")
+		(at 154.94 88.9 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "388d5932-9de3-4401-8ac5-b26adda7eca1")
+		(property "Reference" "C152"
+			(at 158.496 92.202 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "100nF"
+			(at 159.258 90.17 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+			(at 158.75 87.9348 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "https://jlcpcb.com/partdetail/YAGEO-CC0603KRX7R9BB104/C14663"
+			(at 154.94 88.9 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Unpolarized capacitor"
+			(at 154.94 88.9 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC Part #" "C14663"
+			(at 154.94 88.9 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "2"
+			(uuid "2624acbc-4aa5-4418-8dde-20ca17a73abf")
+		)
+		(pin "1"
+			(uuid "a7aa8044-59de-4bbc-82bf-e35b894da193")
+		)
+		(instances
+			(project "Analyzer"
+				(path "/301d3136-95ea-4752-876b-0012fce8b8a6/09f849eb-421e-4d1f-90d2-352fcf2e96a6/60d47648-96a2-472b-a622-71433fc20f53"
+					(reference "C155")
+					(unit 1)
+				)
+				(path "/301d3136-95ea-4752-876b-0012fce8b8a6/09f849eb-421e-4d1f-90d2-352fcf2e96a6/89feff0c-5777-4ed0-9582-ddc5df2c007a"
+					(reference "C152")
+					(unit 1)
+				)
+				(path "/301d3136-95ea-4752-876b-0012fce8b8a6/09f849eb-421e-4d1f-90d2-352fcf2e96a6/a4289c5a-b8e0-469d-b284-f8288686fa91"
+					(reference "C153")
+					(unit 1)
+				)
+				(path "/301d3136-95ea-4752-876b-0012fce8b8a6/09f849eb-421e-4d1f-90d2-352fcf2e96a6/aedbce6c-8ff7-4fa7-88ba-ed5ec65af4d8"
+					(reference "C154")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 148.59 83.82 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "3ac5d4fa-3298-4e1c-aacc-dfc7946df0c4")
+		(property "Reference" "#PWR099"
+			(at 148.59 90.17 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 148.59 88.9 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 148.59 83.82 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 148.59 83.82 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 148.59 83.82 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "2fc3656d-6ae4-4d43-a91c-dacb20add22b")
+		)
+		(instances
+			(project "Analyzer"
+				(path "/301d3136-95ea-4752-876b-0012fce8b8a6/09f849eb-421e-4d1f-90d2-352fcf2e96a6/60d47648-96a2-472b-a622-71433fc20f53"
+					(reference "#PWR0102")
+					(unit 1)
+				)
+				(path "/301d3136-95ea-4752-876b-0012fce8b8a6/09f849eb-421e-4d1f-90d2-352fcf2e96a6/89feff0c-5777-4ed0-9582-ddc5df2c007a"
+					(reference "#PWR099")
+					(unit 1)
+				)
+				(path "/301d3136-95ea-4752-876b-0012fce8b8a6/09f849eb-421e-4d1f-90d2-352fcf2e96a6/a4289c5a-b8e0-469d-b284-f8288686fa91"
+					(reference "#PWR0100")
+					(unit 1)
+				)
+				(path "/301d3136-95ea-4752-876b-0012fce8b8a6/09f849eb-421e-4d1f-90d2-352fcf2e96a6/aedbce6c-8ff7-4fa7-88ba-ed5ec65af4d8"
+					(reference "#PWR0101")
 					(unit 1)
 				)
 			)
@@ -5690,6 +6079,108 @@
 				)
 				(path "/301d3136-95ea-4752-876b-0012fce8b8a6/09f849eb-421e-4d1f-90d2-352fcf2e96a6/aedbce6c-8ff7-4fa7-88ba-ed5ec65af4d8"
 					(reference "R131")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:C")
+		(at 154.94 93.98 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "6777bb3d-c53e-427c-9ccb-40a03f0be25d")
+		(property "Reference" "C158"
+			(at 158.496 97.282 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "100nF"
+			(at 159.258 95.25 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+			(at 158.75 93.0148 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "https://jlcpcb.com/partdetail/YAGEO-CC0603KRX7R9BB104/C14663"
+			(at 154.94 93.98 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Unpolarized capacitor"
+			(at 154.94 93.98 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC Part #" "C14663"
+			(at 154.94 93.98 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "2"
+			(uuid "a6535634-6836-4bd7-a2e2-a07a20cbb39c")
+		)
+		(pin "1"
+			(uuid "d69c9e7a-54e3-4ff5-893a-0cf74129f11c")
+		)
+		(instances
+			(project "Analyzer"
+				(path "/301d3136-95ea-4752-876b-0012fce8b8a6/09f849eb-421e-4d1f-90d2-352fcf2e96a6/60d47648-96a2-472b-a622-71433fc20f53"
+					(reference "C161")
+					(unit 1)
+				)
+				(path "/301d3136-95ea-4752-876b-0012fce8b8a6/09f849eb-421e-4d1f-90d2-352fcf2e96a6/89feff0c-5777-4ed0-9582-ddc5df2c007a"
+					(reference "C158")
+					(unit 1)
+				)
+				(path "/301d3136-95ea-4752-876b-0012fce8b8a6/09f849eb-421e-4d1f-90d2-352fcf2e96a6/a4289c5a-b8e0-469d-b284-f8288686fa91"
+					(reference "C159")
+					(unit 1)
+				)
+				(path "/301d3136-95ea-4752-876b-0012fce8b8a6/09f849eb-421e-4d1f-90d2-352fcf2e96a6/aedbce6c-8ff7-4fa7-88ba-ed5ec65af4d8"
+					(reference "C160")
 					(unit 1)
 				)
 			)
