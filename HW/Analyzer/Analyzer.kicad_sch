@@ -382,6 +382,34 @@
 			(embedded_fonts no)
 		)
 	)
+	(rectangle
+		(start 17.78 80.01)
+		(end 52.07 151.13)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "319317fb-53dc-4c06-b1d3-087d4d6c2631")
+	)
+	(text "General Current\nReturn Path Caps"
+		(exclude_from_sim no)
+		(at 27.178 83.312 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+		(uuid "ad3e9bee-37ad-4e56-a498-99397263f0f1")
+	)
+	(junction
+		(at 30.48 99.06)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "08b6b84a-7ee9-45c9-a378-7198bc916197")
+	)
 	(junction
 		(at 113.03 99.06)
 		(diameter 0)
@@ -437,6 +465,12 @@
 		(uuid "8f6a5226-a167-4728-90be-04a353e26f29")
 	)
 	(junction
+		(at 38.1 99.06)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "927fe378-a757-4e2c-823a-131fd048c091")
+	)
+	(junction
 		(at 30.48 134.62)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -481,6 +515,16 @@
 			(type default)
 		)
 		(uuid "0a121bfc-912d-4b26-85f0-a7fa2c1271ed")
+	)
+	(wire
+		(pts
+			(xy 38.1 92.71) (xy 38.1 99.06)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "0f0288c4-9df3-4eca-a865-3425d23f85cb")
 	)
 	(bus
 		(pts
@@ -541,6 +585,16 @@
 			(type default)
 		)
 		(uuid "1e058521-babc-4ed7-9a62-84219c3e0d69")
+	)
+	(wire
+		(pts
+			(xy 30.48 92.71) (xy 30.48 99.06)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "1fd2cdf9-2f11-48a8-aba4-44f907888cd6")
 	)
 	(bus
 		(pts
@@ -1224,7 +1278,7 @@
 	)
 	(symbol
 		(lib_id "Mechanical:MountingHole")
-		(at 34.29 165.1 0)
+		(at 34.29 166.37 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -1235,7 +1289,7 @@
 		(fields_autoplaced yes)
 		(uuid "0388b466-68ae-4dfa-9c5c-8c590cc55ffd")
 		(property "Reference" "H2"
-			(at 36.83 163.8299 0)
+			(at 36.83 165.0999 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1246,7 +1300,7 @@
 			)
 		)
 		(property "Value" "MountingHole"
-			(at 36.83 166.3699 0)
+			(at 36.83 167.6399 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1257,7 +1311,7 @@
 			)
 		)
 		(property "Footprint" "MountingHole:MountingHole_3.2mm_M3_DIN965"
-			(at 34.29 165.1 0)
+			(at 34.29 166.37 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1268,7 +1322,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 34.29 165.1 0)
+			(at 34.29 166.37 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1279,7 +1333,7 @@
 			)
 		)
 		(property "Description" "Mounting Hole without connection"
-			(at 34.29 165.1 0)
+			(at 34.29 166.37 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1299,8 +1353,98 @@
 		)
 	)
 	(symbol
+		(lib_id "Device:C")
+		(at 34.29 92.71 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "0680bd6d-0791-4b12-bfd1-30849fadd302")
+		(property "Reference" "C170"
+			(at 37.846 96.012 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "100nF"
+			(at 38.608 93.98 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric"
+			(at 38.1 91.7448 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "https://jlcpcb.com/partdetail/YAGEO-CC0603KRX7R9BB104/C14663"
+			(at 34.29 92.71 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Unpolarized capacitor"
+			(at 34.29 92.71 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC Part #" "C14663"
+			(at 34.29 92.71 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "2"
+			(uuid "4eb12211-ab96-43e9-9a63-66e6fbf390bb")
+		)
+		(pin "1"
+			(uuid "6cb67951-3336-4934-b0a9-ce05217462bc")
+		)
+		(instances
+			(project "Analyzer"
+				(path "/301d3136-95ea-4752-876b-0012fce8b8a6"
+					(reference "C170")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "Mechanical:MountingHole")
-		(at 34.29 157.48 0)
+		(at 34.29 160.02 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -1311,17 +1455,6 @@
 		(fields_autoplaced yes)
 		(uuid "0a593951-e8a5-4e8a-aa51-d8e5d425d876")
 		(property "Reference" "H1"
-			(at 36.83 156.2099 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "MountingHole"
 			(at 36.83 158.7499 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1332,8 +1465,19 @@
 				(justify left)
 			)
 		)
+		(property "Value" "MountingHole"
+			(at 36.83 161.2899 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
 		(property "Footprint" "MountingHole:MountingHole_3.2mm_M3_DIN965"
-			(at 34.29 157.48 0)
+			(at 34.29 160.02 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1344,7 +1488,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 34.29 157.48 0)
+			(at 34.29 160.02 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1355,7 +1499,7 @@
 			)
 		)
 		(property "Description" "Mounting Hole without connection"
-			(at 34.29 157.48 0)
+			(at 34.29 160.02 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1466,7 +1610,7 @@
 	)
 	(symbol
 		(lib_id "Mechanical:MountingHole")
-		(at 34.29 180.34 0)
+		(at 34.29 179.07 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -1477,7 +1621,7 @@
 		(fields_autoplaced yes)
 		(uuid "18034a86-7c43-41d6-91e7-5ef658bc80c5")
 		(property "Reference" "H4"
-			(at 36.83 179.0699 0)
+			(at 36.83 177.7999 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1488,7 +1632,7 @@
 			)
 		)
 		(property "Value" "MountingHole"
-			(at 36.83 181.6099 0)
+			(at 36.83 180.3399 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1499,7 +1643,7 @@
 			)
 		)
 		(property "Footprint" "MountingHole:MountingHole_3.2mm_M3_DIN965"
-			(at 34.29 180.34 0)
+			(at 34.29 179.07 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1510,7 +1654,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 34.29 180.34 0)
+			(at 34.29 179.07 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1521,7 +1665,7 @@
 			)
 		)
 		(property "Description" "Mounting Hole without connection"
-			(at 34.29 180.34 0)
+			(at 34.29 179.07 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1812,7 +1956,7 @@
 	)
 	(symbol
 		(lib_id "Mechanical:MountingHole")
-		(at 34.29 193.04 0)
+		(at 34.29 191.77 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -1823,7 +1967,7 @@
 		(fields_autoplaced yes)
 		(uuid "4ed58621-a639-4ebe-adb7-8356d99b53f3")
 		(property "Reference" "H6"
-			(at 36.83 191.7699 0)
+			(at 36.83 190.4999 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1834,7 +1978,7 @@
 			)
 		)
 		(property "Value" "MountingHole"
-			(at 36.83 194.3099 0)
+			(at 36.83 193.0399 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1845,7 +1989,7 @@
 			)
 		)
 		(property "Footprint" "MountingHole:MountingHole_3.2mm_M3_DIN965"
-			(at 34.29 193.04 0)
+			(at 34.29 191.77 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1856,7 +2000,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 34.29 193.04 0)
+			(at 34.29 191.77 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1867,7 +2011,7 @@
 			)
 		)
 		(property "Description" "Mounting Hole without connection"
-			(at 34.29 193.04 0)
+			(at 34.29 191.77 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2312,7 +2456,7 @@
 	)
 	(symbol
 		(lib_id "Mechanical:MountingHole")
-		(at 34.29 186.69 0)
+		(at 34.29 185.42 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -2323,7 +2467,7 @@
 		(fields_autoplaced yes)
 		(uuid "e7828315-ddcf-4d6b-bbaa-f1a24bea0d21")
 		(property "Reference" "H5"
-			(at 36.83 185.4199 0)
+			(at 36.83 184.1499 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2334,7 +2478,7 @@
 			)
 		)
 		(property "Value" "MountingHole"
-			(at 36.83 187.9599 0)
+			(at 36.83 186.6899 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2345,7 +2489,7 @@
 			)
 		)
 		(property "Footprint" "MountingHole:MountingHole_3.2mm_M3_DIN965"
-			(at 34.29 186.69 0)
+			(at 34.29 185.42 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2356,7 +2500,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 34.29 186.69 0)
+			(at 34.29 185.42 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2367,7 +2511,7 @@
 			)
 		)
 		(property "Description" "Mounting Hole without connection"
-			(at 34.29 186.69 0)
+			(at 34.29 185.42 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
