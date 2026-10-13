@@ -4345,6 +4345,16 @@
 	)
 	(wire
 		(pts
+			(xy 175.26 152.4) (xy 175.26 116.84)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4e122938-bf9c-4c17-a941-544bf27d8a6b")
+	)
+	(wire
+		(pts
 			(xy 266.7 158.75) (xy 267.97 158.75)
 		)
 		(stroke
@@ -4425,13 +4435,13 @@
 	)
 	(wire
 		(pts
-			(xy 142.24 116.84) (xy 147.32 116.84)
+			(xy 175.26 116.84) (xy 142.24 116.84)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "55bf34e7-4a00-4ed8-b302-85d724aec964")
+		(uuid "5457a7d1-f05b-4046-ae36-bca751ba87be")
 	)
 	(wire
 		(pts
@@ -4855,16 +4865,6 @@
 	)
 	(wire
 		(pts
-			(xy 142.24 152.4) (xy 190.5 152.4)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "9268e622-870d-43ef-803b-09d024a7eb2b")
-	)
-	(wire
-		(pts
 			(xy 20.32 113.03) (xy 25.4 113.03)
 		)
 		(stroke
@@ -5233,6 +5233,16 @@
 		)
 		(uuid "c1d7266b-32c5-43dd-b130-7b3ce95a5482")
 	)
+	(wire
+		(pts
+			(xy 142.24 152.4) (xy 147.32 152.4)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c293f43e-2d75-4cf7-88e3-5efa1c3f905a")
+	)
 	(bus
 		(pts
 			(xy 44.45 55.88) (xy 44.45 72.39)
@@ -5505,6 +5515,16 @@
 	)
 	(wire
 		(pts
+			(xy 190.5 152.4) (xy 175.26 152.4)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "edfd97ad-56e3-4bf4-ae17-fef1d6b8a003")
+	)
+	(wire
+		(pts
 			(xy 195.58 86.36) (xy 218.44 86.36)
 		)
 		(stroke
@@ -5652,6 +5672,16 @@
 			(justify left bottom)
 		)
 		(uuid "07e0ee04-e41c-4f88-b26c-6b48473aac2e")
+	)
+	(label "PROGRAM.CONFIG_DIN"
+		(at 147.32 152.4 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "09359b7a-b22e-497e-a5f1-5487e444a7f7")
 	)
 	(label "PROGRAM.DONE"
 		(at 147.32 149.86 0)
@@ -5954,7 +5984,7 @@
 		(uuid "5af6f94e-638d-4993-8a8c-a574544bd97c")
 	)
 	(label "Red_LED"
-		(at 152.4 152.4 0)
+		(at 147.32 116.84 0)
 		(effects
 			(font
 				(size 1.27 1.27)
@@ -6492,16 +6522,6 @@
 			(justify left bottom)
 		)
 		(uuid "f8b711e4-dd50-472e-a5cc-5c67823c0e45")
-	)
-	(label "PROGRAM.CONFIG_DIN"
-		(at 147.32 116.84 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "f91e3bbe-5ea3-43c2-a372-a9b3c6befbfa")
 	)
 	(label "DVP.DATA7"
 		(at 25.4 123.19 0)

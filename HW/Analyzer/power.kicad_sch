@@ -5802,7 +5802,7 @@
 		)
 		(uuid "cd6e8dc6-094c-47a4-857d-c188b6ef9976")
 	)
-	(label "D+"
+	(label "D_RAW+"
 		(at 50.8 44.45 0)
 		(effects
 			(font
@@ -5812,7 +5812,7 @@
 		)
 		(uuid "d3e82e38-5080-4437-8bfe-d5ebd48e7197")
 	)
-	(label "D-"
+	(label "D_RAW-"
 		(at 50.8 41.91 0)
 		(effects
 			(font
