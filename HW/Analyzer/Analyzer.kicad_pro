@@ -76,7 +76,100 @@
           "width": 0.0
         }
       ],
-      "drc_exclusions": [],
+      "drc_exclusions": [
+        [
+          "silk_overlap|43640580|59910000|515b7359-b2c7-42da-9f29-93098e1f6583|d1833a0c-414f-4834-87ea-a585edbd8ff0",
+          "Probe Rectangle"
+        ],
+        [
+          "silk_overlap|43875000|58890000|d1833a0c-414f-4834-87ea-a585edbd8ff0|e90cceea-ac2d-490b-8ecf-50388f70ee50",
+          "Probe Rectangle"
+        ],
+        [
+          "silk_overlap|57867000|157695000|34835d87-d074-4ec1-bc81-e0003ccf4bc5|76c9156d-44ee-4ac6-8206-a2fc14b68387",
+          "Probe Rectangle"
+        ],
+        [
+          "silk_overlap|57867000|61095000|b4d01659-ed45-4281-b3aa-9365c01688b8|d1833a0c-414f-4834-87ea-a585edbd8ff0",
+          "Probe Rectangle"
+        ],
+        [
+          "silk_overlap|57867000|93295000|740ec6e1-614c-4c17-a71b-fa3d52144189|907c9291-c6bb-411c-bd5e-6635d55b64f0",
+          "Probe Rectangle"
+        ],
+        [
+          "silk_overlap|57875000|100860252|907c9291-c6bb-411c-bd5e-6635d55b64f0|f7b09a7d-87fb-41f6-ba31-3e4fffaa281c",
+          "Probe Rectangle"
+        ],
+        [
+          "silk_overlap|57875000|113675000|a9b324dd-3776-4de6-a362-b1112a5f6576|ef0df589-39af-4bc4-a551-9d6f72075cfc",
+          "Probe Rectangle"
+        ],
+        [
+          "silk_overlap|57875000|125495000|a9b324dd-3776-4de6-a362-b1112a5f6576|c497099c-d11f-4873-872f-f24fee6fd8ed",
+          "Probe Rectangle"
+        ],
+        [
+          "silk_overlap|57875000|145875000|76c9156d-44ee-4ac6-8206-a2fc14b68387|7e200bb4-eabb-4080-8664-972a2475cebd",
+          "Probe Rectangle"
+        ],
+        [
+          "silk_overlap|57875000|151937742|76c9156d-44ee-4ac6-8206-a2fc14b68387|bc298dfb-8118-4129-b2fe-6069fa0484b1",
+          "Probe Rectangle"
+        ],
+        [
+          "silk_overlap|57875000|49275000|a6ec40c1-b27d-4312-bf0a-388153318074|d1833a0c-414f-4834-87ea-a585edbd8ff0",
+          "Probe Rectangle"
+        ],
+        [
+          "silk_overlap|57875000|81475000|907c9291-c6bb-411c-bd5e-6635d55b64f0|e319c633-4010-49b2-acb2-98ebbbbd3bb2",
+          "Probe Rectangle"
+        ],
+        [
+          "silk_overlap|57875000|87537742|907c9291-c6bb-411c-bd5e-6635d55b64f0|cb509804-9f33-4bfc-ab7a-ec29cea18434",
+          "Probe Rectangle"
+        ],
+        [
+          "silk_overlap|57923000|133060252|1167dc1c-cf8b-400a-8f64-05c8005790a1|a9b324dd-3776-4de6-a362-b1112a5f6576",
+          "Probe Rectangle"
+        ],
+        [
+          "silk_overlap|57923000|165260252|224b5840-5671-4fd4-8fe2-69e3a8eb42f9|76c9156d-44ee-4ac6-8206-a2fc14b68387",
+          "Probe Rectangle"
+        ],
+        [
+          "silk_overlap|57923000|68660252|b99e27f0-1a7f-4b77-8335-947ac5cdbf2b|d1833a0c-414f-4834-87ea-a585edbd8ff0",
+          "Probe Rectangle"
+        ],
+        [
+          "silk_overlap|58061905|46954819|74a9ca5c-0d5a-4662-a6f9-58f64f86fa2f|d1833a0c-414f-4834-87ea-a585edbd8ff0",
+          "Probe Rectangle"
+        ],
+        [
+          "silk_overlap|58077500|119737742|7d7f4d3b-924c-4d9e-b468-96e993ffe638|a9b324dd-3776-4de6-a362-b1112a5f6576",
+          "Probe Rectangle"
+        ],
+        [
+          "silk_overlap|58077500|127712258|a183a0d8-619a-400c-90ee-6debe3fa5680|a9b324dd-3776-4de6-a362-b1112a5f6576",
+          "Probe Rectangle"
+        ],
+        [
+          "silk_overlap|58077500|159912258|2a0e82af-a539-4dd5-a6bf-f8bc45d37fe4|76c9156d-44ee-4ac6-8206-a2fc14b68387",
+          "Probe Rectangle"
+        ],
+        [
+          "silk_overlap|58077500|55337742|bd26ca74-5587-421f-ba66-a73cdaf78503|d1833a0c-414f-4834-87ea-a585edbd8ff0",
+          "Probe Rectangle"
+        ],
+        [
+          "silk_overlap|58077500|63312258|c1370f34-549d-4825-a026-4d4a8eb9c514|d1833a0c-414f-4834-87ea-a585edbd8ff0",
+          "Probe Rectangle"
+        ],
+        [
+          "silk_overlap|58077500|95512258|7ff54f13-ad89-4a7a-9227-96ad64fe3e07|907c9291-c6bb-411c-bd5e-6635d55b64f0",
+          "Probe Rectangle"
+        ]
+      ],
       "meta": {
         "version": 2
       },
@@ -107,7 +200,7 @@
         "items_not_allowed": "error",
         "length_out_of_range": "error",
         "lib_footprint_issues": "warning",
-        "lib_footprint_mismatch": "warning",
+        "lib_footprint_mismatch": "ignore",
         "malformed_courtyard": "error",
         "microvia_drill_out_of_range": "error",
         "mirrored_text_on_front_layer": "warning",
@@ -121,7 +214,7 @@
         "pth_inside_courtyard": "error",
         "shorting_items": "error",
         "silk_edge_clearance": "warning",
-        "silk_over_copper": "warning",
+        "silk_over_copper": "ignore",
         "silk_overlap": "warning",
         "skew_out_of_range": "error",
         "solder_mask_bridge": "error",

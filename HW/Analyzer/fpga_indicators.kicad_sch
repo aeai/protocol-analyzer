@@ -828,7 +828,7 @@
 				)
 			)
 		)
-		(property "Value" "LED"
+		(property "Value" "LED3"
 			(at 164.1475 106.68 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1008,7 +1008,7 @@
 				)
 			)
 		)
-		(property "Value" "LED"
+		(property "Value" "LED0"
 			(at 164.1475 69.85 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1294,7 +1294,7 @@
 				)
 			)
 		)
-		(property "Value" "LED"
+		(property "Value" "LED2"
 			(at 164.1475 93.98 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1396,7 +1396,7 @@
 				)
 			)
 		)
-		(property "Value" "LED"
+		(property "Value" "LED1"
 			(at 164.1475 82.55 0)
 			(show_name no)
 			(do_not_autoplace no)
