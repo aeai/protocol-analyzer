@@ -13,7 +13,7 @@
 #define PIN_CS 10
 #define PIN_MISO 13
 #define PIN_MOSI 11
-#define PIN_SCLK 12
+#define PIN_SCLK 21
 #define CLK_FREQ (1 * 1000 * 1000) // 1Mhz
 #define TRANSACTION_QUEUE_LEN 8
 #define CHANNEL_ADDRESS_OFFSET 1

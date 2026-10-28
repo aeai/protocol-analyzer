@@ -17,17 +17,17 @@
 #include "dvp.h"
 
 //--------------------------DVP PINS
-#define PIN_D0 4
-#define PIN_D1 5
+#define PIN_D0 18
+#define PIN_D1 15
 #define PIN_D2 6
-#define PIN_D3 7
+#define PIN_D3 4
 #define PIN_D4 8
-#define PIN_D5 18
-#define PIN_D6 38
-#define PIN_D7 15
-#define PIN_VSYNC 16
-#define PIN_HREF 17 // aka DE/HREF
-#define PIN_PCLK 14
+#define PIN_D5 19
+#define PIN_D6 16
+#define PIN_D7 7
+#define PIN_VSYNC 17
+#define PIN_HREF 5 // aka DE/HREF
+#define PIN_PCLK 20
 // ----------------------------------
 #define DVP_BUFFER_COUNT 6
 

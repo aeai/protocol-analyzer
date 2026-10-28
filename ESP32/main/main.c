@@ -16,8 +16,7 @@
 
 static const char *TAG = "MAIN";
 #define WIFI_BUTTON_GPIO GPIO_NUM_48
-#define LED_STATUS_RED GPIO_NUM_47
-#define LED_STATUS_GREEN GPIO_NUM_21
+#define LED_STATUS_RED GPIO_NUM_12
 
 static void init_nvs(void)
 {
@@ -31,8 +30,8 @@ static void init_nvs(void)
 }
 static void setStatusLeds(bool red, bool green)
 {
-    gpio_set_level(LED_STATUS_GREEN, green ? 1 : 0);
-    gpio_set_level(LED_STATUS_RED, red ? 1 : 0);
+    (void)green;
+    gpio_set_level(LED_STATUS_RED, red ? 0 : 1);
 }
 static void on_wifi_connected(void *ctx)
 {
@@ -50,9 +49,7 @@ static void on_wifi_disconnected(void *ctx)
 static void initStatusLeds(void)
 {
     gpio_config_t led_conf = {
-        .pin_bit_mask =
-            (1ULL << LED_STATUS_GREEN) |
-            (1ULL << LED_STATUS_RED),
+        .pin_bit_mask = 1ULL << LED_STATUS_RED,
         .mode = GPIO_MODE_OUTPUT,
         .pull_up_en = GPIO_PULLUP_DISABLE,
         .pull_down_en = GPIO_PULLDOWN_DISABLE,
