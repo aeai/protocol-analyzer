@@ -9,3 +9,5 @@ FPGA/dfx_runtime.txt
 /HW/Analyzer/Analyzer-backups
 *.lck
 FPGA/dfx_runtime.txt
+/HW/TestProbe/TestProbe-backups
+/HW/Analyzer/production
