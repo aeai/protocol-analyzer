@@ -4662,7 +4662,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "0.1uF"
+		(property "Value" "100nF"
 			(at 168.91 36.8299 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4767,7 +4767,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "0.1uF"
+		(property "Value" "100nF"
 			(at 115.57 81.2799 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5687,7 +5687,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "0.1uF"
+		(property "Value" "100nF"
 			(at 44.45 81.2799 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5792,7 +5792,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "0.1uF"
+		(property "Value" "100nF"
 			(at 210.82 125.7299 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6231,7 +6231,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://jlcpcb.com/partdetail/16532-CL21A106KAYNNNE/C15850"
+		(property "Datasheet" "https://jlcpcb.com/partdetail/20411-CL10A106KP8NNNC/C19702"
 			(at 30.48 80.01 0)
 			(hide yes)
 			(show_name no)
@@ -6253,7 +6253,7 @@
 				)
 			)
 		)
-		(property "LCSC Part #" "C15850"
+		(property "LCSC Part #" "C19702"
 			(at 30.48 80.01 0)
 			(hide yes)
 			(show_name no)
@@ -8338,10 +8338,10 @@
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
-		(in_bom yes)
+		(in_bom no)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "fea3542b-55cb-4598-a567-5861de27acd0")
 		(property "Reference" "TP18"
 			(at 212.852 30.988 90)

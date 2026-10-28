@@ -2288,10 +2288,10 @@
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
-		(in_bom yes)
+		(in_bom no)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "0a21d35f-87cd-40e0-a764-3b9d5f5b0467")
 		(property "Reference" "TP31"
 			(at 212.852 108.458 90)
@@ -2444,10 +2444,10 @@
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
-		(in_bom yes)
+		(in_bom no)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "11c94dc6-3565-425e-99d1-3992558c6ef6")
 		(property "Reference" "TP30"
 			(at 168.402 53.848 90)
@@ -3438,10 +3438,10 @@
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
-		(in_bom yes)
+		(in_bom no)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "5bde83ba-0d16-4483-b72a-1ee4236c29dd")
 		(property "Reference" "TP15"
 			(at 199.898 146.812 90)
@@ -4197,10 +4197,10 @@
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
-		(in_bom yes)
+		(in_bom no)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "83ac1b5b-1617-4e4b-8b09-16179e8e78f9")
 		(property "Reference" "TP14"
 			(at 200.152 97.028 90)
@@ -4818,10 +4818,10 @@
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
-		(in_bom yes)
+		(in_bom no)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "c542dc90-1721-4da1-8d69-59272727a955")
 		(property "Reference" "TP11"
 			(at 149.352 55.372 90)
@@ -5091,7 +5091,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://jlcpcb.com/partdetail/16532-CL21A106KAYNNNE/C15850"
+		(property "Datasheet" "https://jlcpcb.com/partdetail/20411-CL10A106KP8NNNC/C19702"
 			(at 153.67 120.65 0)
 			(hide yes)
 			(show_name no)
@@ -5113,7 +5113,7 @@
 				)
 			)
 		)
-		(property "LCSC Part #" "C15850"
+		(property "LCSC Part #" "C19702"
 			(at 153.67 120.65 0)
 			(hide yes)
 			(show_name no)
@@ -5353,7 +5353,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://jlcpcb.com/partdetail/16532-CL21A106KAYNNNE/C15850"
+		(property "Datasheet" "https://jlcpcb.com/partdetail/20411-CL10A106KP8NNNC/C19702"
 			(at 171.45 120.65 0)
 			(hide yes)
 			(show_name no)
@@ -5375,7 +5375,7 @@
 				)
 			)
 		)
-		(property "LCSC Part #" "C15850"
+		(property "LCSC Part #" "C19702"
 			(at 171.45 120.65 0)
 			(hide yes)
 			(show_name no)
@@ -5485,10 +5485,10 @@
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
-		(in_bom yes)
+		(in_bom no)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "ef13df22-b332-487e-a08e-f3fba199161d")
 		(property "Reference" "TP13"
 			(at 145.542 74.168 90)
@@ -5563,10 +5563,10 @@
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
-		(in_bom yes)
+		(in_bom no)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "efd22d78-00a4-4397-9545-be2bb48175ee")
 		(property "Reference" "TP12"
 			(at 154.432 80.772 90)

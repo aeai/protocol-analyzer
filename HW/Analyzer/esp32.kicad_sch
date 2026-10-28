@@ -6948,7 +6948,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://jlcpcb.com/partdetail/21903-0603WAF0000T5E/C21189"
+		(property "Datasheet" "https://jlcpcb.com/partdetail/18165-0805W8F0000T5E/C17477"
 			(at 144.78 53.34 0)
 			(hide yes)
 			(show_name no)
@@ -6970,7 +6970,7 @@
 				)
 			)
 		)
-		(property "LCSC Part #" "C21189"
+		(property "LCSC Part #" "C17477"
 			(at 144.78 53.34 90)
 			(hide yes)
 			(show_name no)
@@ -7131,7 +7131,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://jlcpcb.com/partdetail/21903-0603WAF0000T5E/C21189"
+		(property "Datasheet" "https://jlcpcb.com/partdetail/18165-0805W8F0000T5E/C17477"
 			(at 111.76 53.34 0)
 			(hide yes)
 			(show_name no)
@@ -7153,7 +7153,7 @@
 				)
 			)
 		)
-		(property "LCSC Part #" "C21189"
+		(property "LCSC Part #" "C17477"
 			(at 111.76 53.34 90)
 			(hide yes)
 			(show_name no)
@@ -7295,7 +7295,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "0.1uF"
+		(property "Value" "100nF"
 			(at 101.6 93.9799 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7372,10 +7372,10 @@
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
-		(in_bom yes)
+		(in_bom no)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "24d5de40-9090-409a-955b-26739785c75e")
 		(property "Reference" "TP10"
 			(at 121.666 75.438 90)
@@ -7727,7 +7727,7 @@
 				)
 			)
 		)
-		(property "Value" "0.1uF"
+		(property "Value" "100nF"
 			(at 245.11 44.958 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8679,10 +8679,10 @@
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
-		(in_bom yes)
+		(in_bom no)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "770ea5ff-090a-4e2d-83ba-18df403d0191")
 		(property "Reference" "TP7"
 			(at 145.034 71.628 90)
@@ -9448,7 +9448,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://jlcpcb.com/partdetail/21903-0603WAF0000T5E/C21189"
+		(property "Datasheet" "https://jlcpcb.com/partdetail/18165-0805W8F0000T5E/C17477"
 			(at 194.31 152.4 0)
 			(hide yes)
 			(show_name no)
@@ -9470,7 +9470,7 @@
 				)
 			)
 		)
-		(property "LCSC Part #" "C21189"
+		(property "LCSC Part #" "C17477"
 			(at 194.31 152.4 90)
 			(hide yes)
 			(show_name no)
@@ -9502,10 +9502,10 @@
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
-		(in_bom yes)
+		(in_bom no)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "b594c37d-d292-4215-a738-be93c6971bc1")
 		(property "Reference" "TP9"
 			(at 112.014 76.708 90)
@@ -10596,10 +10596,10 @@
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
-		(in_bom yes)
+		(in_bom no)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "eae0e118-48ff-41a9-9505-79bb81d74e37")
 		(property "Reference" "TP8"
 			(at 151.384 67.818 90)

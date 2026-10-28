@@ -9447,10 +9447,10 @@
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
-		(in_bom yes)
+		(in_bom no)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "166787ff-713f-4c28-abd7-1e7728207ad4")
 		(property "Reference" "TP4"
 			(at 98.298 126.8662 90)
@@ -9694,10 +9694,10 @@
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
-		(in_bom yes)
+		(in_bom no)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "4adca883-8053-4dfb-b351-585b657c108b")
 		(property "Reference" "TP3"
 			(at 94.742 122.0538 90)
@@ -11799,7 +11799,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://jlcpcb.com/partdetail/21903-0603WAF0000T5E/C21189"
+		(property "Datasheet" "https://jlcpcb.com/partdetail/18165-0805W8F0000T5E/C17477"
 			(at 109.22 24.13 0)
 			(hide yes)
 			(show_name no)
@@ -11821,7 +11821,7 @@
 				)
 			)
 		)
-		(property "LCSC Part #" "C21189"
+		(property "LCSC Part #" "C17477"
 			(at 109.22 24.13 90)
 			(hide yes)
 			(show_name no)
@@ -12051,10 +12051,10 @@
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
-		(in_bom yes)
+		(in_bom no)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "a65ed34d-4a27-4b2b-8407-7f3a9f42270e")
 		(property "Reference" "TP5"
 			(at 108.712 126.492 90)
@@ -12716,10 +12716,10 @@
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
-		(in_bom yes)
+		(in_bom no)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(uuid "dcbf9bfc-a9be-40ea-a28a-abb5af7edf28")
 		(property "Reference" "TP2"
 			(at 86.614 132.588 90)

@@ -1285,7 +1285,7 @@
 		(in_bom no)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(fields_autoplaced yes)
 		(uuid "0388b466-68ae-4dfa-9c5c-8c590cc55ffd")
 		(property "Reference" "H2"
@@ -1451,7 +1451,7 @@
 		(in_bom no)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(fields_autoplaced yes)
 		(uuid "0a593951-e8a5-4e8a-aa51-d8e5d425d876")
 		(property "Reference" "H1"
@@ -1617,7 +1617,7 @@
 		(in_bom no)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(fields_autoplaced yes)
 		(uuid "18034a86-7c43-41d6-91e7-5ef658bc80c5")
 		(property "Reference" "H4"
@@ -1963,7 +1963,7 @@
 		(in_bom no)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(fields_autoplaced yes)
 		(uuid "4ed58621-a639-4ebe-adb7-8356d99b53f3")
 		(property "Reference" "H6"
@@ -2039,7 +2039,7 @@
 		(in_bom no)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(fields_autoplaced yes)
 		(uuid "618d54ed-f142-4750-be84-f43897e56031")
 		(property "Reference" "H3"
@@ -2463,7 +2463,7 @@
 		(in_bom no)
 		(on_board yes)
 		(in_pos_files yes)
-		(dnp no)
+		(dnp yes)
 		(fields_autoplaced yes)
 		(uuid "e7828315-ddcf-4d6b-bbaa-f1a24bea0d21")
 		(property "Reference" "H5"

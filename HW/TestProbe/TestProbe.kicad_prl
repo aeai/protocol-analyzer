@@ -63,7 +63,7 @@
     "ssh_key": ""
   },
   "meta": {
-    "filename": "DefaultProbe.kicad_prl",
+    "filename": "TestProbe.kicad_prl",
     "version": 5
   },
   "net_inspector_panel": {
