@@ -3,7 +3,6 @@ dependencies:
   ## Required IDF version
   idf:
     version: ">=4.1.0"
-  espressif/led_strip: "^2.0.0"
   espressif/network_provisioning: "^1.2.4"
   # # Put list of dependencies here
   # # For components maintained by Espressif:

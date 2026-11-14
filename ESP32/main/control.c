@@ -272,7 +272,7 @@ bool control_get_control_register(QueueHandle_t recieveQueue, uint8_t reg[4])
     // reg[0] = 0xCF;
     return ReadDataArray(0x0001, recieveQueue, reg);
 }
-void init_control()
+void init_control(void)
 {
     spi_bus_config_t buscfg = {
         .sclk_io_num = PIN_SCLK,

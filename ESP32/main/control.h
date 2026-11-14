@@ -3,7 +3,7 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/queue.h"
 
-void init_control();
+void init_control(void);
 bool control_get_control_register(QueueHandle_t recieveQueue, uint8_t reg[4]);
 void control_enable_capture(bool enabled);
 void control_set_uart_baud(uint8_t channel, uint32_t baud);

@@ -3,13 +3,10 @@ import control_pkg::*;
 import analyzer_pkg::*;
 module protocol_analyzer(
   input wire logic CLK100MHZ,
-  input wire logic rst_n,
-  input wire logic rx,
-  input wire logic sda,
-  input wire logic scl,
   input wire logic ctrl_cs,
   input wire logic ctrl_mosi,
   input wire logic ctrl_sclk,
+  input wire logic [39:0] probe_channels,
   output wire logic ctrl_miso,
   output logic CLKDVP,
   output logic [7:0] dvp_out,
@@ -23,28 +20,31 @@ localparam int unsigned NUM_OF_ANALYZERS = 4; //must be power of 2
 logic clk_200Mhz;
 logic clk_100Mhz;
 logic system_clock_locked;
-clk_system_gen system_clock_i(.resetn(rst_n), .clk_in1(CLK100MHZ), .locked(system_clock_locked), .clk_out_100Mhz(clk_100Mhz), .clk_out_200Mhz(clk_200Mhz));
+clk_system_gen system_clock_i(.resetn(1'b1), .clk_in1(CLK100MHZ), .locked(system_clock_locked), .clk_out_100Mhz(clk_100Mhz), .clk_out_200Mhz(clk_200Mhz));
 
 ///Debouncing/syncing reset
-logic rst_clean_n;
 logic rst_100_n;
 logic rst_200_n;
-
-reset_sanitizer reset_sanitizer (
-    .clk         (clk_100Mhz),
-    .rst_n       (rst_n),
-    .rst_clean_n (rst_clean_n)
-);
+logic rst_dvp_n;
+logic [7:0] startupCounter = '0;
+logic startupDone = 1'b0;
+always_ff @(posedge clk_100Mhz) begin
+if (system_clock_locked && !startupDone) begin
+        startupCounter <= startupCounter + 1'b1;
+    if (startupCounter == '1)
+        startupDone <= 1'b1;
+    end
+end
 
 reset_sync reset_sync_100 (
     .clk        (clk_100Mhz),
-    .rst_n      (rst_clean_n & system_clock_locked),
+    .rst_n      (startupDone & system_clock_locked),
     .rst_sync_n (rst_100_n)
 );
 
 reset_sync reset_sync_200 (
     .clk        (clk_200Mhz),
-    .rst_n      (rst_clean_n & system_clock_locked),
+    .rst_n      (startupDone & system_clock_locked),
     .rst_sync_n (rst_200_n)
 );
 
@@ -92,6 +92,13 @@ logic dvp_locked;
 logic dvp_clk_int;
 
 dvp_clock_gen dvp_clock_gen_i(.resetn(rst_100_n), .clk_in1(clk_100Mhz), .locked(dvp_locked), .clk_out1(dvp_clk_int));
+
+reset_sync reset_sync_dvp (
+    .clk        (dvp_clk_int),
+    .rst_n      (startupDone & system_clock_locked & dvp_locked),
+    .rst_sync_n (rst_dvp_n)
+);
+
 ODDR #( //output double data rate register
   .DDR_CLK_EDGE("SAME_EDGE")
 ) oddr_pclk (
@@ -113,7 +120,7 @@ logic vsync_debug;
     .LINE_COUNT (32)//(129)//120
   ) dvp_packer (
     .clk    (dvp_clk_int),
-    .rst_n      (rst_n),
+    .rst_n      (rst_dvp_n),
     .inputBus  (in_if),     // fifo_interface.consumer_ports inside the module
     .hsync      (hSync),
     .vsync      (vSync),
@@ -149,13 +156,12 @@ assign analyzers[3].enabled = 1'b0;
 
 localparam int unsigned BAUD_RATE = 600;
 //uart_analyzer  #(.BAUD_RATE(BAUD_RATE)) uart (.rx(rx), .orc_bus(analyzers[0]));
-logic tx;
 logic[31:0] debug_br;
 logic[4:0] debug_state2;
 logic debug_baud_change;
-complex_uart_analyzer uart (.rx(rx), .tx(tx), .rx_bus(analyzers[0]),.tx_bus(analyzers[1]), .registers(register_banks[1]));
+complex_uart_analyzer uart (.rx(probe_channels[0]), .tx(probe_channels[1]), .rx_bus(analyzers[0]),.tx_bus(analyzers[1]), .registers(register_banks[1]));
 logic[1:0] debug_state;
-i2c_analyzer i2c(.sda(sda), .scl(scl), .debug_state(debug_state), .orc_bus(analyzers[2]));
+i2c_analyzer i2c(.sda(probe_channels[4]), .scl(probe_channels[5]), .debug_state(debug_state), .orc_bus(analyzers[2]));
 
 
 

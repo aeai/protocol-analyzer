@@ -37,7 +37,7 @@ static esp_cam_ctlr_trans_t dvp_buffers[DVP_BUFFER_COUNT];
 static int current_dvp_buffer_idx = 0;
 static esp_cam_ctlr_handle_t dvp_handle = NULL;
 static uint32_t current_frame_idx = 0;
-uint32_t dvp_get_current_frame_idx()
+uint32_t dvp_get_current_frame_idx(void)
 {
     return current_frame_idx;
 }
@@ -62,7 +62,7 @@ static IRAM_ATTR bool dvp_on_transaction_finished(esp_cam_ctlr_handle_t handle, 
     return false;
 }
 
-void init_dvp()
+void init_dvp(void)
 {
     ESP_LOGI(TAG, "Init dvp...");
     // Pin map for the DVP port
@@ -96,11 +96,14 @@ void init_dvp()
 
     ESP_ERROR_CHECK(esp_cam_new_dvp_ctlr(&cfg, &dvp_handle)); // alloc + init
 
+    size_t fb_len = 0;
+    ESP_ERROR_CHECK(esp_cam_ctlr_get_frame_buffer_len(dvp_handle, &fb_len));
+
     for (int i = 0; i < DVP_BUFFER_COUNT; i++)
     {
-        dvp_buffers[i].buffer = esp_cam_ctlr_alloc_buffer(dvp_handle, DVP_FRAME_SIZE, MALLOC_CAP_INTERNAL | MALLOC_CAP_DMA);
-        dvp_buffers[i].buflen = DVP_FRAME_SIZE;
-        memset(dvp_buffers[i].buffer, i, DVP_FRAME_SIZE);
+        dvp_buffers[i].buffer = esp_cam_ctlr_alloc_buffer(dvp_handle, fb_len, MALLOC_CAP_INTERNAL | MALLOC_CAP_DMA);
+        dvp_buffers[i].buflen = fb_len;
+        memset(dvp_buffers[i].buffer, i, fb_len);
     }
 
     messageBuffer = xMessageBufferCreate(DVP_MSG_BUFFER_SIZE);
@@ -123,7 +126,7 @@ void dvp_receive_frame(uint8_t *buffer)
     xMessageBufferReceive(messageBuffer, buffer, DVP_FRAME_SIZE, portMAX_DELAY);
 }
 
-void dvp_cleanup()
+void dvp_cleanup(void)
 {
     ESP_ERROR_CHECK(esp_cam_ctlr_stop(dvp_handle));
     ESP_ERROR_CHECK(esp_cam_ctlr_disable(dvp_handle));

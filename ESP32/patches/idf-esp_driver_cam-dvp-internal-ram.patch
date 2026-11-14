@@ -1,0 +1,32 @@
+esp_driver_cam (DVP): skip the M2C cache sync for internal-RAM frame buffers
+
+Written against ESP-IDF v6.1.0.
+
+esp_cam_ctlr_dvp_start_trans() calls esp_cache_msync() on every transaction
+buffer. On the ESP32-S3, internal SRAM is not behind the cache, so the call
+returns ESP_ERR_NOT_SUPPORTED and esp_cam_ctlr_start() fails with
+"failed to sync(M2C) trans buffer". The driver's own receive path
+(esp_cam_ctlr_dvp_get_recved_size) and esp_cam_ctlr_dvp_dma_start() only sync
+external-RAM buffers; this makes start_trans do the same.
+
+Apply from the ESP-IDF root (%IDF_PATH%, e.g. C:\esp\v6.1\esp-idf):
+  git apply --check <repo>/ESP32/patches/idf-esp_driver_cam-dvp-internal-ram.patch
+  git apply         <repo>/ESP32/patches/idf-esp_driver_cam-dvp-internal-ram.patch
+Already applied?   git apply --reverse --check <patch>  (succeeds if it is)
+Remove it:         git apply --reverse <patch>
+
+--- a/components/esp_driver_cam/dvp/src/esp_cam_ctlr_dvp_cam.c
++++ b/components/esp_driver_cam/dvp/src/esp_cam_ctlr_dvp_cam.c
+@@ -178,8 +178,10 @@
+         assert(false && "no new buffer, and no driver internal buffer");
+     }
+ 
+-    ESP_RETURN_ON_ERROR(esp_cache_msync((void *)(trans.buffer), trans.buflen, ESP_CACHE_MSYNC_FLAG_DIR_M2C),
+-                        TAG, "failed to sync(M2C) trans buffer");
++    if (esp_ptr_external_ram(trans.buffer)) {
++        ESP_RETURN_ON_ERROR(esp_cache_msync((void *)(trans.buffer), trans.buflen, ESP_CACHE_MSYNC_FLAG_DIR_M2C),
++                            TAG, "failed to sync(M2C) trans buffer");
++    }
+ 
+     ESP_RETURN_ON_ERROR_ISR(esp_cam_ctlr_dvp_dma_reset(&ctlr->dma), TAG, "failed to reset DMA");
+     ESP_RETURN_ON_ERROR_ISR(esp_cam_ctlr_dvp_dma_start(&ctlr->dma, trans.buffer, ctlr->fb_size_in_bytes), TAG, "failed to start DMA");

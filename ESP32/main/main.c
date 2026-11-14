@@ -13,6 +13,8 @@
 #include "nvs_flash.h"
 #include <nvs.h>
 #include "driver/gpio.h"
+#include "fpga_configurator.h"
+#include "i2c_controller.h"
 
 static const char *TAG = "MAIN";
 #define WIFI_BUTTON_GPIO GPIO_NUM_48
@@ -28,22 +30,22 @@ static void init_nvs(void)
     }
     ESP_ERROR_CHECK(ret);
 }
-static void setStatusLeds(bool red, bool green)
+static void setStatusLeds(bool red, bool green, bool blue)
 {
-    (void)green;
     gpio_set_level(LED_STATUS_RED, red ? 0 : 1);
+    i2c_set_status_leds(green, blue);
 }
 static void on_wifi_connected(void *ctx)
 {
     ESP_LOGI(TAG, "Wi-Fi connected callback");
-    setStatusLeds(false, true);
+    setStatusLeds(false, true, false);
     server_start();
 }
 
 static void on_wifi_disconnected(void *ctx)
 {
     ESP_LOGW(TAG, "Wi-Fi disconnected callback");
-
+    setStatusLeds(false, false, true);
     server_stop();
 }
 static void initStatusLeds(void)
@@ -57,7 +59,7 @@ static void initStatusLeds(void)
     };
 
     ESP_ERROR_CHECK(gpio_config(&led_conf));
-    setStatusLeds(false, false);
+    setStatusLeds(false, false, true);
 }
 
 static bool checkWifiButton(void)
@@ -84,7 +86,7 @@ static bool checkWifiButton(void)
 
     if (gpio_get_level(WIFI_BUTTON_GPIO) == 0)
     {
-        setStatusLeds(true, false);
+        setStatusLeds(true, false, false);
         return true;
     }
     return false;
@@ -99,12 +101,13 @@ void app_main(void)
 
     ESP_LOGI(TAG, "Main started");
     ESP_LOGI(TAG, "Core: %d", xPortGetCoreID());
-
+    init_i2c_controller();
     initStatusLeds();
     init_user_cmd_manager();
     bool force_provisioning = checkWifiButton();
 
     init_nvs();
+    fpga_configure();
     init_dvp();
 
     wifi_callbacks_t wifi_callbacks = {
@@ -143,8 +146,8 @@ void app_main(void)
         ESP_ERROR_CHECK(deinit_wifi_provisioner());
         ESP_ERROR_CHECK(wifi_manager_start_station_from_saved_credentials());
     }
-    init_probe_manager();
-    probe_transmit();
+    //  init_probe_manager();
+
     while (true) // we can remove this after we start the other tasks
     {
         // ESP_LOGI(TAG, " Value: %d", gpio_get_level(WIFI_BUTTON_GPIO));

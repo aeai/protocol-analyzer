@@ -374,7 +374,7 @@ void ucmd_issue_command(uint8_t *buffer, int length)
         ESP_LOGW(TAG, "Command queue full");
     }
 }
-void init_user_cmd_manager()
+void init_user_cmd_manager(void)
 {
     command_queue = xQueueCreate(COMMAND_QUEUE_LEN, sizeof(analyzer_command_t));
     receive_queue = xQueueCreate(RECEIVE_QUEUE_LEN, 4);

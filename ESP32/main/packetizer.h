@@ -1,7 +1,7 @@
 #ifndef PACKETIZER_H_
 #define PACKETIZER_H_ 1
 #include <stdbool.h>
-void init_packetizer();
+void init_packetizer(void);
 
 void packetizer_set_capture_active(bool active);
 

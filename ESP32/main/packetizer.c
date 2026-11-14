@@ -184,7 +184,7 @@ static void packetizer_task(void *pvParameters)
     }
 }
 
-void init_packetizer()
+void init_packetizer(void)
 {
     if (xTaskCreatePinnedToCore(packetizer_task, "packetizer", TASK_STACK_SIZE, NULL, 10, &packetizerTask, 1) != pdPASS)
     {
