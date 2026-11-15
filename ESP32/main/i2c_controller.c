@@ -59,14 +59,18 @@ esp_err_t i2c_set_status_leds(bool green, bool blue)
     data[1] = expander_output_register[2];
     data[1] = green ? data[1] & ~0x1 : data[1] | 0x1;
     data[1] = blue ? data[1] & ~0x2 : data[1] | 0x2;
-    esp_err_t ret = i2c_master_transmit(extender_handle, data, 2, 20);
-    if (ret != ESP_OK)
+    esp_err_t ret = ESP_OK;
+    if (expander_output_register[2] != data[1])
     {
-        ESP_LOGE(TAG, "Failed to set status led to 0x%02X: %s", data[1], esp_err_to_name(ret));
-    }
-    else
-    {
-        expander_output_register[2] = data[1];
+        ret = i2c_master_transmit(extender_handle, data, 2, 20);
+        if (ret != ESP_OK)
+        {
+            ESP_LOGE(TAG, "Failed to set status led to 0x%02X: %s", data[1], esp_err_to_name(ret));
+        }
+        else
+        {
+            expander_output_register[2] = data[1];
+        }
     }
     xSemaphoreGive(expander_lock);
     return ret;

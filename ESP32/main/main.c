@@ -19,7 +19,7 @@
 static const char *TAG = "MAIN";
 #define WIFI_BUTTON_GPIO GPIO_NUM_48
 #define LED_STATUS_RED GPIO_NUM_12
-
+static bool red_led_state = false;
 static void init_nvs(void)
 {
     esp_err_t ret = nvs_flash_init();
@@ -30,25 +30,29 @@ static void init_nvs(void)
     }
     ESP_ERROR_CHECK(ret);
 }
-static void setStatusLeds(bool red, bool green, bool blue)
+static void set_status_led(bool red, bool green, bool blue)
 {
-    gpio_set_level(LED_STATUS_RED, red ? 0 : 1);
+    if (red_led_state != red)
+    {
+        gpio_set_level(LED_STATUS_RED, red ? 0 : 1);
+        red_led_state = red;
+    }
     i2c_set_status_leds(green, blue);
 }
 static void on_wifi_connected(void *ctx)
 {
     ESP_LOGI(TAG, "Wi-Fi connected callback");
-    setStatusLeds(false, true, false);
+    set_status_led(false, true, false);
     server_start();
 }
 
 static void on_wifi_disconnected(void *ctx)
 {
     ESP_LOGW(TAG, "Wi-Fi disconnected callback");
-    setStatusLeds(false, false, true);
+    set_status_led(false, false, true);
     server_stop();
 }
-static void initStatusLeds(void)
+static void init_status_led(void)
 {
     gpio_config_t led_conf = {
         .pin_bit_mask = 1ULL << LED_STATUS_RED,
@@ -58,11 +62,12 @@ static void initStatusLeds(void)
         .intr_type = GPIO_INTR_DISABLE,
     };
 
+    gpio_set_level(LED_STATUS_RED, 1);
     ESP_ERROR_CHECK(gpio_config(&led_conf));
-    setStatusLeds(false, false, true);
+    set_status_led(false, false, true);
 }
 
-static bool checkWifiButton(void)
+static bool check_wifi_button(void)
 {
     gpio_config_t io_conf = {
         .pin_bit_mask = 1ULL << WIFI_BUTTON_GPIO,
@@ -86,12 +91,12 @@ static bool checkWifiButton(void)
 
     if (gpio_get_level(WIFI_BUTTON_GPIO) == 0)
     {
-        setStatusLeds(true, false, false);
+        set_status_led(true, false, false);
         return true;
     }
     return false;
 }
-static void onDataRecivedFromClient(uint8_t *packet, int size)
+static void on_data_received_from_client(uint8_t *packet, int size)
 {
     ucmd_issue_command(packet, size);
 }
@@ -102,12 +107,23 @@ void app_main(void)
     ESP_LOGI(TAG, "Main started");
     ESP_LOGI(TAG, "Core: %d", xPortGetCoreID());
     init_i2c_controller();
-    initStatusLeds();
+    init_status_led();
     init_user_cmd_manager();
-    bool force_provisioning = checkWifiButton();
+    bool force_provisioning = check_wifi_button();
 
     init_nvs();
-    fpga_configure();
+    esp_err_t fpga_err = fpga_configure();
+    if (fpga_err != ESP_OK)
+    {
+        ESP_LOGE(TAG, "FPGA bitstream loading failed: %s", esp_err_to_name(fpga_err));
+        while (true)
+        {
+            set_status_led(true, false, false);
+            vTaskDelay(pdMS_TO_TICKS(500));
+            set_status_led(false, false, false);
+            vTaskDelay(pdMS_TO_TICKS(500));
+        }
+    }
     init_dvp();
 
     wifi_callbacks_t wifi_callbacks = {
@@ -119,7 +135,7 @@ void app_main(void)
     init_wifi_provisioner();
 
     init_server();
-    server_set_data_receive(&onDataRecivedFromClient);
+    server_set_data_receive(&on_data_received_from_client);
     init_packetizer();
     init_control();
     // force_provisioning = gpio_get_level(WIFI_BUTTON_GPIO);
