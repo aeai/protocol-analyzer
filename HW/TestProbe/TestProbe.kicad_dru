@@ -1,0 +1,10 @@
+(version 1)
+
+(rule "ISO barrier"
+        (condition "A.NetName == '*ISO_*' && B.NetName != '*ISO_*' && B.NetName != '' && B.NetName != 'unconnected-*' && B.Type != 'Rule Area'")
+        (constraint clearance (min 1.0mm))
+        (constraint creepage (min 1.0mm)))
+
+(rule "Channel ground separation"
+        (condition "A.Type == 'Zone' && B.Type == 'Zone' && A.NetName == '*-GND1)' && B.NetName == '*-GND1)' && A.NetName != B.NetName")
+        (constraint clearance (min 1.0mm)))
