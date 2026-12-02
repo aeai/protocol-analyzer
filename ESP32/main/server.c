@@ -437,40 +437,40 @@ void server_set_data_receive(receive_callback_t callback)
 {
     s_data_receive_callback = callback;
 }
+static esp_err_t ws_on_handshake(httpd_req_t *req)
+{
+    ESP_LOGI(TAG, "WebSocket handshake done");
+    int new_fd = httpd_req_to_sockfd(req);
+
+    if (xSemaphoreTake(client_mutex, portMAX_DELAY) == pdTRUE)
+    {
+        int slot = getFreeClientSlot(new_fd);
+        if (slot > -1)
+        {
+            clients[slot] = new_fd;
+            ESP_LOGI(TAG, "Client %d set to slot %d", new_fd, slot);
+        }
+        else
+        {
+            if (s_server != NULL)
+            {
+                ESP_LOGI(TAG, "Closing previous WS client fd=%d", clients[SERVER_MAX_CLIENT_COUNT - 1]);
+                httpd_sess_trigger_close(s_server, clients[SERVER_MAX_CLIENT_COUNT - 1]);
+            }
+            clients[SERVER_MAX_CLIENT_COUNT - 1] = new_fd;
+        }
+        s_version++;
+        xSemaphoreGive(client_mutex);
+    }
+    if (s_keep_alive != NULL && wss_keep_alive_add_client(s_keep_alive, new_fd) != ESP_OK)
+    {
+        ESP_LOGW(TAG, "Failed to register client fd=%d for keep-alive", new_fd);
+    }
+    return ESP_OK;
+}
+
 static esp_err_t ws_handler(httpd_req_t *req)
 {
-    if (req->method == HTTP_GET)
-    {
-        ESP_LOGI(TAG, "WebSocket handshake done");
-        int new_fd = httpd_req_to_sockfd(req);
-
-        if (xSemaphoreTake(client_mutex, portMAX_DELAY) == pdTRUE)
-        {
-            int slot = getFreeClientSlot(new_fd);
-            if (slot > -1)
-            {
-                clients[slot] = new_fd;
-                ESP_LOGI(TAG, "Client %d set to slot %d", new_fd, slot);
-            }
-            else
-            {
-                if (s_server != NULL)
-                {
-                    ESP_LOGI(TAG, "Closing previous WS client fd=%d", clients[SERVER_MAX_CLIENT_COUNT - 1]);
-                    httpd_sess_trigger_close(s_server, clients[SERVER_MAX_CLIENT_COUNT - 1]);
-                }
-                clients[SERVER_MAX_CLIENT_COUNT - 1] = new_fd;
-            }
-            s_version++;
-            xSemaphoreGive(client_mutex);
-        }
-        if (s_keep_alive != NULL)
-        {
-            wss_keep_alive_add_client(s_keep_alive, new_fd);
-        }
-        return ESP_OK;
-    }
-
     return receiveCommand(req);
 }
 
@@ -512,7 +512,8 @@ void server_start(void)
             .handler = ws_handler,
             .user_ctx = NULL,
             .is_websocket = true,
-            .handle_ws_control_frames = true};
+            .handle_ws_control_frames = true,
+            .ws_post_handshake_cb = ws_on_handshake};
         httpd_register_uri_handler(s_server, &ws_uri);
         httpd_uri_t root = {
             .uri = "/*",

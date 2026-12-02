@@ -1,4 +1,6 @@
 import { CommandTranslator, UCMD_SET_STANDARD_PROBE } from "../system";
+import { ChannelPort } from "../../sdk/ChannelPort";
+import { ProtocolType } from "../../sdk/AnalyzerPacket";
 import { I2CChannel, UartChannel, UartParity } from "./channel";
 import { Probe, ProbeFactory, ProbeType } from "./probe";
 
@@ -85,6 +87,37 @@ export class StandardProbe implements Probe {
     view.setUint8(
       offset + 1,
       this.enabled && channel.enabled ? I2C_FLAG_ENABLED : 0,
+    );
+  }
+
+  public describePorts(): ChannelPort[] {
+    const prefix = `S${this.slot + 1} ${this.friendlyName}`;
+    const valid = (index: number) =>
+      index >= 0 && index < CHANNEL_MAX ? index : undefined;
+
+    const uart = (n: number, rx: UartChannel, tx: UartChannel): ChannelPort => ({
+      key: `S${this.slot + 1}:uart:${n}`,
+      label: `${prefix} · UART ${n}`,
+      protocol: ProtocolType.UART,
+      channels: { rx: valid(rx.index), tx: valid(tx.index) },
+    });
+    const i2c = (n: number, channel: I2CChannel): ChannelPort => ({
+      key: `S${this.slot + 1}:i2c:${n}`,
+      label: `${prefix} · I2C ${n}`,
+      protocol: ProtocolType.I2C,
+      channels: { bus: valid(channel.index) },
+    });
+
+    return [
+      uart(1, this.Uart1rx, this.Uart1tx),
+      uart(2, this.Uart2rx, this.Uart2tx),
+      i2c(1, this.I2c1),
+      i2c(2, this.I2c2),
+    ].filter(
+      (port) =>
+        port.channels.rx !== undefined ||
+        port.channels.tx !== undefined ||
+        port.channels.bus !== undefined,
     );
   }
 

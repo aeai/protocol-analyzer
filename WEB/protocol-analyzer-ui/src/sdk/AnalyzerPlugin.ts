@@ -5,6 +5,7 @@ import { FilterModel } from "./filter";
 import { Signal } from "./Signal";
 import { TriggerConfigurable } from "../core/system";
 import { SerializedPlugin } from "./serialization";
+import { ChannelPort } from "./ChannelPort";
 
 export interface AnalyzerPluginViewProps {
   runtime: AnalyzerHost;
@@ -16,6 +17,7 @@ export interface AnalyzerPluginFactoryCreationSettingsProp<
 > {
   settings: TSettings;
   onChange: (updater: (previous: TSettings) => TSettings) => void;
+  ports: readonly ChannelPort[];
 }
 
 export interface AnalyzerPlugin {

@@ -67,7 +67,7 @@ static void SendCommandArray(uint16_t address, uint8_t data[4])
         },
         .responseHandle = NULL,
     };
-    if (xQueueSend(transmit_queue, &trans, 0) != pdTRUE)
+    if (xQueueSend(transmit_queue, &trans, portMAX_DELAY) != pdTRUE)
     {
         ESP_LOGW(TAG, "transmit queue full");
     }
@@ -90,7 +90,7 @@ static void SendCommandInt(uint16_t address, uint32_t data)
         },
         .responseHandle = NULL,
     };
-    if (xQueueSend(transmit_queue, &trans, 0) != pdTRUE)
+    if (xQueueSend(transmit_queue, &trans, portMAX_DELAY) != pdTRUE)
     {
         ESP_LOGW(TAG, "transmit queue full");
     }
@@ -109,7 +109,7 @@ static bool ReadDataArray(uint16_t address, QueueHandle_t responseHandle, uint8_
         .responseHandle = responseHandle,
     };
     xQueueReset(responseHandle);
-    if (xQueueSend(transmit_queue, &trans, 0) != pdTRUE)
+    if (xQueueSend(transmit_queue, &trans, portMAX_DELAY) != pdTRUE)
     {
         ESP_LOGW(TAG, "transmit queue full");
         return false;
@@ -136,7 +136,7 @@ static bool ReadDataInt(uint16_t address, QueueHandle_t responseHandle, uint32_t
         .responseHandle = responseHandle,
     };
     xQueueReset(responseHandle);
-    if (xQueueSend(transmit_queue, &trans, 0) != pdTRUE)
+    if (xQueueSend(transmit_queue, &trans, portMAX_DELAY) != pdTRUE)
     {
         ESP_LOGW(TAG, "transmit queue full");
         return false;

@@ -42,6 +42,7 @@ export function PluginPickerModal({
         ) : (
           <PluginConfigurePage
             factory={selectedFactory}
+            ports={runtime.getChannelPorts()}
             tabName={tabName}
             onTabNameChange={setTabName}
             onBack={() => setSelectedFactory(null)}

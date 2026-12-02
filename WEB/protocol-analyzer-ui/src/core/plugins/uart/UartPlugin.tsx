@@ -1,4 +1,15 @@
 import { ComponentChildren, ComponentType } from "preact";
+import { useState } from "preact/hooks";
+import {
+  applyUartPort,
+  CUSTOM_CHANNEL_KEY,
+  findUartPort,
+  NOT_ATTACHED_KEY,
+  parseNullableChannel,
+  portsFor,
+  uartNotAttachedLabel,
+  uartSelectionKey,
+} from "../channelPortOptions";
 import {
   AnalyzerPacket,
   MutableRingBuffer,
@@ -225,57 +236,138 @@ export const UartPluginFactory: AnalyzerPluginFactory<UartTextPluginSettings> =
     CreationSettingsView({
       settings,
       onChange,
+      ports,
     }: AnalyzerPluginFactoryCreationSettingsProp<UartTextPluginSettings>) {
       const update = createSettingsUpdater<UartTextPluginSettings>(onChange);
+      const [customMode, setCustomMode] = useState(false);
 
-      function parseNullableChannel(value: string): number | null {
-        const trimmed = value.trim();
+      const uartPorts = portsFor(ports, ProtocolType.UART);
+      const selectedPort = findUartPort(
+        ports,
+        settings.rxChannel,
+        settings.txChannel,
+      );
+      const selectionKey = customMode
+        ? CUSTOM_CHANNEL_KEY
+        : uartSelectionKey(ports, settings.rxChannel, settings.txChannel);
 
-        if (trimmed === "") {
-          return null;
+      function selectPort(key: string) {
+        if (key === CUSTOM_CHANNEL_KEY) {
+          setCustomMode(true);
+          return;
         }
-
-        const parsed = Number(trimmed);
-
-        if (!Number.isInteger(parsed) || parsed < 0) {
-          return null;
+        setCustomMode(false);
+        const port = uartPorts.find((p) => p.key === key);
+        if (port) {
+          update(applyUartPort(port, true, true));
         }
-
-        return parsed;
       }
+
+      function toggleDirection(direction: "rx" | "tx", enabled: boolean) {
+        if (!selectedPort) {
+          return;
+        }
+        const rxEnabled =
+          direction === "rx" ? enabled : settings.rxChannel !== null;
+        const txEnabled =
+          direction === "tx" ? enabled : settings.txChannel !== null;
+        if (!rxEnabled && !txEnabled) {
+          return;
+        }
+        update(applyUartPort(selectedPort, rxEnabled, txEnabled));
+      }
+
       return (
         <div className="plugin-settings-form">
           <div className="settings-grid">
             <label className="field-label">
-              RX channel
-              <input
-                className="text-input"
-                type="number"
-                min="0"
-                placeholder="not set"
-                value={settings.rxChannel ?? ""}
-                onInput={(e) =>
-                  update({
-                    rxChannel: parseNullableChannel(e.currentTarget.value),
-                  })
-                }
-              />
+              Port
+              <select
+                className="select-input"
+                value={selectionKey}
+                onInput={(e) => selectPort(e.currentTarget.value)}
+              >
+                {uartPorts.map((port) => (
+                  <option key={port.key} value={port.key}>
+                    {port.label}
+                  </option>
+                ))}
+                {!customMode && !selectedPort && (
+                  <option value={NOT_ATTACHED_KEY}>
+                    {uartNotAttachedLabel(
+                      settings.rxChannel,
+                      settings.txChannel,
+                    )}
+                  </option>
+                )}
+                <option value={CUSTOM_CHANNEL_KEY}>Custom channel…</option>
+              </select>
             </label>
-            <label className="field-label">
-              TX channel
-              <input
-                className="text-input"
-                type="number"
-                min="0"
-                placeholder="not set"
-                value={settings.txChannel ?? ""}
-                onInput={(e) =>
-                  update({
-                    txChannel: parseNullableChannel(e.currentTarget.value),
-                  })
-                }
-              />
-            </label>
+
+            {!customMode && selectedPort && (
+              <div className="field-label">
+                Direction
+                <div>
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={settings.rxChannel !== null}
+                      disabled={selectedPort.channels.rx === undefined}
+                      onChange={(e) =>
+                        toggleDirection("rx", e.currentTarget.checked)
+                      }
+                    />{" "}
+                    RX
+                  </label>{" "}
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={settings.txChannel !== null}
+                      disabled={selectedPort.channels.tx === undefined}
+                      onChange={(e) =>
+                        toggleDirection("tx", e.currentTarget.checked)
+                      }
+                    />{" "}
+                    TX
+                  </label>
+                </div>
+              </div>
+            )}
+
+            {customMode && (
+              <>
+                <label className="field-label">
+                  RX channel
+                  <input
+                    className="text-input"
+                    type="number"
+                    min="0"
+                    placeholder="not set"
+                    value={settings.rxChannel ?? ""}
+                    onInput={(e) =>
+                      update({
+                        rxChannel: parseNullableChannel(e.currentTarget.value),
+                      })
+                    }
+                  />
+                </label>
+                <label className="field-label">
+                  TX channel
+                  <input
+                    className="text-input"
+                    type="number"
+                    min="0"
+                    placeholder="not set"
+                    value={settings.txChannel ?? ""}
+                    onInput={(e) =>
+                      update({
+                        txChannel: parseNullableChannel(e.currentTarget.value),
+                      })
+                    }
+                  />
+                </label>
+              </>
+            )}
             <label className="field-label">
               Line delimiter
               <select
@@ -335,8 +427,8 @@ export const UartPluginFactory: AnalyzerPluginFactory<UartTextPluginSettings> =
     },
     createDefaultSettings: function (): UartTextPluginSettings {
       const settings: UartTextPluginSettings = {
-        rxChannel: 1,
-        txChannel: null,
+        rxChannel: 0,
+        txChannel: 8,
         delimiterMode: "lf",
         customDelimiter: "",
         maxLineLength: 128,

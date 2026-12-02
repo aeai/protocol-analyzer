@@ -1,9 +1,9 @@
 import { useState } from "preact/hooks";
-import { AnalyzerHost, AnalyzerPluginFactory } from "../../../../sdk";
-import { AnalyzerRuntime } from "../../../system/analyzerRuntime";
+import { AnalyzerPluginFactory, ChannelPort } from "../../../../sdk";
 
 type PluginConfigurePageProps = {
   factory: AnalyzerPluginFactory;
+  ports: readonly ChannelPort[];
   tabName: string;
   onTabNameChange: (name: string) => void;
   onBack: () => void;
@@ -12,6 +12,7 @@ type PluginConfigurePageProps = {
 
 export function PluginConfigurePage({
   factory,
+  ports,
   tabName,
   onTabNameChange,
   onBack,
@@ -45,6 +46,7 @@ export function PluginConfigurePage({
             <factory.CreationSettingsView
               settings={settings}
               onChange={setSettings}
+              ports={ports}
             />
           ) : (
             <div className="empty-settings">No settings for this plugin.</div>

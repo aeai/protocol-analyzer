@@ -18,6 +18,18 @@ import {
   ParseError,
 } from "../../../sdk/filter";
 import { Signal } from "../../../sdk/Signal";
+import { createSettingsUpdater } from "../../../sdk/AnalyzerPlugin";
+import { useState } from "preact/hooks";
+import {
+  ALL_CHANNELS_KEY,
+  CUSTOM_CHANNEL_KEY,
+  findI2cPort,
+  i2cNotAttachedLabel,
+  i2cSelectionKey,
+  NOT_ATTACHED_KEY,
+  parseNullableChannel,
+  portsFor,
+} from "../channelPortOptions";
 import { ColumnInfo } from "../../components/scrollTable/types";
 import { RawTermFactory } from "../RawTermFactory";
 import { FilterBar } from "../../components/FilterBar";
@@ -194,7 +206,11 @@ export class I2cPlugin implements AnalyzerPlugin {
     // this is a no-op
   }
   onPacket(packet: AnalyzerPacket): void {
-    if (packet.protocol === ProtocolType.I2C) {
+    if (
+      packet.protocol === ProtocolType.I2C &&
+      (this.settings.channel === null ||
+        packet.channel === this.settings.channel)
+    ) {
       this.interpreter.addPacket(packet);
     }
   }
@@ -219,7 +235,7 @@ export class I2cPlugin implements AnalyzerPlugin {
       protocolId: this.protocolId,
       instanceId: this.id,
       friendlyName: this.friendlyName,
-      settings: null,
+      settings: this.settings,
       filter: this.filterModel.currentFilter,
       packets: this.interpreter.exportRows(),
     };
@@ -230,10 +246,14 @@ export class I2cPlugin implements AnalyzerPlugin {
     this.filterModel.setFilter(data.filter ?? "");
   }
 
+  private readonly settings: I2cPluginSettings;
+
   constructor(
     public id: string,
     public friendlyName: string,
+    settings: I2cPluginSettings | null,
   ) {
+    this.settings = settings ?? { channel: null };
     this.filterModel = new I2cFilterModel();
     this.interpreter = new I2cInterpreter(
       10000,
@@ -246,7 +266,11 @@ export class I2cPlugin implements AnalyzerPlugin {
   }
 }
 
-export const I2cPluginFactory: AnalyzerPluginFactory = {
+export type I2cPluginSettings = {
+  channel: number | null;
+};
+
+export const I2cPluginFactory: AnalyzerPluginFactory<I2cPluginSettings> = {
   baseName: "I2c",
   id: "i2c",
   protocol: ProtocolType.I2C,
@@ -254,14 +278,87 @@ export const I2cPluginFactory: AnalyzerPluginFactory = {
   create: function (
     id: string,
     friendlyName: string,
-    settings: unknown,
+    settings: I2cPluginSettings | null,
   ): AnalyzerPlugin {
-    return new I2cPlugin(id, friendlyName);
+    return new I2cPlugin(id, friendlyName, settings);
   },
-  CreationSettingsView({}: AnalyzerPluginFactoryCreationSettingsProp) {
-    return <div>No settings</div>;
+  CreationSettingsView({
+    settings,
+    onChange,
+    ports,
+  }: AnalyzerPluginFactoryCreationSettingsProp<I2cPluginSettings>) {
+    const update = createSettingsUpdater<I2cPluginSettings>(onChange);
+    const [customMode, setCustomMode] = useState(false);
+
+    const i2cPorts = portsFor(ports, ProtocolType.I2C);
+    const selectedPort = findI2cPort(ports, settings.channel);
+    const selectionKey = customMode
+      ? CUSTOM_CHANNEL_KEY
+      : i2cSelectionKey(ports, settings.channel);
+
+    function selectPort(key: string) {
+      if (key === CUSTOM_CHANNEL_KEY) {
+        setCustomMode(true);
+        return;
+      }
+      setCustomMode(false);
+      if (key === ALL_CHANNELS_KEY) {
+        update({ channel: null });
+        return;
+      }
+      const port = i2cPorts.find((p) => p.key === key);
+      if (port && port.channels.bus !== undefined) {
+        update({ channel: port.channels.bus });
+      }
+    }
+
+    return (
+      <div className="plugin-settings-form">
+        <div className="settings-grid">
+          <label className="field-label">
+            Channel
+            <select
+              className="select-input"
+              value={selectionKey}
+              onInput={(e) => selectPort(e.currentTarget.value)}
+            >
+              {i2cPorts.map((port) => (
+                <option key={port.key} value={port.key}>
+                  {port.label}
+                </option>
+              ))}
+              <option value={ALL_CHANNELS_KEY}>All channels</option>
+              {!customMode && !selectedPort && settings.channel !== null && (
+                <option value={NOT_ATTACHED_KEY}>
+                  {i2cNotAttachedLabel(settings.channel)}
+                </option>
+              )}
+              <option value={CUSTOM_CHANNEL_KEY}>Custom channel…</option>
+            </select>
+          </label>
+
+          {customMode && (
+            <label className="field-label">
+              Channel number
+              <input
+                className="text-input"
+                type="number"
+                min="0"
+                placeholder="all channels"
+                value={settings.channel ?? ""}
+                onInput={(e) =>
+                  update({
+                    channel: parseNullableChannel(e.currentTarget.value),
+                  })
+                }
+              />
+            </label>
+          )}
+        </div>
+      </div>
+    );
   },
-  createDefaultSettings: function (): unknown {
-    return null;
+  createDefaultSettings: function (): I2cPluginSettings {
+    return { channel: 16 };
   },
 };

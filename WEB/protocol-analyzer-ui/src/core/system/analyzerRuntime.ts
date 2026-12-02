@@ -1,6 +1,7 @@
 import { AnalyzerHost } from "../../sdk/AnalyzerHost";
 import { AnalyzerPlugin } from "../../sdk/AnalyzerPlugin";
 import { Signal } from "../../sdk/Signal";
+import { ChannelPort } from "../../sdk/ChannelPort";
 import { bytesToLong } from "../hooks/webSocketParser";
 import { PluginRepository } from "../plugins/PluginRepository";
 import { Probe, ProbeType } from "../probes";
@@ -22,6 +23,10 @@ export class AnalyzerRuntime {
   );
 
   readonly probes: (Probe | null)[] = [null, null, null, null];
+
+  public getChannelPorts(): ChannelPort[] {
+    return this.probes.flatMap((probe) => probe?.describePorts() ?? []);
+  }
 
   constructor() {
     this.session.addTab(

@@ -194,6 +194,7 @@ static void poll_uart_baud(void)
 
 static void send_probe_attached(uint8_t slot, const analyzer_probe *probe)
 {
+    ESP_LOGI(TAG, "Attach probe at slot %d", slot);
     probe_attached_response_t response;
     response.fields.response_marker = COMMAND_RESPONSE_MARKER;
     response.fields.response_type = UCMDR_PROBE_ATTACHED;

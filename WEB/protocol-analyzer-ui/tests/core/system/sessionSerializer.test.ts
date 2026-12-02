@@ -35,13 +35,13 @@ function pkt(
 // payload[3].
 function populate(runtime: AnalyzerRuntime) {
   runtime.session.onPacketsArrived([
-    pkt(0, ProtocolType.UART, 1, [0, 0, 0, 0x48]), // 'H'
-    pkt(1, ProtocolType.UART, 1, [0, 0, 0, 0x69]), // 'i'
-    pkt(2, ProtocolType.UART, 1, [0, 0, 0, 0x0a]), // '\n' -> "Hi"
-    pkt(3, ProtocolType.I2C, 0, [0, 0, 0x23, 0x50]), // one I2C message
+    pkt(0, ProtocolType.UART, 0, [0, 0, 0, 0x48]), // 'H'
+    pkt(1, ProtocolType.UART, 0, [0, 0, 0, 0x69]), // 'i'
+    pkt(2, ProtocolType.UART, 0, [0, 0, 0, 0x0a]), // '\n' -> "Hi"
+    pkt(3, ProtocolType.I2C, 16, [0, 0, 0x23, 0x50]), // one I2C message
     // idx 4 is skipped -> a dropped-packet indicator row on every plugin
-    pkt(5, ProtocolType.UART, 1, [0, 0, 0, 0x41]), // 'A'
-    pkt(6, ProtocolType.UART, 1, [0, 0, 0, 0x0a]), // '\n' -> "A"
+    pkt(5, ProtocolType.UART, 0, [0, 0, 0, 0x41]), // 'A'
+    pkt(6, ProtocolType.UART, 0, [0, 0, 0, 0x0a]), // '\n' -> "A"
   ]);
 }
 

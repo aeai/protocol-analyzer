@@ -35,7 +35,7 @@ export function useWebSocket(
   useEffect(() => {
     console.log(import.meta.env.MODE);
     const wshost =
-      import.meta.env.MODE == "development" ? "192.168.40.154" : location.host;
+      import.meta.env.MODE == "development" ? "192.168.40.181" : location.host;
     let url = `ws://${wshost}/ws`;
     let isMounted = false;
     let reconnectTimer = null;

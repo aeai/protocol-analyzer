@@ -135,6 +135,31 @@ describe("AnalyzerRuntime probe slots", () => {
     expect(probe.I2c2.index).toBe(19);
   });
 
+  it("lists the ports of every attached probe in slot order", () => {
+    const runtime = new AnalyzerRuntime();
+    expect(runtime.getChannelPorts()).toEqual([]);
+
+    runtime.cmdTranslator.parseCommandEvent(
+      probeAttachedFrame(2, ProbeType.Standard, 0xbb, [
+        0x00, 2, 10, 0x00, 3, 11, 0x01, 18, 0x01, 19,
+      ]),
+    );
+    runtime.cmdTranslator.parseCommandEvent(
+      probeAttachedFrame(0, ProbeType.Standard, 0xaa),
+    );
+
+    expect(runtime.getChannelPorts().map((p) => p.key)).toEqual([
+      "S1:uart:1",
+      "S1:uart:2",
+      "S1:i2c:1",
+      "S1:i2c:2",
+      "S3:uart:1",
+      "S3:uart:2",
+      "S3:i2c:1",
+      "S3:i2c:2",
+    ]);
+  });
+
   it("ignores an unknown probe type instead of throwing", () => {
     const runtime = new AnalyzerRuntime();
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
