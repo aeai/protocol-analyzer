@@ -492,6 +492,7 @@ void server_start(void)
     ka.max_clients = SERVER_MAX_CLIENT_COUNT;
     ka.keep_alive_period_ms = 5000;
     ka.not_alive_after_ms = 10000;
+    ka.task_stack_size = 4096;
     ka.check_client_alive_cb = check_client_alive_cb;
     ka.client_not_alive_cb = client_not_alive_cb;
     s_keep_alive = wss_keep_alive_start(&ka);

@@ -14,6 +14,7 @@
 #include "soc/interrupts.h"
 #include "soc/gdma_struct.h"
 #include "soc/gdma_reg.h"
+#include "soc/lcd_cam_struct.h"
 #include "dvp.h"
 
 //--------------------------DVP PINS
@@ -95,6 +96,8 @@ void init_dvp(void)
     };
 
     ESP_ERROR_CHECK(esp_cam_new_dvp_ctlr(&cfg, &dvp_handle)); // alloc + init
+    cam_ll_enable_rgb_yuv_convert(&LCD_CAM, false);
+    cam_ll_enable_invert_pclk(&LCD_CAM, true);
 
     size_t fb_len = 0;
     ESP_ERROR_CHECK(esp_cam_ctlr_get_frame_buffer_len(dvp_handle, &fb_len));
