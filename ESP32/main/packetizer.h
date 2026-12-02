@@ -8,7 +8,7 @@ void packetizer_set_capture_active(bool active);
 #define AE_TIMESTAMP_SIZE 6
 #define AE_INDEX_SIZE 4
 #define AE_MAX_PAYLOAD_SIZE 4
-#define AE_SIZE AE_TIMESTAMP_SIZE + AE_INDEX_SIZE + AE_MAX_PAYLOAD_SIZE + 2
+#define AE_SIZE (AE_TIMESTAMP_SIZE + AE_INDEX_SIZE + AE_MAX_PAYLOAD_SIZE + 2)
 
 typedef enum
 {

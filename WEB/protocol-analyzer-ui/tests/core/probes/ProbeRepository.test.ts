@@ -44,17 +44,17 @@ describe("ProbeRepository", () => {
     const probe = factory.create(
       2,
       "probe-b",
-      new Uint8Array([1, 2, 3, 4, 5, 6]),
+      new Uint8Array([0x00, 4, 12, 0x00, 5, 13, 0x01, 20, 0x01, 21]),
     ) as StandardProbe;
 
     expect(probe.slot).toBe(2);
     expect(probe.id).toBe("probe-b");
     expect(probe.type).toBe(ProbeType.Standard);
-    expect(probe.Uart1rx.index).toBe(1);
-    expect(probe.Uart1tx.index).toBe(2);
-    expect(probe.Uart2rx.index).toBe(3);
-    expect(probe.Uart2tx.index).toBe(4);
-    expect(probe.I2c1.index).toBe(5);
-    expect(probe.I2c2.index).toBe(6);
+    expect(probe.Uart1rx.index).toBe(4);
+    expect(probe.Uart1tx.index).toBe(12);
+    expect(probe.Uart2rx.index).toBe(5);
+    expect(probe.Uart2tx.index).toBe(13);
+    expect(probe.I2c1.index).toBe(20);
+    expect(probe.I2c2.index).toBe(21);
   });
 });

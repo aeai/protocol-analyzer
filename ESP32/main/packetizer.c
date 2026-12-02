@@ -163,7 +163,6 @@ static void packetizer_task(void *pvParameters)
 
             if (boundle_idx >= 577 - AE_SIZE)
             {
-                printf("Sending inside frame: %d", boundle_idx);
                 server_send_packet(boundle, boundle_idx);
                 boundle_idx = 1;
                 boundle[0] = EVENT_BOUNDLE_MARKER;
