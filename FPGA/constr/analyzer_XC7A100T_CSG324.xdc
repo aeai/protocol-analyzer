@@ -89,6 +89,9 @@ set_property -dict { PACKAGE_PIN L3   IOSTANDARD LVCMOS33 } [get_ports { probe_c
 set_property -dict { PACKAGE_PIN N5   IOSTANDARD LVCMOS33 } [get_ports { probe_channels[38] }]; #IO_L13P_T2_MRCC_34 Net=P3.DATA8 J7.13
 set_property -dict { PACKAGE_PIN P5   IOSTANDARD LVCMOS33 } [get_ports { probe_channels[39] }]; #IO_L13N_T2_MRCC_34 Net=P3.DATA9 J7.12
 
+########### Turn off timing analysis for the probe inputs, those are async
+set_false_path -from [get_ports {probe_channels[*]}]
+
 ## -----------------------------------------------------------------------------
 ## BANK 14
 ## -----------------------------------------------------------------------------

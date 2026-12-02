@@ -14,8 +14,13 @@ module protocol_analyzer(
   output logic vSync,
   output logic[3:0] led
    );
-localparam int unsigned NUM_OF_ANALYZERS = 4; //must be power of 2
-
+localparam int unsigned NUM_OF_ANALYZERS = 24; 
+localparam int unsigned NUM_OF_UART_DECODERS = 8; 
+localparam int unsigned NUM_OF_I2C_DECODERS = 8; 
+localparam int unsigned NUM_OF_INPUT_CHANNELS = 40;
+localparam int unsigned NUM_OF_OUTPUT_CHANNELS = NUM_OF_UART_DECODERS*2 + NUM_OF_I2C_DECODERS*2;
+localparam int unsigned ROUTER_SELECTION_WIDTH = (NUM_OF_INPUT_CHANNELS > 1) ? $clog2(NUM_OF_INPUT_CHANNELS+1) : 1;
+localparam int unsigned NUM_OF_REGISTER_BANKS = NUM_OF_UART_DECODERS +2; //i2c dont have registers
 ///System clock
 logic clk_200Mhz;
 logic clk_100Mhz;
@@ -78,14 +83,18 @@ logic [DATA_WIDTH-1:0] din_a;// din_b;
 logic [DATA_WIDTH-1:0] dout_a;// dout_b;
 
 //sync_dual_port_ram registers(.clk(clk_100Mhz),.we_a(we_a),.we_b(we_b), .addr_a(addr_a), .addr_b(addr_b), .din_a(din_a), .din_b(din_b), .dout_a(dout_a), .dout_b(dout_b));
-register_if register_banks [2] ();
+register_if register_banks [NUM_OF_REGISTER_BANKS] ();
 
-control_register_bus #(.NUM_OF_SLAVES(2))register_bus(.bus(register_banks), .write_en(we_a),.addr(addr_a),.din(din_a), .dout(dout_a));
+control_register_bus #(.NUM_OF_SLAVES(NUM_OF_REGISTER_BANKS))register_bus(.bus(register_banks), .write_en(we_a),.addr(addr_a),.din(din_a), .dout(dout_a));
 control_pane control_core( .clk(clk_100Mhz), .rst_n(rst_100_n), .cs(ctrl_cs), .sclk(ctrl_sclk), .mosi(ctrl_mosi), .miso(ctrl_miso), .memory_din(dout_a), .memory_write_en(we_a), .memory_addr(addr_a), .memory_dout(din_a));
 logic[3:0] led_out; 
 logic capture_enable;
-logic[31:0] active_channels_1;
-global_register global_reg( .clk(clk_100Mhz), .rst_n(rst_100_n), .bus(register_banks[0]), .leds_out(led_out),.capture_enable_out(capture_enable) , .active_channel_1_out(active_channels_1));
+logic[31:0] active_analyzers;
+logic [ROUTER_SELECTION_WIDTH-1:0] selection[NUM_OF_OUTPUT_CHANNELS];
+logic [NUM_OF_OUTPUT_CHANNELS-1:0] analyzer_channel_idle_values;
+assign analyzer_channel_idle_values = '1;
+global_register #(.ANALYZER_COUNT(NUM_OF_ANALYZERS)) global_reg( .clk(clk_100Mhz), .rst_n(rst_100_n), .bus(register_banks[0]), .leds_out(led_out),.capture_enable_out(capture_enable) , .active_analyzers_out(active_analyzers));
+routing_register #(.OUTPUT_CHANNEL_COUNT(NUM_OF_OUTPUT_CHANNELS), .SELECT_WIDTH(ROUTER_SELECTION_WIDTH)) routing_reg( .clk(clk_100Mhz), .rst_n(rst_100_n), .bus(register_banks[1]), .selection(selection));
 assign led = led_out;
 
 logic dvp_locked;
@@ -132,40 +141,30 @@ analyzer_event_t orc_out_event;
 logic orc_valid;
 logic[ANALYZER_EVENT_SIZE-1:0] orc_out_bits;
 assign orc_out_bits = orc_out_event;
+logic[NUM_OF_OUTPUT_CHANNELS-1:0] analyzer_input;
+
 analyzer_orchestrator #(.NUM_ANALYZERS(NUM_OF_ANALYZERS)) orchestrator(.clk(clk_100Mhz), .rst_n(rst_100_n), .capture_enable(capture_enable), .analyzers(analyzers), .out_event(orc_out_event), .valid(orc_valid));
+input_crossbar #(.INPUT_CHANNEL_COUNT(NUM_OF_INPUT_CHANNELS),.OUTPUT_CHANNEL_COUNT(NUM_OF_OUTPUT_CHANNELS), .SELECT_WIDTH(ROUTER_SELECTION_WIDTH)) crossbar(.input_channels(probe_channels), .output_channels(analyzer_input), .selection(selection), .off_values(analyzer_channel_idle_values));
+for (genvar i = 0; i < NUM_OF_UART_DECODERS*2; i++) begin : g_uart_cores
+assign analyzers[i].clk   = clk_100Mhz;
+assign analyzers[i].rst_n = rst_100_n;
+assign analyzers[i].timestamp = timestamp_100;
+assign analyzers[i].enabled = active_analyzers[i];
+end
+for (genvar i = NUM_OF_UART_DECODERS*2; i < NUM_OF_UART_DECODERS*2+NUM_OF_I2C_DECODERS; i++) begin : g_I2C_cores
+assign analyzers[i].clk   = clk_200Mhz;
+assign analyzers[i].rst_n = rst_200_n;
+assign analyzers[i].timestamp = timestamp_200_10ns;
+assign analyzers[i].enabled = active_analyzers[i];
+end
 
-assign analyzers[0].clk   = clk_100Mhz;
-assign analyzers[0].rst_n = rst_100_n;
-assign analyzers[0].timestamp = timestamp_100;
-assign analyzers[0].enabled = active_channels_1[0];
-
-assign analyzers[1].clk   = clk_100Mhz;
-assign analyzers[1].rst_n = rst_100_n;
-assign analyzers[1].timestamp = timestamp_100;
-assign analyzers[1].enabled = active_channels_1[1];
-
-assign analyzers[2].clk   = clk_200Mhz;
-assign analyzers[2].rst_n = rst_200_n;
-assign analyzers[2].timestamp = timestamp_200_10ns;
-assign analyzers[2].enabled = active_channels_1[2];
-
-assign analyzers[3].clk   = clk_200Mhz;
-assign analyzers[3].rst_n = rst_200_n;
-assign analyzers[3].timestamp = timestamp_200_10ns;
-assign analyzers[3].enabled = 1'b0;
-
-localparam int unsigned BAUD_RATE = 600;
-//uart_analyzer  #(.BAUD_RATE(BAUD_RATE)) uart (.rx(rx), .orc_bus(analyzers[0]));
-logic[31:0] debug_br;
-logic[4:0] debug_state2;
-logic debug_baud_change;
-complex_uart_analyzer uart (.rx(probe_channels[0]), .tx(probe_channels[1]), .rx_bus(analyzers[0]),.tx_bus(analyzers[1]), .registers(register_banks[1]));
+for (genvar i = 0; i < NUM_OF_UART_DECODERS; i++) begin : g_uart_analyzers
+    complex_uart_analyzer uart (.rx(analyzer_input[i]), .tx(analyzer_input[NUM_OF_UART_DECODERS+i]), .rx_bus(analyzers[i]),.tx_bus(analyzers[NUM_OF_UART_DECODERS+i]), .registers(register_banks[i+2]));
+end
+for (genvar i = 0; i < NUM_OF_I2C_DECODERS; i++) begin : g_i2c_analyzers
 logic[1:0] debug_state;
-i2c_analyzer i2c(.sda(probe_channels[4]), .scl(probe_channels[5]), .debug_state(debug_state), .orc_bus(analyzers[2]));
-
-
-
-
+   i2c_analyzer i2c(.sda(analyzer_input[NUM_OF_UART_DECODERS*2+i]), .scl(analyzer_input[NUM_OF_UART_DECODERS*2+i+NUM_OF_I2C_DECODERS]), .debug_state(debug_state), .orc_bus(analyzers[NUM_OF_UART_DECODERS*2+i]));
+end
 logic dvp_full;
 wire fifo_empty;
 assign in_if.valid = ~fifo_empty;
@@ -191,15 +190,15 @@ dvp_fifo (
     .empty      (fifo_empty)
 );
 
-(* DONT_TOUCH = "TRUE" *)
-ila_0 u_ila (
-    .clk   (clk_100Mhz),       
-    .probe0(we_a),   //1
-    .probe1(register_banks[0].write_en),   //1
-    .probe2(debug_baud_change), //1
-    .probe3(debug_br[7:0]), //8
-    .probe4(debug_state2),  //8
-    .probe5(active_channels_1) //32
-);
+// (* DONT_TOUCH = "TRUE" *)
+// ila_0 u_ila (
+//     .clk   (clk_100Mhz),       
+//     .probe0(we_a),   //1
+//     .probe1(register_banks[0].write_en),   //1
+//     .probe2(debug_baud_change), //1
+//     .probe3(debug_br[7:0]), //8
+//     .probe4(debug_state2),  //8
+//     .probe5(active_channels_1) //32
+// );
 
 endmodule

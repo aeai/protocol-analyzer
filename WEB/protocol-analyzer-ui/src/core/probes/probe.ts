@@ -1,6 +1,6 @@
 export enum ProbeType {
-  Unknown = 0,
-  Standard = 1,
+  Unknown = "",
+  Standard = "d911ff1e-8989-4d13-93ad-11ad04972db8",
 }
 
 export interface Probe {

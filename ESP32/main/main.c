@@ -138,7 +138,6 @@ void app_main(void)
     server_set_data_receive(&on_data_received_from_client);
     init_packetizer();
     init_control();
-    // force_provisioning = gpio_get_level(WIFI_BUTTON_GPIO);
     if (force_provisioning)
     {
         ESP_LOGW(TAG, "Provisioning button pressed");
@@ -162,7 +161,7 @@ void app_main(void)
         ESP_ERROR_CHECK(deinit_wifi_provisioner());
         ESP_ERROR_CHECK(wifi_manager_start_station_from_saved_credentials());
     }
-    //  init_probe_manager();
+    init_probe_manager();
 
     while (true) // we can remove this after we start the other tasks
     {

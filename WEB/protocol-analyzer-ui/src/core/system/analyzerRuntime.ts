@@ -153,15 +153,23 @@ export class CommandTranslator {
           register: { captureRunning: (data[5] & 0x01) !== 0 },
         });
         break;
-      case CommandType.PROBE_ATTACHED:
+      case CommandType.PROBE_ATTACHED: {
+        const len = data[35];
+        const rawProbeType = bytesToUuid(data, 3);
+        const probeType = (Object.values(ProbeType) as string[]).includes(
+          rawProbeType,
+        )
+          ? (rawProbeType as ProbeType)
+          : ProbeType.Unknown;
         this.onCommandSource.trigger({
           type: CommandType.PROBE_ATTACHED,
           slot: data[2],
-          probeType: data[3],
-          id: bytesToUuid(data, 4),
-          probeData: data.subarray(20),
+          probeType: probeType,
+          id: bytesToUuid(data, 19),
+          probeData: data.subarray(36, 36 + len),
         });
         break;
+      }
       case CommandType.UART_STATUS:
         this.onCommandSource.trigger({
           type: CommandType.UART_STATUS,

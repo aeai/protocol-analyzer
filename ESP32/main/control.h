@@ -12,4 +12,5 @@ bool control_get_uart_auto_baud(uint8_t channel, QueueHandle_t recieveQueue, uin
 void control_reset_uart_auto_baud(uint8_t channel);
 void control_set_uart_config(uint8_t channel, uint8_t data_bits, bool parity_enabled, bool two_stop_bits, bool manual_baud_control);
 void control_enable_channel(uint16_t channel, bool enabled);
+void control_assign_probe_input(uint16_t decoder_input, uint8_t physical_input);
 #endif

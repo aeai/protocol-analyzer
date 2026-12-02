@@ -16,7 +16,19 @@
 #define PIN_SCLK 21
 #define CLK_FREQ (1 * 1000 * 1000) // 1Mhz
 #define TRANSACTION_QUEUE_LEN 8
-#define CHANNEL_ADDRESS_OFFSET 1
+#define GR_CONTROL_ADDR 0x0001
+#define GR_CONTROL_SET_ADDR 0x0002
+#define GR_CONTROL_CLEAR_ADDR 0x0003
+#define GR_CONTROL_LED_ADDR 0x0005
+#define GR_ACTIVE_CHANNEL_1_SET_ADDR 0x0007
+#define GR_ACTIVE_CHANNEL_1_CLEAR_ADDR 0x0008
+
+#define ROUTING_REGISTER_BANK_ADDR 0x0100
+#define GC_ANALYZER_COUNT 32
+#define ROUTING_DECODER_IO_COUNT 32
+#define ROUTING_REGISTER_COUNT ((ROUTING_DECODER_IO_COUNT + 3) / 4)
+
+#define CHANNEL_ADDRESS_OFFSET 2
 #define FPGA_FREQ 100000000
 #define READ_TIMEOUT_MS 100
 typedef enum
@@ -35,6 +47,8 @@ static const char *TAG = "Control";
 
 static spi_device_handle_t handle;
 static QueueHandle_t transmit_queue;
+static uint32_t routing_register[ROUTING_REGISTER_COUNT];
+
 static void SendCommandArray(uint16_t address, uint8_t data[4])
 {
     transit_message_t trans = {
@@ -174,7 +188,7 @@ static void blinky(void *pvParameters)
                 led >>= 1;
             }
         }
-        SendCommandInt(0x0005, out);
+        SendCommandInt(GR_CONTROL_LED_ADDR, out);
     }
 }
 
@@ -203,16 +217,32 @@ void control_enable_capture(bool enabled)
 {
     if (enabled)
     {
-        SendCommandInt(0x0002, 0x00000001);
+        SendCommandInt(GR_CONTROL_SET_ADDR, 0x00000001);
     }
     else
     {
-        SendCommandInt(0x0003, 0x00000001);
+        SendCommandInt(GR_CONTROL_CLEAR_ADDR, 0x00000001);
     }
 }
+
+void control_assign_probe_input(uint16_t decoder_input, uint8_t physical_input)
+{
+    if (decoder_input >= ROUTING_DECODER_IO_COUNT)
+    {
+        ESP_LOGE(TAG, "Crossbar assignment error, unknown channel: %d", decoder_input);
+        abort();
+    }
+    uint8_t register_addr = decoder_input / 4;
+    uint32_t shift = 8u * (decoder_input % 4u);
+    uint32_t data = routing_register[register_addr] & ~(0xFFu << shift);
+    data = data | ((uint32_t)physical_input << shift);
+    SendCommandInt(ROUTING_REGISTER_BANK_ADDR | register_addr, data);
+    routing_register[register_addr] = data;
+}
+
 void control_enable_channel(uint16_t channel, bool enabled)
 {
-    if (channel >= 32)
+    if (channel >= GC_ANALYZER_COUNT)
     {
         ESP_LOGE(TAG, "Active channel register overflow! Channel: %d", channel);
         abort();
@@ -220,11 +250,11 @@ void control_enable_channel(uint16_t channel, bool enabled)
     uint32_t flag = 1U << channel;
     if (enabled)
     {
-        SendCommandInt(0x0007, flag);
+        SendCommandInt(GR_ACTIVE_CHANNEL_1_SET_ADDR, flag);
     }
     else
     {
-        SendCommandInt(0x0008, flag);
+        SendCommandInt(GR_ACTIVE_CHANNEL_1_CLEAR_ADDR, flag);
     }
 }
 void control_set_uart_baud(uint8_t channel, uint32_t baud)
@@ -270,10 +300,11 @@ void control_set_uart_config(uint8_t channel,
 bool control_get_control_register(QueueHandle_t recieveQueue, uint8_t reg[4])
 {
     // reg[0] = 0xCF;
-    return ReadDataArray(0x0001, recieveQueue, reg);
+    return ReadDataArray(GR_CONTROL_ADDR, recieveQueue, reg);
 }
 void init_control(void)
 {
+    memset(routing_register, 0xff, sizeof(routing_register));
     spi_bus_config_t buscfg = {
         .sclk_io_num = PIN_SCLK,
         .mosi_io_num = PIN_MOSI,

@@ -6,12 +6,12 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "freertos/queue.h"
-#include "freertos/message_buffer.h"
 #include "user_cmd_manager.h"
 #include "control.h"
 #include "server.h"
 #include "packetizer.h"
-
+#include "probe_manager.h"
+#include <stddef.h>
 #define COMMAND_QUEUE_LEN 8
 #define RECEIVE_QUEUE_LEN 4
 #define COMMAND_RESPONSE_MARKER 0xCF
@@ -101,9 +101,25 @@ typedef struct
     };
 } analyzer_command_t;
 
+typedef struct
+{
+    uint8_t response_marker;
+    uint8_t response_type;
+    uint8_t slot;
+    uuid_t type;
+    uuid_t id;
+    uint8_t data_length;
+    uint8_t data[256];
+} probe_attached_response_fields_t;
+
+typedef union
+{
+    probe_attached_response_fields_t fields;
+    uint8_t raw[sizeof(probe_attached_response_fields_t)];
+} probe_attached_response_t;
 static QueueHandle_t command_queue;
 static QueueHandle_t receive_queue;
-static uart_bank_status_t uart_banks[STANDARD_PROBE_UART_PAIRS];
+static uart_bank_status_t uart_banks[PR_NUM_OF_UART_DECODERS];
 static const char *TAG = "USER";
 
 static void send_control_register(void)
@@ -135,7 +151,7 @@ static void send_uart_status(uint8_t channel, uint32_t baud)
 
 static void reset_uart_baud_estimates(void)
 {
-    for (int i = 0; i < STANDARD_PROBE_UART_PAIRS; i++)
+    for (int i = 0; i < PR_NUM_OF_UART_DECODERS; i++)
     {
         uart_bank_status_t *bank = &uart_banks[i];
         if (!bank->active)
@@ -151,7 +167,7 @@ static void reset_uart_baud_estimates(void)
 
 static void poll_uart_baud(void)
 {
-    for (int i = 0; i < STANDARD_PROBE_UART_PAIRS; i++)
+    for (int i = 0; i < PR_NUM_OF_UART_DECODERS; i++)
     {
         uart_bank_status_t *bank = &uart_banks[i];
         if (!bank->active || !bank->auto_baud)
@@ -176,39 +192,48 @@ static void poll_uart_baud(void)
     }
 }
 
-static void send_probe_privisional(void)
+static void send_probe_attached(uint8_t slot, const analyzer_probe *probe)
 {
-    uint8_t reg[26];
-    reg[0] = COMMAND_RESPONSE_MARKER;
-    reg[1] = UCMDR_PROBE_ATTACHED;
-    reg[2] = 2; // slot
-    reg[3] = 1; // probe type
-    // uuid
-    reg[4] = 0xc2;
-    reg[5] = 0xff;
-    reg[6] = 0xbc;
-    reg[7] = 0x3a;
-    reg[8] = 0xbc;
-    reg[9] = 0x80;
-    reg[10] = 0x4d;
-    reg[11] = 0x83;
-    reg[12] = 0xa3;
-    reg[13] = 0x07;
-    reg[14] = 0x34;
-    reg[15] = 0xc9;
-    reg[16] = 0x21;
-    reg[17] = 0xe5;
-    reg[18] = 0x4e;
-    reg[19] = 0x63;
-    // channels
-    reg[20] = 0;
-    reg[21] = 0xFF;
-    reg[22] = 0xFF;
-    reg[23] = 0xFF;
-    reg[24] = 2;
-    reg[25] = 0xFF;
-    server_send_packet(reg, 26);
+    probe_attached_response_t response;
+    response.fields.response_marker = COMMAND_RESPONSE_MARKER;
+    response.fields.response_type = UCMDR_PROBE_ATTACHED;
+    response.fields.slot = slot;
+    response.fields.type = probe->type_id;
+    response.fields.id = probe->unique_id;
+    const analyzer_decoder_t *decoder = NULL;
+    int idx = 0;
+    int data_head = 0;
+    do
+    {
+        decoder = probe_get_decoders(slot, &idx);
+        if (decoder != NULL)
+        {
+            response.fields.data[data_head++] = decoder->decoder_type;
+            for (int i = 0; i < PR_MAX_ORCHESTRATOR_CHANNELS; i++)
+            {
+                if (decoder->orchestrator_channels[i] != PR_DECODER_INVALID_ORCHESTRATOR_CHANNEL)
+                {
+                    response.fields.data[data_head++] = decoder->orchestrator_channels[i];
+                }
+            }
+        }
+    } while (decoder != NULL);
+    response.fields.data_length = data_head;
+    server_send_packet(response.raw, offsetof(probe_attached_response_fields_t, data) + data_head);
 }
+
+static void query_probes()
+{
+    for (int i = 0; i < PR_PROBE_SLOTS; i++)
+    {
+        const analyzer_probe *probe = probe_get_probe(i);
+        if (probe != NULL)
+        {
+            send_probe_attached(i, probe);
+        }
+    }
+}
+
 static void set_channel_state(uint8_t channel, bool enabled)
 {
     if (channel >= CHANNEL_MAX)
@@ -218,12 +243,21 @@ static void set_channel_state(uint8_t channel, bool enabled)
     control_enable_channel(channel, enabled);
 }
 
-static void apply_uart_pair(uint8_t bank, const uart_pair_config_t *cfg)
+static void apply_uart_pair(const uart_pair_config_t *cfg)
 {
     bool manual_baud = (cfg->flags & UART_FLAG_MANUAL_BAUD) != 0;
     bool rx_enabled = (cfg->flags & UART_FLAG_RX_ENABLED) != 0;
     bool tx_enabled = (cfg->flags & UART_FLAG_TX_ENABLED) != 0;
-
+    uint8_t bank = 0xFF;
+    if (cfg->rx_channel < PR_NUM_OF_UART_DECODERS)
+        bank = cfg->rx_channel;
+    else if (cfg->tx_channel >= PR_NUM_OF_UART_DECODERS && cfg->tx_channel < 2 * PR_NUM_OF_UART_DECODERS)
+        bank = cfg->tx_channel - PR_NUM_OF_UART_DECODERS;
+    else
+    {
+        ESP_LOGW(TAG, "Try to apply UART config to decoder without working uart channels: Rx: %u Tx %u", cfg->rx_channel, cfg->tx_channel);
+        return;
+    }
     control_set_uart_config(bank,
                             cfg->data_bits,
                             (cfg->flags & UART_FLAG_PARITY_ENABLED) != 0,
@@ -255,7 +289,7 @@ static void apply_standard_probe(const analyzer_command_t *cmd)
 {
     for (int i = 0; i < STANDARD_PROBE_UART_PAIRS; i++)
     {
-        apply_uart_pair((uint8_t)i, &cmd->standard_probe_set.uart[i]);
+        apply_uart_pair(&cmd->standard_probe_set.uart[i]);
     }
     for (int i = 0; i < STANDARD_PROBE_I2C_CHANNELS; i++)
     {
@@ -294,7 +328,7 @@ static void user_cmd_task(void *arg)
                 ESP_LOGI(TAG, "Send control register");
                 break;
             case UCMD_QUERY_PROBES:
-                send_probe_privisional();
+                query_probes();
                 ESP_LOGI(TAG, "Query probes");
                 break;
             case UCMD_SET_STANDARD_PROBE:

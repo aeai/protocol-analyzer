@@ -1,7 +1,7 @@
 `default_nettype none
 import analyzer_pkg::*;
 module analyzer_orchestrator #(
-    parameter int NUM_ANALYZERS = 2, ///need to be power of 2
+    parameter int NUM_ANALYZERS = 2,
     parameter int FIFO_DEPTH = 32
 )
 (
@@ -12,6 +12,7 @@ module analyzer_orchestrator #(
     output analyzer_event_t out_event,
     output logic valid
 );
+localparam int RR_W = (NUM_ANALYZERS > 1) ? $clog2(NUM_ANALYZERS) : 1;
 
 analyzer_event_t analyzer_event[NUM_ANALYZERS];
 logic in_fifo_full[NUM_ANALYZERS];
@@ -50,7 +51,7 @@ for (genvar i = 0; i < NUM_ANALYZERS; i++) begin : g_analyzer_sync
 end
 
 //typedef enum logic [1:0] {PREPARE, SAMPLE} state_t;
-logic[$clog2(NUM_ANALYZERS)-1:0] round_robin_counter,round_robin_counter_nxt;
+logic [RR_W-1:0] round_robin_counter, round_robin_counter_nxt;
 
 always_ff @(posedge clk or negedge rst_n) begin
     if (!rst_n) begin
@@ -66,7 +67,7 @@ always_ff @(posedge clk or negedge rst_n) begin
 end
 
 always_comb begin
-    round_robin_counter_nxt = round_robin_counter + 1'b1;
+    round_robin_counter_nxt = (round_robin_counter == RR_W'(NUM_ANALYZERS - 1)) ? '0 : round_robin_counter + 1'b1;
     index_counter_nxt =  index_counter;
     valid = 1'b0;
     out_event = '0;
