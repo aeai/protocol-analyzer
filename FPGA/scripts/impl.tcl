@@ -1,1 +1,0 @@
-launch_runs synth_1 -jobs 4
